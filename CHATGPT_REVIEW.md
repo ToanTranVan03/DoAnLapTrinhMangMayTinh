@@ -1,5 +1,9 @@
 # LAN Transfer • Hồ sơ đánh giá V9
 
+## Thực nghiệm nhiều node trên một máy · 15/12/2026
+
+Đạt 25/25 kịch bản trên loopback với tối đa 10 JVM, 352/352 phép hồi quy và 44/44 tệp đúng SHA-256 trong bảng kết quả chính. So sánh riêng 18 lượt chính và 6 lượt thăm dò. Chưa đo LAN vật lý. [Báo cáo](docs/BAO_CAO_THUC_NGHIEM_NHIEU_NODE.md) · [Demo](docs/HUONG_DAN_DEMO_NHIEU_NODE.md) · [Mức sẵn sàng](docs/DANH_GIA_SAN_SANG_BAO_CAO.md) · [Nhật ký](docs/progress/PROMPT_32_NHIEU_NODE.md)
+
 ## NetBeans F6 và phục hồi 128 MiB · 15/12/2026
 
 Người dùng đã trực tiếp xác nhận F6 trên NetBeans 22 với JDK 22. A, B và R chạy đồng thời trên một laptop Windows qua 127.0.0.1. R giữ 116 khối sau restart (A 30, B 86). Chỉ bật B và nhấn Tiếp tục, B cấp thêm 12 khối. Kết quả cuối A 30, B 98, đủ 128/128. Codex đối chiếu sáu ảnh, checkpoint, JSON, 128 khối trên đĩa và Get-FileHash. JSON ghi lần mở lại thứ hai sau khi hoàn thành với 128 khối và 0 byte tải mới. Ba tệp trùng SHA-256. Chưa xác định phương thức lấy địa chỉ ban đầu trong lần này.

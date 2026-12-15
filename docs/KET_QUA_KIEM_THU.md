@@ -1,3 +1,5 @@
+> Đạt 25/25 kịch bản trên loopback với tối đa 10 JVM, 352/352 phép hồi quy và 44/44 tệp đúng SHA-256 trong bảng kết quả chính. So sánh riêng 18 lượt chính và 6 lượt thăm dò. Chưa đo LAN vật lý. [Báo cáo](BAO_CAO_THUC_NGHIEM_NHIEU_NODE.md) · [Demo](HUONG_DAN_DEMO_NHIEU_NODE.md) · [Mức sẵn sàng](DANH_GIA_SAN_SANG_BAO_CAO.md) · [Nhật ký](progress/PROMPT_32_NHIEU_NODE.md) Các số liệu dưới đây thuộc giai đoạn trước.
+
 > Bản nghiệm thu mới đạt 342 assertion, có thống kê tích lũy và Word V3 kiểm tra cấu trúc. Các kết quả 282/329 bên dưới là mốc trước. Xem [nghiệm thu hiện hành](NGHIEM_THU_DO_AN_GIUA_KY.md).
 
 > Cập nhật hiện hành 15/12/2026. Bộ mới đạt 282 assertion, dashboard mạng và slide V3 đã có. Các số kiểm tra trong nội dung dưới ghi theo giai đoạn lịch sử. Xem [tổng kết hiện hành](TONG_KET_HOAN_THIEN_GIUA_KY.md).

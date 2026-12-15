@@ -1,0 +1,7 @@
+﻿case,mode,n,avg,median,minimum,maximum,MiBs,retry,distribution,SHA
+full,round-robin,3,2.4384,2.4498,2.4004,2.4649,3.2813,0,A=4 B=4,3/3
+full,rarest-first,3,2.4866,2.4912,2.4457,2.5229,3.2178,0,A=4 B=4,3/3
+partial,round-robin,3,2.4901,2.4938,2.4687,2.5077,3.2129,6,A=6 P=2,3/3
+partial,rarest-first,3,2.4725,2.4913,2.4256,2.5007,3.2361,0,A=6 P=2,3/3
+drop,round-robin,3,2.4701,2.4783,2.4405,2.4916,3.2389,6,A=2 B=6,3/3
+drop,rarest-first,3,2.4647,2.4632,2.4334,2.4974,3.2462,6,A=2 B=6,3/3

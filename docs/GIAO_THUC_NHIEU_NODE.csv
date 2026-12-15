@@ -1,0 +1,9 @@
+﻿item,observed
+UDP,"3 distinct instances, nonce and port OK"
+GET index,200 bytes=64
+GET manifest,200 bytes=163
+GET availability,200 bytes=96
+GET chunk,200 bytes=1
+capture,7616 bytes
+TLS,TLSv1.3
+no client certificate,SSLError SSLV3_ALERT_BAD_CERTIFICATE

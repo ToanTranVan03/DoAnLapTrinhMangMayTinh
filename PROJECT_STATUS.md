@@ -40,7 +40,15 @@ Mỗi tiến trình Java có HTTP server, HTTP client và kho riêng. A và B c�
 | mTLS, kiểm tra trust, hostname, discovery HTTPS | Đã kiểm thử tự động | [SecurityLifecycleTest](src/test/java/vn/doan/laptrinhmang/SecurityLifecycleTest.java). Ảnh HTTPS không xác nhận mTLS |
 | F6 ba phiên, Debug trong IDE, LAN vật lý, máy chiếu, mất điện | Chưa kiểm chứng | Cần thao tác thật. Không suy ra từ CLI hay restart JVM |
 | Hồ sơ báo cáo | Đang thực hiện | Cần đưa minh chứng mạng vào Word và slide sau khi nhóm kiểm tra |
-| Thí nghiệm capture TLS/mTLS riêng | Chưa triển khai | Chưa có giai đoạn 14. Chức năng TLS đã có trong mã |
+| Giai đoạn 14 · HTTPS/TLS/mTLS | Đã đối chiếu một phần | [Kết quả và giới hạn](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md). Đã xác minh hash HTTPS. Chưa có bằng chứng thu gói TLS riêng. |
+
+## Prompt 14 · Đối chiếu HTTPS và mTLS
+
+Ngày 15/12/2026, đối chiếu lại dữ liệu kiểm thử đã lưu. Tệp gửi qua HTTPS và tệp nhận đều dài 4.194.323 byte, gồm 5 khối. SHA-256 của hai bản cùng bằng `004994eab80fd84cf5a4566da37c05802258887156be8a2989c621ff8a2c2d23`.
+
+- Kiểm thử trước đó xác nhận B nhận tệp từ A qua HTTPS, sau đó A lấy lại khối 0 từ B qua mTLS và kiểm hash. B từ chối client thiếu chứng thư hoặc có chứng thư không được tin cậy.
+- TLS 1.3 và HTTP 200 là kết quả của phiên kiểm tra dashboard riêng. Không suy ra phiên bản TLS của mọi kết nối từ ảnh này.
+- Chưa có bản thu TLS riêng để đối chiếu ClientHello, ServerHello hay luồng mã hóa. [Nhật ký 14](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md) nêu phạm vi kết luận. Đợt đồng bộ chỉ kiểm tra lại bằng chứng, không chạy thêm phiên mạng.
 
 ## Build và kết quả mạng
 
@@ -82,3 +90,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [11 · Cài Wireshark và Npcap](docs/progress/PROMPT_11_CAI_DAT_WIRESHARK.md)
 - [12 · Cấu hình NetBeans và chuẩn bị demo](docs/progress/PROMPT_12_CAU_HINH_NETBEANS.md)
 - [13 · Thực nghiệm mạng trên loopback](docs/progress/PROMPT_13_THUC_NGHIEM_MANG.md)
+- [14 · Đối chiếu HTTPS, TLS và mTLS — chưa xác minh bằng capture](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md)

@@ -171,9 +171,50 @@ public final class AcceptanceRegressionTest {
    job.remove();check(!Files.exists(job.directory),"Removal can be retried after lock release");
   }finally{pool.shutdownNow();}
  }
+ // Trạng thái đĩa ở hai phía của thao tác công bố khối cuối (ngắn hơn 1 MiB).
+ private static void pendingContribution(Path root)throws Exception {
+  Path transfers=Files.createDirectories(root.resolve("pending")),output=Files.createDirectories(root.resolve("out"));
+  Manifest file=Manifest.create(create(root,"pending.bin",Manifest.CHUNK_SIZE+7));
+  String peer="http://127.0.0.1:19801";
+  byte[] data=Files.readAllBytes(root.resolve("pending.bin"));
+  try(var pool=Executors.newVirtualThreadPerTaskExecutor()){
+   var job=new DownloadJob(file,transfers,output,List.of(peer),pool);
+   job.checkpoint();
+   Path stats=job.directory.resolve("statistics.properties"),chunk=job.directory.resolve("1.chunk");
+   var intent=saved(stats);
+   intent.setProperty("pendingFile",file.id());
+   intent.setProperty("pendingIndex","1");
+   intent.setProperty("pendingPeer",peer);
+   save(stats,intent);
+   var missing=new DownloadJob(file,transfers,output,List.of(peer),pool);
+   check(missing.count()==0 && sum(missing.json(),"bytes")==0,"Interrupted before publication adds nothing");
+   Files.write(chunk,new byte[7]);
+   var corrupt=new DownloadJob(file,transfers,output,List.of(peer),pool);
+   check(corrupt.count()==0 && !Files.exists(chunk) && sum(corrupt.json(),"bytes")==0,"Invalid pending chunk is not attributed");
+   Files.write(chunk,Arrays.copyOfRange(data,Manifest.CHUNK_SIZE,data.length));
+   var replay=new DownloadJob(file,transfers,output,List.of(peer),pool);
+   check(replay.count()==1 && replay.json().get("sources").equals(Map.of(peer,1)),"Published pending chunk counted once");
+   check(sum(replay.json(),"bytes")==7 && replay.json().get("downloadedBytes").equals(7L),"Use actual last chunk length");
+   check(sum(replay.json(),"processBytes")==0,"Recovered bytes are not network activity in new process");
+   var again=new DownloadJob(file,transfers,output,List.of(peer),pool);
+   check(again.json().get("sources").equals(Map.of(peer,1)),"Repeated replay starts from the pre-write snapshot");
+   again.checkpoint();
+   check(!saved(stats).containsKey("pendingIndex"),"Checkpoint consumes pending record");
+   var committed=new DownloadJob(file,transfers,output,List.of(peer),pool);
+   check(sum(committed.json(),"bytes")==7 && committed.json().get("sources").equals(Map.of(peer,1)),"No duplicate after checkpoint");
+   intent.setProperty("pendingFile","different-file");
+   save(stats,intent);
+   var invalid=new DownloadJob(file,transfers,output,List.of(peer),pool);
+   check(invalid.count()==1 && invalid.json().get("sources").equals(Map.of()),"Wrong manifest cannot attribute a valid block");
+   intent.remove("pendingFile");intent.remove("pendingIndex");intent.remove("pendingPeer");save(stats,intent);
+   var old=new DownloadJob(file,transfers,output,List.of(peer),pool);
+   check(old.count()==1 && old.json().get("sources").equals(Map.of()) &&
+     old.json().get("historyCoverage").equals("checkpoint-gap"),"Old gap remains explicit even with only one configured peer");
+  }
+ }
  public static void main(String[] args)throws Exception{
   assertions=0;Path root=Files.createTempDirectory(Path.of("target").toAbsolutePath(),"acceptance-");
-  history(root);retryAcrossRestart(root);responsiveManifest(root);peerBudget(root);
+  history(root);pendingContribution(root);retryAcrossRestart(root);responsiveManifest(root);peerBudget(root);
   if(System.getProperty("os.name").startsWith("Windows")){transientFileLock(root);removalRetry(root);}
   System.out.println("ACCEPTANCE REGRESSION TESTS PASSED ("+assertions+" assertions)");
  }

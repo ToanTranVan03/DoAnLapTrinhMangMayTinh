@@ -257,18 +257,39 @@ final class DownloadJob {
                 previousFailed = true;
                 log("Khối " + index + ": " + peer + " lỗi (" + e.getMessage() + "), thử nguồn kế tiếp"); continue;
             }
-            if (cancelled || pause) return false;
-            Wire.atomicWrite(block(index), bytes);
-            synchronized (this) { done[index] = true; failed.clear(index); recovered.clear(index); chunkOrigins.put(index, peer);
-                sourceBytes.merge(peer, (long)bytes.length, Long::sum); processSourceBytes.merge(peer, (long)bytes.length, Long::sum);
-                sourceState.put(peer, "RESPONDED"); sourceObservedAt.put(peer, System.currentTimeMillis());
-                sourceBlocks.computeIfAbsent(peer, ignored -> new AtomicInteger()).incrementAndGet();
-                sessionBytes += bytes.length; totalDownloadedBytes += bytes.length; }
-            state = "DOWNLOADING"; message = "Đang tải các khối còn thiếu";
-            log("Khối " + index + " đã xác minh từ " + peer); return true;
+            return commitChunk(index, peer, bytes);
         }
         return false;
     }
+
+    // Chỉ một khối đang công bố. Không cho checkpoint của luồng khác xóa dấu chờ
+    // giữa hai lần thay tệp. Tải mạng và kiểm tra SHA-256 vẫn chạy song song.
+    private synchronized boolean commitChunk(int index, String peer, byte[] bytes) throws IOException {
+        if (cancelled || pause || removed || done[index]) return false;
+        writeCheckpoint(index, peer);
+        Wire.atomicWrite(block(index), bytes);
+        done[index] = true;
+        failed.clear(index);
+        recovered.clear(index);
+        chunkOrigins.put(index, peer);
+        recordContribution(peer, bytes.length);
+        processSourceBytes.merge(peer, (long) bytes.length, Long::sum);
+        sourceState.put(peer, "RESPONDED");
+        sourceObservedAt.put(peer, System.currentTimeMillis());
+        sessionBytes += bytes.length;
+        state = "DOWNLOADING";
+        message = "Đang tải các khối còn thiếu";
+        log("Khối " + index + " đã xác minh từ " + peer);
+        checkpoint();
+        return true;
+    }
+
+    private void recordContribution(String peer, int length) {
+        sourceBlocks.computeIfAbsent(peer, ignored -> new AtomicInteger()).incrementAndGet();
+        sourceBytes.merge(peer, (long) length, Long::sum);
+        totalDownloadedBytes += length;
+    }
+
     private void assemble() throws IOException {
         state = "VERIFYING"; message = "Ghép khối và kiểm tra SHA-256 toàn tệp";
         Path temp = directory.resolve("assembled.tmp");
@@ -321,6 +342,7 @@ final class DownloadJob {
             activeMillis = restoredTime; failedRequests = restoredFailures; uploadedBlocks.set(restoredUploads);
             sourceBlocks.putAll(restoredSources); events.addAll(restoredEvents);
             restoreTelemetry(p);
+            restorePending(p);
         } catch (Exception e) { historyCoverage = "reset-after-invalid"; System.err.println("Skip saved statistics (chunks are retained): " + e.getMessage()); }
     }
     // Đọc telemetry riêng để cấu hình cũ/hỏng không làm mất chunk đã xác minh.
@@ -346,9 +368,35 @@ final class DownloadJob {
             attempted.or(tried); sourceBytes.putAll(bytes); sourceFailures.putAll(failures); historyCoverage = coverage;
         } catch (Exception e) { historyCoverage = "reset-after-invalid"; }
     }
+    // Ảnh chụp có dấu chờ luôn chứa các bộ đếm TRƯỚC khi ghi khối.
+    // validateSaved đã kiểm tra tệp trên đĩa. Không suy nguồn từ ID hay danh sách peers.
+    private void restorePending(Properties p) {
+        if (!p.containsKey("pendingIndex") || historyCoverage.equals("reset-after-invalid")) return;
+        try {
+            if (!manifest.id().equals(p.getProperty("pendingFile"))) throw new IllegalArgumentException();
+            int index = Integer.parseInt(p.getProperty("pendingIndex"));
+            int length = manifest.length(index);
+            String peer = Wire.peer(p.getProperty("pendingPeer", ""));
+            if (done[index]) {
+                recordContribution(peer, length);
+                log("[RECOVERY] Khôi phục thống kê khối " + index + " từ " + peer);
+            }
+        } catch (IllegalArgumentException e) {
+            historyCoverage = "reset-after-invalid";
+        }
+    }
+
     synchronized void checkpoint() throws IOException {
-        if (removed) return;
+        if (!removed) writeCheckpoint(-1, null);
+    }
+
+    private void writeCheckpoint(int index, String pendingPeer) throws IOException {
         var p = new Properties(); p.setProperty("format", "1");
+        if (pendingPeer != null) {
+            p.setProperty("pendingFile", manifest.id());
+            p.setProperty("pendingIndex", Integer.toString(index));
+            p.setProperty("pendingPeer", pendingPeer);
+        }
         p.setProperty("createdAt", Long.toString(createdAt)); p.setProperty("completedAt", Long.toString(completedAt));
         p.setProperty("downloadedBytes", Long.toString(totalDownloadedBytes)); p.setProperty("activeMillis", Long.toString(elapsedMillis()));
         p.setProperty("failedRequests", Long.toString(failedRequests)); p.setProperty("uploadedChunks", Integer.toString(uploadedBlocks.get()));

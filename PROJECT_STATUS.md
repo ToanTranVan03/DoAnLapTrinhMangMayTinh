@@ -1,5 +1,11 @@
 # Trạng thái đồ án LAN Transfer
 
+## Khôi phục thống kê nguồn · 15/12/2026
+
+[Báo cáo đối chiếu](docs/BAO_CAO_KHAC_PHUC_RESTART.md) · [Nhật ký Prompt 27](docs/progress/PROMPT_27_KHAC_PHUC_RESTART.md)
+
+Đã sửa khoảng trống giữa ghi khối và lưu thống kê. Số 127/128 bên dưới thuộc bản cũ. Lượt CLI 128 MiB mới trên loopback giữ A/B ở 2/12 qua lần dừng máy nhận, kết thúc 59/69, đủ 128 khối và đúng SHA-256. Đạt 352 phép kiểm tra. Retry giảm 25 xuống 23 khi dừng đột ngột. Không gán lại nguồn cho dữ liệu cũ thiếu bằng chứng. Đã thử trên bản dựng riêng, cần dựng lại JAR gốc sau khi các JVM cũ kết thúc. Chưa kiểm tra LAN vật lý và IDE.
+
 ## Trình chiếu V8 HUTECH · 15/12/2026
 
 [Demo có ngắt nguồn](docs/KICH_BAN_DEMO_V8.md) · [Checklist](docs/CHECKLIST_TRUOC_BAO_CAO_V8.md) · [Kiểm tra và danh sách tệp cục bộ](docs/progress/PROMPT_26_HUTECH_V8.md)
@@ -154,3 +160,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [24 · Phân công và hồ sơ V6](docs/progress/PROMPT_24_PHAN_CONG.md)
 - [25 · Thiết kế V7 HUTECH](docs/progress/PROMPT_25_HUTECH_DESIGN.md)
 - [26 · Hoàn thiện V8 và thử demo](docs/progress/PROMPT_26_HUTECH_V8.md)
+- [27 · Khôi phục thống kê nguồn](docs/progress/PROMPT_27_KHAC_PHUC_RESTART.md)

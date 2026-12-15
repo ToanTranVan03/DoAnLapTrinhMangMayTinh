@@ -102,3 +102,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [14 · Đối chiếu HTTPS, TLS và mTLS — chưa xác minh bằng capture](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md)
 - [15 · Thu và phân tích TLS, đối chứng mTLS](docs/progress/PROMPT_15_CAPTURE_TLS.md)
 - [16 · Kiểm tra 17 khung hình Wireshark](docs/progress/PROMPT_16_WIRESHARK_SCREENSHOTS.md)
+- [17 · Chạy và phục hồi trong môi trường riêng](docs/progress/PROMPT_17_NETBEANS_DEMO.md)

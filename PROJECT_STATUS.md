@@ -101,3 +101,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [13 · Thực nghiệm mạng trên loopback](docs/progress/PROMPT_13_THUC_NGHIEM_MANG.md)
 - [14 · Đối chiếu HTTPS, TLS và mTLS — chưa xác minh bằng capture](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md)
 - [15 · Thu và phân tích TLS, đối chứng mTLS](docs/progress/PROMPT_15_CAPTURE_TLS.md)
+- [16 · Kiểm tra 17 khung hình Wireshark](docs/progress/PROMPT_16_WIRESHARK_SCREENSHOTS.md)

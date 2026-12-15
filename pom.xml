@@ -13,10 +13,43 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <exec.mainClass>vn.doan.laptrinhmang.Main</exec.mainClass>
         <exec.vmArgs></exec.vmArgs>
-        <exec.appArgs>--port 8080 --data data</exec.appArgs>
+        <lan.port>8080</lan.port>
+        <lan.data>data</lan.data>
+        <lan.bind>127.0.0.1</lan.bind>
+        <exec.appArgs>--port ${lan.port} --bind ${lan.bind} --data ${lan.data}</exec.appArgs>
         <exec.executable>${java.home}/bin/java</exec.executable>
         <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
     </properties>
+    <profiles>
+        <profile>
+            <id>Run Default</id>
+            <properties>
+                <lan.port>8080</lan.port>
+                <lan.data>data</lan.data>
+            </properties>
+        </profile>
+        <profile>
+            <id>Run Source A</id>
+            <properties>
+                <lan.port>8081</lan.port>
+                <lan.data>data-netbeans-A</lan.data>
+            </properties>
+        </profile>
+        <profile>
+            <id>Run Source B</id>
+            <properties>
+                <lan.port>8082</lan.port>
+                <lan.data>data-netbeans-B</lan.data>
+            </properties>
+        </profile>
+        <profile>
+            <id>Run Receiver R</id>
+            <properties>
+                <lan.port>8083</lan.port>
+                <lan.data>data-netbeans-R</lan.data>
+            </properties>
+        </profile>
+    </profiles>
     <build>
         <finalName>lan-transfer</finalName>
         <plugins>

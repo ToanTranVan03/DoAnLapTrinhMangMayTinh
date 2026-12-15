@@ -10,7 +10,7 @@
         <properties>
             <exec.vmArgs></exec.vmArgs>
             <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
-            <exec.appArgs>--port 8080 --data data</exec.appArgs>
+            <exec.appArgs>--port ${lan.port} --bind ${lan.bind} --data ${lan.data}</exec.appArgs>
             <exec.mainClass>vn.doan.laptrinhmang.Main</exec.mainClass>
         </properties>
     </action>
@@ -24,7 +24,7 @@
         <properties>
             <exec.vmArgs>-agentlib:jdwp=transport=dt_socket,server=n,address=${jpda.address}</exec.vmArgs>
             <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
-            <exec.appArgs>--port 8080 --data data</exec.appArgs>
+            <exec.appArgs>--port ${lan.port} --bind ${lan.bind} --data ${lan.data}</exec.appArgs>
             <exec.mainClass>vn.doan.laptrinhmang.Main</exec.mainClass>
             <jpda.listen>true</jpda.listen>
         </properties>

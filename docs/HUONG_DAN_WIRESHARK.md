@@ -1,5 +1,5 @@
 # Quan sát lưu lượng các node thử nghiệm
-Chưa tìm thấy tshark trong PATH hoặc C:/Program Files/Wireshark trên máy này. Chưa tạo PCAP hay ảnh capture trong đợt này. Hướng dẫn áp dụng cho lưu lượng do nhóm tạo trong môi trường được phép.
+Đã thu gói bằng Dumpcap và phân tích bằng TShark 5.0.0. Xem [số liệu loopback và bộ lọc theo frame](wireshark/README.md). Các cổng dưới đây là ví dụ cho demo thông thường. Hướng dẫn áp dụng cho lưu lượng do nhóm tạo trong môi trường được phép.
 
 ## Chuẩn bị
 Cùng máy chọn adapter loopback Npcap nếu đã cài. Với LAN chọn card Ethernet/Wi-Fi có IP sử dụng, đối chiếu dashboard. Bắt gói trước khi mở kết nối mới. Ví dụ A 8081, B 8082, R 8083, TLS 8443. Thay cổng theo thực tế.

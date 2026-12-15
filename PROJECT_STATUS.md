@@ -1,0 +1,84 @@
+# Trạng thái đồ án LAN Transfer
+
+**Cập nhật 15/12/2026 · Nhóm 1 · Lập trình mạng máy tính**
+
+**Đề tài:** Xây dựng hệ thống truyền tệp phân tán đa nguồn trong mạng LAN có khả năng phục hồi khi mất kết nối.
+
+Mục tiêu là tải các phần của cùng tệp từ nhiều nguồn, kiểm tra nội dung và tiếp tục sau gián đoạn. **Đã kiểm chứng trên một laptop Windows. Chưa nghiệm thu LAN nhiều máy.** Bắt đầu đánh giá bằng [bảng khối](docs/wireshark/chunks.csv), [diễn biến phục hồi](docs/wireshark/timeline.csv) và [báo cáo mạng](docs/wireshark/BAO_CAO_THUC_NGHIEM.md).
+
+## Yêu cầu giữa kỳ và đối chiếu ghi âm
+
+- [Bảng yêu cầu, ô D1](docs/YEU_CAU_GIUA_KY.md) nêu tên đề tài, lý do, thành viên, phân công, timeline, phác thảo giao diện, chức năng, công nghệ, kỹ thuật, giao thức, cơ chế HTTPS và luồng dữ liệu.
+- [Đối chiếu ghi âm](docs/DOI_CHIEU_GHI_AM_GIUA_KY_2026-12-15.md) ghi nhận đoạn 00:21–01:35 nhấn mạnh giải thích giao thức hoạt động ra sao và được dùng ở đâu. Đoạn đầu cho phép hiểu AI là công cụ hỗ trợ phác thảo. Chưa đủ căn cứ kết luận phải tích hợp AI, viết TCP socket thuần, hoặc chốt thời lượng báo cáo. Bản tổng hợp có giới hạn nhận dạng tiếng nói.
+- Khi trình bày, đi từ thao tác Tìm node tới bản tin UDP, từ Tải tệp tới HTTP trên TCP, rồi chỉ rõ bước nào do Java kiểm hash và lưu tiến độ.
+
+## Kiến trúc và giao thức
+
+Mỗi tiến trình Java có HTTP server, HTTP client và kho riêng. A và B cùng công bố một ID. R hỏi từng nguồn qua cổng client tạm, chọn khối, tải song song, kiểm SHA-256, lưu rồi ghép tệp. R có thể chia sẻ lại. Dashboard quản trị cục bộ và endpoint trao đổi giữa node có vai trò khác nhau.
+
+| Thành phần | Vai trò và mã nguồn |
+|---|---|
+| Java 21, Maven, PowerShell | [Main](src/main/java/vn/doan/laptrinhmang/Main.java) đọc cổng, bind, thư mục và tùy chọn TLS |
+| UDP IPv4 | [PeerDiscovery](src/main/java/vn/doan/laptrinhmang/PeerDiscovery.java) gửi truy vấn, đối chiếu nonce và gộp instance |
+| HTTP/TCP, HTTPS | [LanNode](src/main/java/vn/doan/laptrinhmang/LanNode.java) phục vụ yêu cầu, [Wire](src/main/java/vn/doan/laptrinhmang/Wire.java) đọc phản hồi, [TlsSettings](src/main/java/vn/doan/laptrinhmang/TlsSettings.java) cấu hình TLS |
+| Truyền và phục hồi | [Manifest](src/main/java/vn/doan/laptrinhmang/Manifest.java), [ChunkPlanner](src/main/java/vn/doan/laptrinhmang/ChunkPlanner.java) và [DownloadJob](src/main/java/vn/doan/laptrinhmang/DownloadJob.java) |
+| Giao diện | [HTML và JavaScript](src/main/resources/web/index.html) hiển thị tiến độ, lưới khối, nguồn và nhật ký |
+
+## Trạng thái theo bằng chứng
+
+Đã triển khai nghĩa là có mã hoặc cấu hình. Kiểm thử tự động dựa vào bộ test. Kiểm chứng thực tế ghi rõ môi trường và thao tác đã quan sát. Chưa kiểm chứng không đồng nghĩa với thất bại.
+
+| Hạng mục | Trạng thái | Bằng chứng hoặc giới hạn |
+|---|---|---|
+| Công bố, tìm nguồn UDP, index, manifest, bitmap, tải đa nguồn | Đã kiểm chứng thực tế | [UDP](docs/wireshark/udp.csv) và [HTTP](docs/wireshark/http.csv) trên loopback |
+| Dashboard, lưới chunk, đóng góp, nhật ký, chia sẻ lại | Đã kiểm chứng thực tế | [23 tệp ảnh, 22 nội dung khác nhau](docs/images/demo/README.md) và [kết quả giao diện](docs/MINH_CHUNG_DEMO_SAN_PHAM.json) |
+| Rarest-first, round-robin, giới hạn tốc độ | Đã kiểm chứng thực tế | [Đo riêng 10 MiB](docs/KIEM_CHUNG_KY_THUAT_TRUOC_BAO_VE.md). Không mặc định một lịch luôn nhanh hơn |
+| Failover, WAITING, checkpoint, Resume, SHA-256 | Đã kiểm chứng thực tế | [Nhật ký](docs/wireshark/journal.csv), restart JVM có tạm dừng trước |
+| Quản lý chia sẻ, dọn khối, thống kê, benchmark | Đã kiểm thử tự động | [Bộ kiểm thử](src/test/java/vn/doan/laptrinhmang/) và [nghiệm thu](docs/NGHIEM_THU_DO_AN_GIUA_KY.md) |
+| NetBeans Run/Debug, VS Code | Đã triển khai | Bốn profile chạy qua Maven CLI, [hướng dẫn IDE](docs/HUONG_DAN_NETBEANS_CHI_TIET.md) |
+| HTTPS bằng chứng thư tự ký | Đã kiểm chứng thực tế | Client riêng xác minh hostname và trust, HTTP 200 qua TLS 1.3 trên localhost:8443. [Ảnh HTTPS](docs/images/demo/17-giao-dien-https.png) dùng ngoại lệ SPKI trong hồ sơ tạm |
+| mTLS, kiểm tra trust, hostname, discovery HTTPS | Đã kiểm thử tự động | [SecurityLifecycleTest](src/test/java/vn/doan/laptrinhmang/SecurityLifecycleTest.java). Ảnh HTTPS không xác nhận mTLS |
+| F6 ba phiên, Debug trong IDE, LAN vật lý, máy chiếu, mất điện | Chưa kiểm chứng | Cần thao tác thật. Không suy ra từ CLI hay restart JVM |
+| Hồ sơ báo cáo | Đang thực hiện | Cần đưa minh chứng mạng vào Word và slide sau khi nhóm kiểm tra |
+| Thí nghiệm capture TLS/mTLS riêng | Chưa triển khai | Chưa có giai đoạn 14. Chức năng TLS đã có trong mã |
+
+## Build và kết quả mạng
+
+Lần clean package gần nhất ở giai đoạn 12 dùng Maven 3.9.6 tích hợp NetBeans, JDK 22, release 21, bản build cách ly. **BUILD SUCCESS · 342 assertion**. Không tính các phép đo ngoài bộ test vào con số này. Xem [các execution phase test](pom.xml). Surefire có thể in 0 test vì các lớp kiểm thử chạy qua exec-maven-plugin.
+
+| Integration | NetworkExtension | SecurityLifecycle | TransferOptimization | Deployment | Observability | AcceptanceRegression |
+|---:|---:|---:|---:|---:|---:|---:|
+|35|55|47|66|59|20|60|
+
+[Thực nghiệm Wireshark](docs/wireshark/README.md) dùng Npcap 1.89 và TShark/Dumpcap 5.0.0. Tệp 12 MiB chia 12 khối. Hai lượt chính đều khớp SHA-256 toàn tệp.
+
+| Lượt | Cấu hình | Kết quả |
+|---|---|---|
+| U · UDP | 19381–19382 | 6 frame, 2 nguồn duy nhất |
+| M · bình thường | 19481–19482, rarest-first, 1536 KiB/s | 559 TCP, 46 HTTP. Stream 0 bắt tay 52,7 µs. A/B mỗi nguồn 6 khối, 8,969 s hoạt động |
+| F · ngắt nguồn | 19481–19482, round-robin, 384 KiB/s | 800 TCP, 44 HTTP. A/B cấp 2 và 10 khối. WAITING ở 6/12, khôi phục 7/12 sau restart, tải 5 khối còn lại. 47,671 s hoạt động |
+
+[Thống kê 5 tệp](docs/wireshark/captures.csv) gồm 2.700 frame. Bộ U/M/F chọn 1.365 frame, không ghi nhận rơi khi thu. Bản 04 lượt đầu rơi 74 gói nên được đo lại. HTTP là tập con của TCP. Kho công khai chỉ có bảng đã lọc và hash, không thể tái phân tích byte gốc chỉ từ GitHub. [Phân tích theo frame](docs/wireshark/PHAN_TICH_TCP_UDP_HTTP.md).
+
+## Tài liệu và việc cần làm
+
+- [Word V3](docs/BAO_CAO_GIUA_KY_V3.docx) có ảnh demo, XML đã kiểm tra. Mở Word để duyệt từng trang và cập nhật mục lục.
+- [PowerPoint V3](docs/slides/BAO_CAO_GIUA_KY_V3.pptx) gồm 22 slide, đã đối chiếu bản render khi cập nhật ghi chú. [HTML offline](docs/slides/BAO_CAO_GIUA_KY_V3.html). Cả Word và slide có trước đợt thu gói mới.
+- [13 sơ đồ SVG](docs/diagrams/) · [Học mã nguồn](docs/HOC_SOURCE_CODE_TU_DAU.md) · [Giải thích mã](docs/GIAI_THICH_SOURCE_CODE.md) · [45 câu phản biện](docs/CAU_HOI_PHAN_BIEN.md) · [15 câu trọng tâm](docs/15_CAU_HOI_QUAN_TRONG_NHAT.md).
+- [Phân vai đề xuất](docs/PHAN_CHIA_THUYET_TRINH_4_THANH_VIEN.md) và [lời thoại](docs/LOI_THUYET_TRINH_CHI_TIET_22_SLIDE.md) cần nhóm xác nhận. Chạy [checklist](docs/CHECKLIST_THUC_HANH_TRUOC_BAO_CAO.md), [chụp 11 minh chứng](docs/wireshark/HUONG_DAN_CHUP_MINH_CHUNG.md), thử [LAN ba máy](docs/HUONG_DAN_LAN_BA_MAY_WINDOWS.md).
+
+## Câu hỏi dành cho người đánh giá độc lập
+
+1. Đối chiếu chunks.csv với http.csv theo request, response và stream. Cả hai nguồn có thực sự trả đủ nội dung cho 12 khối không? Bước nào cần xem PCAP gốc?
+2. So sánh journal.csv (UTC) với timeline.csv (UTC+7). Tách retry ứng dụng, đổi nguồn và TCP retransmission. Có đủ chứng cứ nói R không tải lại khối đã lưu trong lượt F không?
+3. Xem giới hạn của phép thử mất nguồn, cách kiểm tra manifest và độ tin cậy của chứng thư. Những kết luận nào cần thử thêm trước khi trình bày?
+4. Đối chiếu slide V3 với yêu cầu và mã hiện tại. Ghi rõ tệp, mục, bằng chứng và mức ưu tiên cho từng điểm chưa nhất quán.
+
+## Lịch sử triển khai
+
+Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo cáo V3 và tài liệu ôn tập. Các nhật ký sau tổng hợp từ kết quả đã thực hiện ngày 15/12/2026.
+
+- [10 · Kiểm tra môi trường Windows](docs/progress/PROMPT_10_KIEM_TRA_MOI_TRUONG.md)
+- [11 · Cài Wireshark và Npcap](docs/progress/PROMPT_11_CAI_DAT_WIRESHARK.md)
+- [12 · Cấu hình NetBeans và chuẩn bị demo](docs/progress/PROMPT_12_CAU_HINH_NETBEANS.md)
+- [13 · Thực nghiệm mạng trên loopback](docs/progress/PROMPT_13_THUC_NGHIEM_MANG.md)

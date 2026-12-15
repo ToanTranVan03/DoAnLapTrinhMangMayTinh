@@ -30,3 +30,15 @@
 ~$*
 .DS_Store
 Thumbs.db
+
+# Network captures, TLS session material and local demo payloads
+*.pcap*
+*.cap
+*.keylog
+*.truststore
+*.jceks
+*.p7b
+*.crt
+*.cer
+*.der
+*.bin

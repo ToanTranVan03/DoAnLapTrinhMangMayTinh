@@ -1,0 +1,106 @@
+﻿time_UTC,event
+2026-12-15T04:12:37.745792600Z,[REQUEST] Khối 2 từ http://127.0.0.1:19481
+2026-12-15T04:12:37.745792600Z,[REQUEST] Khối 0 từ http://127.0.0.1:19481
+2026-12-15T04:12:37.745792600Z,[REQUEST] Khối 3 từ http://127.0.0.1:19482
+2026-12-15T04:12:37.745792600Z,[REQUEST] Khối 1 từ http://127.0.0.1:19482
+2026-12-15T04:12:40.240634200Z,Khối 1 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:12:40.558234300Z,Khối 0 đã xác minh từ http://127.0.0.1:19481
+2026-12-15T04:12:40.683663900Z,Khối 3 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:12:40.705255900Z,Khối 2 đã xác minh từ http://127.0.0.1:19481
+2026-12-15T04:12:40.722254300Z,[REQUEST] Khối 4 từ http://127.0.0.1:19482
+2026-12-15T04:12:40.723254200Z,[REQUEST] Khối 5 từ http://127.0.0.1:19481
+2026-12-15T04:12:40.723254200Z,[REQUEST] Khối 7 từ http://127.0.0.1:19481
+2026-12-15T04:12:40.724254100Z,[REQUEST] Khối 6 từ http://127.0.0.1:19482
+2026-12-15T04:12:43.315375200Z,Khối 7 đã xác minh từ http://127.0.0.1:19481
+2026-12-15T04:12:43.416091Z,Khối 5 đã xác minh từ http://127.0.0.1:19481
+2026-12-15T04:12:43.565078300Z,Khối 6 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:12:43.658077600Z,Khối 4 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:12:43.664079500Z,[REQUEST] Khối 8 từ http://127.0.0.1:19481
+2026-12-15T04:12:43.664079500Z,[REQUEST] Khối 9 từ http://127.0.0.1:19482
+2026-12-15T04:12:43.664079500Z,[REQUEST] Khối 11 từ http://127.0.0.1:19482
+2026-12-15T04:12:43.664079500Z,[REQUEST] Khối 10 từ http://127.0.0.1:19481
+2026-12-15T04:12:46.278764200Z,Khối 8 đã xác minh từ http://127.0.0.1:19481
+2026-12-15T04:12:46.555724700Z,Khối 11 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:12:46.599463Z,Khối 9 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:12:46.610464200Z,Khối 10 đã xác minh từ http://127.0.0.1:19481
+2026-12-15T04:12:55.034093400Z,[REQUEST] Khối 3 từ http://127.0.0.1:19482
+2026-12-15T04:12:55.034093400Z,[REQUEST] Khối 2 từ http://127.0.0.1:19481
+2026-12-15T04:12:55.034093400Z,[REQUEST] Khối 0 từ http://127.0.0.1:19481
+2026-12-15T04:12:55.034093400Z,[REQUEST] Khối 1 từ http://127.0.0.1:19482
+2026-12-15T04:13:03.602774400Z,Khối 2 đã xác minh từ http://127.0.0.1:19481
+2026-12-15T04:13:04.277776Z,Khối 0 đã xác minh từ http://127.0.0.1:19481
+2026-12-15T04:13:05.331052500Z,Khối 1 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:13:05.884927100Z,Khối 3 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:13:05.894928100Z,[REQUEST] Khối 4 từ http://127.0.0.1:19482
+2026-12-15T04:13:05.895929500Z,[REQUEST] Khối 5 từ http://127.0.0.1:19481
+2026-12-15T04:13:05.896931Z,[REQUEST] Khối 6 từ http://127.0.0.1:19482
+2026-12-15T04:13:05.896931Z,[REQUEST] Khối 7 từ http://127.0.0.1:19481
+2026-12-15T04:13:05.912131Z,"Khối 7: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:05.912131Z,[REQUEST] Khối 7 từ http://127.0.0.1:19482
+2026-12-15T04:13:05.916131300Z,"Khối 5: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:05.917129600Z,[REQUEST] Khối 5 từ http://127.0.0.1:19482
+2026-12-15T04:13:15.989584100Z,Khối 5 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:13:16.064698300Z,"Khối 7: http://127.0.0.1:19482 lỗi (Connection reset), thử nguồn kế tiếp"
+2026-12-15T04:13:16.113709700Z,Khối 4 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:13:16.148754100Z,"Khối 6: http://127.0.0.1:19482 lỗi (Connection reset), thử nguồn kế tiếp"
+2026-12-15T04:13:16.148754100Z,[REQUEST] Khối 6 từ http://127.0.0.1:19481
+2026-12-15T04:13:16.177051200Z,"Khối 6: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:16.190063800Z,[REQUEST] Khối 6 từ http://127.0.0.1:19481
+2026-12-15T04:13:16.191064800Z,[REQUEST] Khối 7 từ http://127.0.0.1:19482
+2026-12-15T04:13:16.191064800Z,"Khối 6: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:16.191064800Z,[REQUEST] Khối 6 từ http://127.0.0.1:19482
+2026-12-15T04:13:16.193063800Z,[REQUEST] Khối 9 từ http://127.0.0.1:19482
+2026-12-15T04:13:16.194061800Z,[REQUEST] Khối 8 từ http://127.0.0.1:19481
+2026-12-15T04:13:16.194061800Z,"Khối 8: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:16.194061800Z,[REQUEST] Khối 8 từ http://127.0.0.1:19482
+2026-12-15T04:13:16.195063600Z,"Khối 6: http://127.0.0.1:19482 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:16.195063600Z,"Khối 8: http://127.0.0.1:19482 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:16.206502600Z,"Khối 9: http://127.0.0.1:19482 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:16.206502600Z,"Khối 7: http://127.0.0.1:19482 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:16.206502600Z,[REQUEST] Khối 9 từ http://127.0.0.1:19481
+2026-12-15T04:13:16.206502600Z,[REQUEST] Khối 7 từ http://127.0.0.1:19481
+2026-12-15T04:13:16.207413800Z,"Khối 7: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:16.207413800Z,"Khối 9: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:16.209382800Z,[WAITING] Không còn khối tải được trong lượt này; thử lại sau 2 giây
+2026-12-15T04:13:18.216587900Z,[REQUEST] Khối 7 từ http://127.0.0.1:19481
+2026-12-15T04:13:18.216587900Z,[REQUEST] Khối 6 từ http://127.0.0.1:19482
+2026-12-15T04:13:18.216587900Z,[REQUEST] Khối 9 từ http://127.0.0.1:19481
+2026-12-15T04:13:18.216587900Z,[REQUEST] Khối 8 từ http://127.0.0.1:19482
+2026-12-15T04:13:18.217581500Z,"Khối 9: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:18.217581500Z,[REQUEST] Khối 9 từ http://127.0.0.1:19482
+2026-12-15T04:13:18.217581500Z,"Khối 6: http://127.0.0.1:19482 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:18.217581500Z,"Khối 7: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:18.217581500Z,[REQUEST] Khối 7 từ http://127.0.0.1:19482
+2026-12-15T04:13:18.217581500Z,"Khối 8: http://127.0.0.1:19482 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:18.217581500Z,[REQUEST] Khối 8 từ http://127.0.0.1:19481
+2026-12-15T04:13:18.217581500Z,[REQUEST] Khối 6 từ http://127.0.0.1:19481
+2026-12-15T04:13:18.217581500Z,"Khối 7: http://127.0.0.1:19482 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:18.231587Z,"Khối 6: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:18.231587Z,"Khối 9: http://127.0.0.1:19482 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:18.231587Z,"Khối 8: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:18.232581700Z,[WAITING] Không còn khối tải được trong lượt này; thử lại sau 2 giây
+2026-12-15T04:13:20.233880100Z,[REQUEST] Khối 6 từ http://127.0.0.1:19481
+2026-12-15T04:13:20.234604600Z,[REQUEST] Khối 8 từ http://127.0.0.1:19481
+2026-12-15T04:13:20.234677200Z,[REQUEST] Khối 9 từ http://127.0.0.1:19482
+2026-12-15T04:13:20.234677200Z,[REQUEST] Khối 7 từ http://127.0.0.1:19482
+2026-12-15T04:13:20.235644600Z,"Khối 6: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:20.235644600Z,[REQUEST] Khối 6 từ http://127.0.0.1:19482
+2026-12-15T04:13:20.237661200Z,"Khối 8: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:20.237661200Z,[REQUEST] Khối 8 từ http://127.0.0.1:19482
+2026-12-15T04:13:28.932811Z,Khối 8 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:13:29.589189Z,[REQUEST] Khối 6 từ http://127.0.0.1:19481
+2026-12-15T04:13:29.589189Z,[REQUEST] Khối 10 từ http://127.0.0.1:19481
+2026-12-15T04:13:29.589189Z,[REQUEST] Khối 7 từ http://127.0.0.1:19482
+2026-12-15T04:13:29.589189Z,[REQUEST] Khối 9 từ http://127.0.0.1:19482
+2026-12-15T04:13:29.614189800Z,"Khối 10: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:29.614189800Z,[REQUEST] Khối 10 từ http://127.0.0.1:19482
+2026-12-15T04:13:29.614189800Z,"Khối 6: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:29.614189800Z,[REQUEST] Khối 6 từ http://127.0.0.1:19482
+2026-12-15T04:13:39.457153900Z,Khối 7 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:13:40.193276600Z,Khối 10 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:13:40.236275900Z,Khối 9 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:13:40.457069700Z,Khối 6 đã xác minh từ http://127.0.0.1:19482
+2026-12-15T04:13:40.468068500Z,[REQUEST] Khối 11 từ http://127.0.0.1:19481
+2026-12-15T04:13:40.469069100Z,"Khối 11: http://127.0.0.1:19481 lỗi (Connection refused: getsockopt), thử nguồn kế tiếp"
+2026-12-15T04:13:40.469069100Z,[REQUEST] Khối 11 từ http://127.0.0.1:19482
+2026-12-15T04:13:43.169565Z,Khối 11 đã xác minh từ http://127.0.0.1:19482

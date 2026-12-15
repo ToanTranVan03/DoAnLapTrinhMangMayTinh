@@ -1,5 +1,11 @@
 # Hệ thống truyền tệp phân tán đa nguồn trong mạng LAN
 
+## Trạng thái triển khai mới nhất
+
+**[Xem PROJECT_STATUS.md](PROJECT_STATUS.md)** · [Nhật ký từng giai đoạn](docs/progress/) · [Số liệu Wireshark](docs/wireshark/README.md)
+
+## Giới thiệu
+
 Đồ án Lập trình mạng máy tính — **Nhóm 1**. Ứng dụng Java cho phép nhiều máy cùng cung cấp một tệp, tải theo khối, kiểm tra SHA-256 và phục hồi khi mất kết nối.
 
 **Phiên bản hiện hành:** báo cáo Word V3, PowerPoint V3 **22 slide**, **13 sơ đồ SVG**, **45 câu phản biện** và **15 câu trọng tâm**. Kết quả kiểm thử được ghi trong [biên bản nghiệm thu](docs/NGHIEM_THU_DO_AN_GIUA_KY.md) và [kiểm tra sản phẩm](docs/KET_QUA_KIEM_TRA_SAN_PHAM_VA_DEMO.md).
@@ -22,7 +28,7 @@ Phân công và timeline trong [kế hoạch nhóm](docs/KE_HOACH_NHOM.md) là �
 - Giải thích và minh chứng vai trò TCP, UDP, HTTP, HTTPS/TLS trong mã nguồn.
 - Cung cấp giao diện quan sát tiến độ, đóng góp nguồn và nhật ký để báo cáo giữa kỳ.
 
-Đã chạy kiểm thử tự động và demo ba tiến trình trên **cùng máy Windows (loopback)**. **Chưa nghiệm thu LAN nhiều máy, chưa có capture Wireshark thực tế**. Không dùng số đo loopback để kết luận hiệu năng LAN.
+Đã chạy kiểm thử tự động và demo ba tiến trình trên **cùng máy Windows (loopback)**. Đã thu [UDP, TCP và HTTP trên loopback](docs/wireshark/BAO_CAO_THUC_NGHIEM.md). **Chưa nghiệm thu LAN nhiều máy**. Không dùng số đo loopback để kết luận hiệu năng LAN.
 
 ## Kiến trúc hệ thống
 
@@ -72,7 +78,7 @@ Xem [13 sơ đồ hệ thống](docs/SO_DO_HE_THONG.md), [bản SVG](docs/diagra
 
 ## Giao diện thực tế
 
-Các ảnh dưới đây chụp từ ứng dụng Java đang chạy, không phải mockup. Phiên demo dùng tệp 128 MiB, ba tiến trình trên cùng máy. [Toàn bộ 23 ảnh và phạm vi chụp](docs/images/demo/README.md).
+Các ảnh dưới đây chụp từ ứng dụng Java đang chạy, không phải mockup. Phiên demo dùng tệp 128 MiB, ba tiến trình trên cùng máy. [23 tệp ảnh, 22 nội dung khác nhau và phạm vi chụp](docs/images/demo/README.md).
 
 **Tổng quan node R**
 
@@ -116,7 +122,7 @@ Các ảnh dưới đây chụp từ ứng dụng Java đang chạy, không ph�
 ├── .vscode/                            # Cấu hình VS Code
 ├── docs/                               # Báo cáo và hướng dẫn
 │   ├── diagrams/                       # 13 sơ đồ SVG
-│   ├── images/demo/                    # 23 ảnh ứng dụng thật
+│   ├── images/demo/                    # 23 tệp PNG ứng dụng
 │   └── slides/                         # PPTX/HTML V3 và bản cũ
 ├── pom.xml
 ├── nbactions.xml
@@ -151,6 +157,8 @@ cd DoAnLapTrinhMangMayTinh
 2. Cấu hình JDK 21+ nếu IDE yêu cầu.
 3. Run Project / **F6**, lớp chạy **vn.doan.laptrinhmang.Main**.
 4. Mở http://localhost:8080 trên chính máy chạy node.
+
+[Hướng dẫn NetBeans](docs/HUONG_DAN_NETBEANS_CHI_TIET.md) mô tả Run Default (8080), Run Source A (8081), Run Source B (8082) và Run Receiver R (8083). Maven mặc định bind 127.0.0.1. Chỉ dùng một bộ node trên cùng các cổng. Đã thử chạy song song qua Maven CLI, cần xác nhận thao tác trong IDE.
 
 nbactions.xml có cấu hình Run/Debug. Không chạy Benchmark.java như ứng dụng chính: chương trình benchmark cần tham số nguồn và ID tệp.
 
@@ -288,7 +296,7 @@ Giữ các bản V1/V2 và V3 trước nghiệm thu làm lịch sử; dùng V3 �
 
 ## Giới hạn hiện tại
 
-- Chưa nghiệm thu LAN nhiều máy, firewall/broadcast thực, capture Wireshark, máy chiếu và reboot/mất điện.
+- Chưa nghiệm thu LAN nhiều máy, firewall/broadcast thực, capture TLS, máy chiếu và reboot/mất điện.
 - Word V3 đã kiểm tra cấu trúc và ảnh nhúng; chưa kiểm tra từng trang bằng Word/LibreOffice. PowerPoint V3 đã render và kiểm tra bố cục, chưa chạy trình chiếu desktop Office.
 - UDP discovery không xác thực; dùng TLS để xác minh kết nối dữ liệu khi cần.
 - Số liệu nguồn phản ánh yêu cầu gần nhất, không phải heartbeat hay bảo đảm nguồn đang online.
@@ -297,7 +305,7 @@ Giữ các bản V1/V2 và V3 trước nghiệm thu làm lịch sử; dùng V3 �
 
 ## Hướng phát triển
 
-Kiểm thử LAN ba máy và capture TCP/UDP trước; sau đó đo nhiều kích thước tệp, đánh giá lịch tải và nghẽn cổ chai. Các hướng tiếp theo gồm quản lý quota, giới hạn upload, heartbeat nguồn, lưu nguồn gốc khối bền vững và quản lý chứng thư. Không xem các hướng này là chức năng đã hoàn thành.
+Kiểm thử LAN ba máy, thu lưu lượng trên mạng được phép rồi đo nhiều kích thước tệp, đánh giá lịch tải và nghẽn cổ chai. Các hướng tiếp theo gồm quản lý quota, giới hạn upload, heartbeat nguồn, lưu nguồn gốc khối bền vững và quản lý chứng thư. Không xem các hướng này là chức năng đã hoàn thành.
 
 ## Chuẩn bị bảo vệ giữa kỳ
 

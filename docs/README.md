@@ -1,5 +1,7 @@
 # Tài liệu đồ án
 
+[Trạng thái](../PROJECT_STATUS.md) · [Nhật ký](progress/) · [NetBeans 22](HUONG_DAN_NETBEANS_CHI_TIET.md) · [Thực nghiệm mạng](wireshark/README.md)
+
 Bản hiện hành ngày 15/12/2026. Bắt đầu bằng hướng dẫn demo nếu cần thao tác; dùng báo cáo V3 và bộ 22 slide V3 khi chuẩn bị giữa kỳ.
 
 ## Báo cáo và trình bày hiện hành

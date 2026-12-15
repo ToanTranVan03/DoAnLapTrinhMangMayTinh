@@ -5,6 +5,8 @@
 - [01-tong-quan-node-r-1366.png](01-tong-quan-node-r-1366.png)
 - [01b-tong-quan-1920.png](01b-tong-quan-1920.png)
 - [02-dashboard-mang.png](02-dashboard-mang.png)
+**Lưu ý khi đánh giá:** 23 tệp PNG có 22 nội dung khác nhau. Hai tệp 03 và 03b trùng SHA-256. Không dùng cặp này để chứng minh hai nguồn độc lập. Xem [bảng đóng góp theo khối](../../wireshark/chunks.csv) để kiểm tra hai cổng nguồn.
+
 - [03-cong-bo-tep-node-a.png](03-cong-bo-tep-node-a.png)
 - [03a-tep-da-cong-bo.png](03a-tep-da-cong-bo.png)
 - [03b-cong-bo-tep-node-b.png](03b-cong-bo-tep-node-b.png)

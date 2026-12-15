@@ -1,5 +1,11 @@
 # Trạng thái đồ án LAN Transfer
 
+## NetBeans và demo trực tiếp · 15/12/2026
+
+[Phiếu nhanh](docs/PHIEU_NHANH_DEMO.md) · [NetBeans F6](docs/HUONG_DAN_NETBEANS_F6.md) · [Một laptop](docs/HUONG_DAN_DEMO_1_LAPTOP.md) · [LAN hai hoặc ba máy](docs/HUONG_DAN_DEMO_LAN_NHIEU_MAY.md) · [Sự cố](docs/XU_LY_SU_CO_KHI_BAO_CAO.md) · [Nhật ký](docs/progress/PROMPT_28_NETBEANS_DEMO.md)
+
+Đã dựng lại JAR tại gốc với bản sửa Prompt 27, đạt 352/352 kiểm tra. Lượt CLI 128 MiB trên 8081–8083 giữ A/B ở 2/8 qua restart, kết thúc 60/68, đúng SHA-256. Bốn profile chạy đồng thời qua Maven tích hợp NetBeans 22. Cần xác nhận F6 trực tiếp trong IDE và thử LAN vật lý. Các ghi chú về JAR cũ bên dưới thuộc thời điểm Prompt 27.
+
 ## Khôi phục thống kê nguồn · 15/12/2026
 
 [Báo cáo đối chiếu](docs/BAO_CAO_KHAC_PHUC_RESTART.md) · [Nhật ký Prompt 27](docs/progress/PROMPT_27_KHAC_PHUC_RESTART.md)
@@ -161,3 +167,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [25 · Thiết kế V7 HUTECH](docs/progress/PROMPT_25_HUTECH_DESIGN.md)
 - [26 · Hoàn thiện V8 và thử demo](docs/progress/PROMPT_26_HUTECH_V8.md)
 - [27 · Khôi phục thống kê nguồn](docs/progress/PROMPT_27_KHAC_PHUC_RESTART.md)
+- [28 · NetBeans và demo trực tiếp](docs/progress/PROMPT_28_NETBEANS_DEMO.md)

@@ -2,6 +2,12 @@
 
 15/12/2026 · [Trạng thái](PROJECT_STATUS.md) · [Ma trận yêu cầu](FINAL_REVIEW.md) · [Việc cần xác nhận](DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
 
+## NetBeans và demo trực tiếp · 15/12/2026
+
+[Phiếu nhanh](docs/PHIEU_NHANH_DEMO.md) · [NetBeans F6](docs/HUONG_DAN_NETBEANS_F6.md) · [Một laptop](docs/HUONG_DAN_DEMO_1_LAPTOP.md) · [LAN hai hoặc ba máy](docs/HUONG_DAN_DEMO_LAN_NHIEU_MAY.md) · [Sự cố](docs/XU_LY_SU_CO_KHI_BAO_CAO.md) · [Nhật ký](docs/progress/PROMPT_28_NETBEANS_DEMO.md)
+
+Đã dựng lại JAR tại gốc với bản sửa Prompt 27, đạt 352/352 kiểm tra. Lượt CLI 128 MiB trên 8081–8083 giữ A/B ở 2/8 qua restart, kết thúc 60/68, đúng SHA-256. Bốn profile chạy đồng thời qua Maven tích hợp NetBeans 22. Cần xác nhận F6 trực tiếp trong IDE và thử LAN vật lý. Các ghi chú về JAR cũ bên dưới thuộc thời điểm Prompt 27.
+
 ## Khôi phục thống kê nguồn · 15/12/2026
 
 [Báo cáo đối chiếu](docs/BAO_CAO_KHAC_PHUC_RESTART.md) · [Nhật ký Prompt 27](docs/progress/PROMPT_27_KHAC_PHUC_RESTART.md)

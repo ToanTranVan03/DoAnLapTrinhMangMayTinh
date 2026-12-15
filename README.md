@@ -94,6 +94,8 @@ Các ảnh dưới đây chụp từ ứng dụng Java đang chạy, không ph�
 
 ![Đóng góp hai nguồn](docs/images/demo/09-dong-gop-tung-nguon.png)
 
+**Cấu hình của bộ ảnh:** lúc tải/mất nguồn/phục hồi dùng 128 MiB, **2048 KiB/s, round-robin**; cuối lượt tăng 16384 KiB/s để hoàn tất. demo-control.ps1 hiện mặc định **1024 KiB/s**. Ảnh WAITING hiển thị trung bình phiên, không phải tốc độ tức thời. [Giải thích và đo kiểm thật](docs/KIEM_CHUNG_KY_THUAT_TRUOC_BAO_VE.md).
+
 **Mất cả hai nguồn và chờ phục hồi**
 
 ![WAITING khi mất nguồn](docs/images/demo/12-mat-hai-nguon-waiting.png)
@@ -296,3 +298,9 @@ Giữ các bản V1/V2 và V3 trước nghiệm thu làm lịch sử; dùng V3 �
 ## Hướng phát triển
 
 Kiểm thử LAN ba máy và capture TCP/UDP trước; sau đó đo nhiều kích thước tệp, đánh giá lịch tải và nghẽn cổ chai. Các hướng tiếp theo gồm quản lý quota, giới hạn upload, heartbeat nguồn, lưu nguồn gốc khối bền vững và quản lý chứng thư. Không xem các hướng này là chức năng đã hoàn thành.
+
+## Chuẩn bị bảo vệ giữa kỳ
+
+Đọc [15 bài học mã nguồn](docs/HOC_SOURCE_CODE_TU_DAU.md), [mô phỏng truyền tệp 10 MiB](docs/MO_PHONG_TRUYEN_TEP_10_MIB.md) và [kiểm chứng tốc độ, thuật toán](docs/KIEM_CHUNG_KY_THUAT_TRUOC_BAO_VE.md) kèm [số liệu đo trên một máy](docs/MINH_CHUNG_THUAT_TOAN_VA_TOC_DO.json).
+
+Khi tập nhóm, dùng [lời thoại 22 slide](docs/LOI_THUYET_TRINH_CHI_TIET_22_SLIDE.md), [phân vai bốn người](docs/PHAN_CHIA_THUYET_TRINH_4_THANH_VIEN.md) và [checklist tập demo](docs/CHECKLIST_THUC_HANH_TRUOC_BAO_CAO.md). Đây là tài liệu tập nói, không xác nhận lịch chính thức hoặc lịch sử đóng góp.

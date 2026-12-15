@@ -45,3 +45,12 @@ Bản hiện hành ngày 15/12/2026. Bắt đầu bằng hướng dẫn demo n�
 V1/V2 trong [slides](slides/README.md), bản V3 trước nghiệm thu trong [archive](slides/archive/V3_truoc_nghiem_thu/README.md). Giữ nguyên để đối chiếu lịch sử, không dùng thay V3 hiện hành. Các mốc 90/137/203/262/282 assertion trong ghi chép cũ là kết quả tại thời điểm trước; hiện hành là 342 assertion trong 7 bộ kiểm thử.
 
 Các ghi chép thiết kế, tối ưu, kế hoạch và đối chiếu yêu cầu được giữ cùng thư mục. Phân công/timeline là đề xuất cần nhóm xác nhận. Mọi kết quả tự động trong kho hiện là loopback; không đánh dấu phiếu LAN vật lý là đã đạt khi chưa thực hiện.
+
+## Học và tập bảo vệ
+
+- [15 bài học source](HOC_SOURCE_CODE_TU_DAU.md)
+- [Mô phỏng truyền tệp 10 MiB](MO_PHONG_TRUYEN_TEP_10_MIB.md)
+- [Kiểm chứng giới hạn tốc độ và hai thuật toán lập lịch](KIEM_CHUNG_KY_THUAT_TRUOC_BAO_VE.md) · [Số liệu đo trên một máy](MINH_CHUNG_THUAT_TOAN_VA_TOC_DO.json)
+- [Lời thoại 22 slide, phương án 10/15 phút](LOI_THUYET_TRINH_CHI_TIET_22_SLIDE.md)
+- [Phân vai bốn thành viên](PHAN_CHIA_THUYET_TRINH_4_THANH_VIEN.md)
+- [Checklist thực hành](CHECKLIST_THUC_HANH_TRUOC_BAO_CAO.md)

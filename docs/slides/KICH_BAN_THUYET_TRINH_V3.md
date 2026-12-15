@@ -136,3 +136,8 @@ Thống kê tích lũy đã lưu và có đọc dữ liệu cũ, nhưng chưa c�
 Chuẩn bị thêm 45 câu hỏi trong CAU_HOI_PHAN_BIEN.md. Tham khảo RFC9293,768,9110,8446, tài liệu Java và mã nguồn. AI hỗ trợ phác giao diện/phát triển, không chạy trong luồng truyền tệp. Có riêng 15 câu trọng tâm kèm truy vấn trong 15_CAU_HOI_QUAN_TRONG_NHAT.md.
 
 Điểm chuyển. Mời giảng viên và các bạn đặt câu hỏi.
+## Ghi chú đồng bộ trước bảo vệ
+
+Slide 14: Cấu hình: project mới mặc định rarest-first, cap 0 (không giới hạn). demo-control.ps1 chủ động đặt round-robin, 1024 KiB/s. Đổi trên UI phải bấm Lưu; worker đang chạy không nhất thiết dừng ngay.
+
+Slide 17: Nguồn ảnh: bộ ảnh 128 MiB trong README/slide/Word được chụp ở 2048 KiB/s, round-robin trong giai đoạn mất nguồn/phục hồi; cuối lượt tăng lên 16384 KiB/s để hoàn tất. Khác với demo-control mặc định 1024 KiB/s. Ảnh WAITING 1,4 MiB/s là trung bình phiên, gồm thời gian chờ. Luyện 2–3 phút có thể dùng mẫu riêng 10 MiB, cap 256 KiB/s.

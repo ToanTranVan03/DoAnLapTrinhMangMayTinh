@@ -251,5 +251,13 @@
       "http://127.0.0.1:8082": 118
     },
     "recoveryCount": 1
+  },
+  "captureConfigurationProvenance": {
+    "sampleMiB": 128,
+    "captureDownloadLimitKiB": 2048,
+    "captureScheduler": "round-robin",
+    "completionDownloadLimitKiB": 16384,
+    "liveDemoDefaultLimitKiB": 1024,
+    "provenance": "Verified against preserved capture script and live demo-control; caption clarification, no pixel changes."
   }
 }

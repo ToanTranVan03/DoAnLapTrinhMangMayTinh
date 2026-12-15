@@ -262,3 +262,11 @@ Get-ChildItem .\demo-data\product-live\R\transfers -Recurse -Filter statistics.p
 ~~~
 
 So sánh byte đã xác minh và số khối trên UI trước/sau RestartR. Thống kê nguồn tích lũy có thể khác bộ đếm của tiến trình vừa khởi động; đây là hai phạm vi khác nhau.
+
+## Phân biệt cấu hình ảnh và bộ demo
+
+Cấu hình: project mới mặc định rarest-first, cap 0 (không giới hạn). demo-control.ps1 chủ động đặt round-robin, 1024 KiB/s. Đổi trên UI phải bấm Lưu; worker đang chạy không nhất thiết dừng ngay.
+
+Nguồn ảnh: bộ ảnh 128 MiB trong README/slide/Word được chụp ở 2048 KiB/s, round-robin trong giai đoạn mất nguồn/phục hồi; cuối lượt tăng lên 16384 KiB/s để hoàn tất. Khác với demo-control mặc định 1024 KiB/s. Ảnh WAITING 1,4 MiB/s là trung bình phiên, gồm thời gian chờ. Luyện 2–3 phút có thể dùng mẫu riêng 10 MiB, cap 256 KiB/s.
+
+Xem [kiểm chứng kỹ thuật](./KIEM_CHUNG_KY_THUAT_TRUOC_BAO_VE.md).

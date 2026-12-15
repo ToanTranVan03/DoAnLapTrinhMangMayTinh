@@ -1,5 +1,9 @@
 # Mở và chạy LAN Transfer bằng NetBeans 22
 
+**Nhóm 6 · 15/12/2026.** Trong ZIP giảng viên mở SOURCE, trong ZIP source mở thư mục gốc. Dùng JDK 22. Muốn tạo mẫu mới, chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\prepare-netbeans-demo.ps1` trong bản giải nén trống trước F6. Không chạy trên kho báo cáo. Chọn RunSourceA, RunSourceB và RunReceiverR lần lượt, mỗi lần F6. Kiểm tra A xanh dương, B tím, R xanh ngọc trên 8081, 8082, 8083. RunDefault dùng 8080. Kết quả bấm F6 trước đây trên máy phát triển và kiểm tra CLI từ ZIP được phân biệt trong [nhật ký](progress/PROMPT_38_DONG_GOI_NHOM_6.md).
+
+## Phiên phục hồi trước
+
 Người dùng đã xác nhận F6 của ba profile A/B/R và phục hồi thành công. [Lần chạy thực tế](THUC_NGHIEM_NETBEANS_F6.md) dừng R khi cả hai nguồn còn tắt. Bật riêng B sau khi R vào PAUSED.
 
 **Đích kiểm tra tại máy** là ba tab Output còn chạy đồng thời, đúng địa chỉ và đúng thư mục. [Nhật ký](progress/PROMPT_28_NETBEANS_DEMO.md) phân biệt kiểm thử Maven với phím F6. Dành 10 phút tập trước giờ chiếu.

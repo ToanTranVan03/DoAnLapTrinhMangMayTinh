@@ -1,6 +1,18 @@
 # Hệ thống truyền tệp phân tán đa nguồn trong mạng LAN
 
-## NetBeans F6 và phục hồi 128 MiB · 15/12/2026
+**Nhóm 6 · 15/12/2026.** Trưởng nhóm Trần Văn Toàn điều phối demo. Bộ nộp tại máy dùng Word V9 và PowerPoint V11 HUTECH, 35 slide. Giao diện LAN Transfer có logo và biểu tượng A xanh dương, B tím, R xanh ngọc. [Chạy NetBeans](docs/HUONG_DAN_NETBEANS_F6.md) · [Kiểm tra đóng gói](docs/progress/PROMPT_38_DONG_GOI_NHOM_6.md).
+
+Hai bản mã nguồn giải nén đạt 352/352 kiểm tra mỗi bản. Truyền thử 8 MiB qua hai nguồn trên một laptop, SHA-256 khớp. Phiên F6 128 MiB mới phục hồi 52 khối, kết thúc A 14 và B 114. Chưa đánh giá LAN nhiều máy vật lý.
+
+## Chạy nhanh trên NetBeans 22
+
+Dùng JDK 22. Chọn **File → Open Project** và mở thư mục chứa `pom.xml`. Chọn **Set Configuration** rồi nhấn **F6** lần lượt với `RunSourceA` (8081), `RunSourceB` (8082) và `RunReceiverR` (8083). Giữ cả ba tiến trình. Mở [máy nhận R](http://localhost:8083) để tìm nguồn và tải tệp. Xem [hướng dẫn F6](docs/HUONG_DAN_NETBEANS_F6.md) để chuẩn bị dữ liệu trước lần chạy đầu.
+
+## Các phiên bản và lần thử trước
+
+> [Bộ báo cáo trước](docs/FINAL_BAO_CAO_GIUA_KY/README.md) gồm Word V8 và PowerPoint V10 tại máy. Các liên kết phiên bản cũ bên dưới dùng để đối chiếu lịch sử.
+
+## Phiên F6 trước và phục hồi 128 MiB · 15/12/2026
 
 Người dùng đã trực tiếp xác nhận F6 trên NetBeans 22 với JDK 22. A, B và R chạy đồng thời trên một laptop Windows qua 127.0.0.1. R giữ 116 khối sau restart (A 30, B 86). Chỉ bật B và nhấn Tiếp tục, B cấp thêm 12 khối. Kết quả cuối A 30, B 98, đủ 128/128. Codex đối chiếu sáu ảnh, checkpoint, JSON, 128 khối trên đĩa và Get-FileHash. JSON ghi lần mở lại thứ hai sau khi hoàn thành với 128 khối và 0 byte tải mới. Ba tệp trùng SHA-256. Chưa xác định phương thức lấy địa chỉ ban đầu trong lần này.
 
@@ -10,7 +22,7 @@ Bản báo cáo dùng tại máy là Word V7 (34 trang), PowerPoint V9 HUTECH (3
 
 ## Bản lưu V5 • 15/12/2026
 
-[Word V5](docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
+[Word V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
 
 [Kịch bản V5](docs/KICH_BAN_THUYET_TRINH_V5.md) · [Đọc 17 ảnh](docs/GIAI_THICH_17_ANH_WIRESHARK.md) · [Phản biện Wireshark](docs/CAU_HOI_PHAN_BIEN_WIRESHARK.md)
 
@@ -20,7 +32,7 @@ Bản báo cáo dùng tại máy là Word V7 (34 trang), PowerPoint V9 HUTECH (3
 
 [Đánh giá độc lập](CHATGPT_REVIEW.md) · [Kiểm tra trước báo cáo](CHECKLIST_BAO_CAO.md) · [Việc thủ công](DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
 
-[Word](docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](docs/ON_TAP_V4.md) · [60 câu](docs/PHAN_BIEN_V4.md) · [Demo](docs/DEMO_NETBEANS_V4.md)
+[Word](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](docs/ON_TAP_V4.md) · [60 câu](docs/PHAN_BIEN_V4.md) · [Demo](docs/DEMO_NETBEANS_V4.md)
 
 Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Đây là mốc trước khi kiểm tra F6 tại máy. V3 được giữ làm bản tham khảo.
 
@@ -30,7 +42,7 @@ Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 
 
 ## Giới thiệu
 
-Đồ án Lập trình mạng máy tính — **Nhóm 1**. Ứng dụng Java cho phép nhiều máy cùng cung cấp một tệp, tải theo khối, kiểm tra SHA-256 và phục hồi khi mất kết nối.
+Đồ án Lập trình mạng máy tính — **Nhóm 6**. Ứng dụng Java cho phép nhiều máy cùng cung cấp một tệp, tải theo khối, kiểm tra SHA-256 và phục hồi khi mất kết nối.
 
 **Bản tham khảo trước V4** • báo cáo Word V3, PowerPoint V3 **22 slide**, **13 sơ đồ SVG**, **45 câu phản biện** và **15 câu trọng tâm**. Kết quả kiểm thử được ghi trong [biên bản nghiệm thu](docs/NGHIEM_THU_DO_AN_GIUA_KY.md) và [kiểm tra sản phẩm](docs/KET_QUA_KIEM_TRA_SAN_PHAM_VA_DEMO.md).
 
@@ -304,8 +316,8 @@ Demo UI 128 MiB kiểm chứng mất nguồn, phục hồi và chia sẻ lại: 
 | Nội dung | Tài liệu |
 |---|---|
 | Mục lục đầy đủ và phiên bản | [docs/README.md](docs/README.md) |
-| Báo cáo giữa kỳ | [Word V3](docs/BAO_CAO_GIUA_KY_V3.docx), [Markdown](docs/BAO_CAO_GIUA_KY.md) |
-| Bộ trình bày 22 slide | [PowerPoint V3](docs/slides/BAO_CAO_GIUA_KY_V3.pptx), [HTML offline](docs/slides/BAO_CAO_GIUA_KY_V3.html) |
+| Báo cáo giữa kỳ | [Word V3](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V3.docx), [Markdown](docs/BAO_CAO_GIUA_KY.md) |
+| Bộ trình bày 22 slide | [PowerPoint V3](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V3.pptx), [HTML offline](docs/slides/BAO_CAO_GIUA_KY_V3.html) |
 | Thuyết trình | [Kịch bản V3](docs/slides/KICH_BAN_THUYET_TRINH_V3.md) |
 | Demo | [Hướng dẫn từng bước](docs/HUONG_DAN_DEMO_TUNG_BUOC.md) |
 | LAN ba máy | [Windows LAN](docs/HUONG_DAN_LAN_BA_MAY_WINDOWS.md) |

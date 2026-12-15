@@ -1,5 +1,23 @@
 # Trạng thái đồ án LAN Transfer
 
+**Nhóm 6 · 15/12/2026.** Trưởng nhóm Trần Văn Toàn điều phối demo. Bộ nộp tại máy dùng Word V9 và PowerPoint V11 HUTECH, 35 slide. Giao diện LAN Transfer có logo và biểu tượng A xanh dương, B tím, R xanh ngọc. [Chạy NetBeans](docs/HUONG_DAN_NETBEANS_F6.md) · [Kiểm tra đóng gói](docs/progress/PROMPT_38_DONG_GOI_NHOM_6.md).
+
+Hai bản mã nguồn giải nén đạt 352/352 kiểm tra mỗi bản. Truyền thử 8 MiB qua hai nguồn trên một laptop, SHA-256 khớp. Phiên F6 128 MiB mới phục hồi 52 khối, kết thúc A 14 và B 114. Chưa đánh giá LAN nhiều máy vật lý.
+
+## Các mốc trước khi chốt bản Nhóm 6
+
+> 15/12/2026 · Nhận diện Nhóm 6 (bản tại máy) đã đồng bộ trong FINAL_V2 và Web. Ba tab thử nghiệm (bản tại máy) trên loopback 18081–18083.
+
+> 15/12/2026 · FINAL V2 (bản tại máy) ở thời điểm Prompt 37. Prompt 37 (bản tại máy) dùng phiên F6 mới 52 + 76, A 14 và B 114. Bản FINAL trước và ba ZIP giữ nguyên.
+
+> 15/12/2026 · Prompt 36 (bản tại máy) · Trình diễn 128 MiB trên loopback 18081–18083 đạt 128/128, khôi phục 28 khối, hồi quy 352/352. Ảnh tổng hợp (bản tại máy). Favicon còn 404. Chưa đóng gói lại bộ nộp.
+
+> 15/12/2026 · Prompt 35 (bản tại máy) có giao diện mới (bản tại máy) đã được duyệt. Lab 352/352, Chrome loopback 49/49 khối, SHA-256 khớp. Các ZIP Prompt 34 giữ giao diện trước đó.
+
+> 15/12/2026 · Đóng gói giữa kỳ (bản tại máy) đạt 352/352 trên source giải nén. Trước khi demo (bản tại máy), công bố mẫu 6663DEA909BC trên cả A và B rồi kiểm tra hai nguồn tại R.
+
+> [Bộ báo cáo trước](docs/FINAL_BAO_CAO_GIUA_KY/README.md) gồm Word V8 và PowerPoint V10 tại máy. Các liên kết phiên bản cũ bên dưới dùng để đối chiếu lịch sử. Dọn 26 tệp ngày 15/12/2026 (bản tại máy).
+
 ## Bộ chính thức ngày 17/12/2026
 
 [Chỉ mục FINAL](docs/FINAL_BAO_CAO_GIUA_KY/README.md) · [Đối chiếu yêu cầu](docs/FINAL_BAO_CAO_GIUA_KY/08_CHECKLIST/DOI_CHIEU_YEU_CAU.md) · [Kiểm tra chất lượng](docs/FINAL_BAO_CAO_GIUA_KY/08_CHECKLIST/KIEM_TRA_CHAT_LUONG.md) · [Nhật ký](docs/progress/PROMPT_33_FINAL_GIUA_KY.md)
@@ -21,6 +39,10 @@ Bản báo cáo dùng tại máy là Word V7 (34 trang), PowerPoint V9 HUTECH (3
 ## Sửa profile NetBeans F6 · 15/12/2026
 
 Dùng RunSourceA, RunSourceB, RunReceiverR và RunDefault. Đóng và mở lại dự án để nạp ID mới. Maven CLI đã chạy đồng thời bốn profile, HTTP 200 và đạt 352/352 phép kiểm tra hồi quy qua build.ps1. Cần xác nhận F6 trong IDE. [Hướng dẫn](docs/HUONG_DAN_NETBEANS_F6.md) · [Nhật ký](docs/progress/PROMPT_30_NETBEANS_F6.md)
+
+## Dọn dung lượng dự án · 15/12/2026
+
+Đã xóa 2.333 tệp thử nghiệm trong danh sách được duyệt, giải phóng 7,162 GB dữ liệu. Đạt 352/352 kiểm tra và demo CLI 4 MiB. JAR gốc và dữ liệu NetBeans 128 MiB vẫn nguyên vẹn. Báo cáo dung lượng (bản tại máy) · Nhật ký (bản tại máy)
 
 ## NetBeans và demo trực tiếp · 15/12/2026
 
@@ -52,9 +74,9 @@ PowerPoint đã mở, xuất 28 trang PDF và nhận đủ sáu lần bấm ở 
 
 ## Báo cáo V6 • 15/12/2026
 
-[Word V6](docs/BAO_CAO_GIUA_KY_V6.docx) · [PDF 29 trang](docs/BAO_CAO_GIUA_KY_V6.pdf) · [PowerPoint V6](docs/slides/BAO_CAO_GIUA_KY_V6.pptx) · [PDF 26 slide](docs/slides/BAO_CAO_GIUA_KY_V6.pdf)
+[Word V6](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V6.docx) · [PDF 29 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V6.pdf) · [PowerPoint V6](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V6.pptx) · [PDF 26 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V6.pdf)
 
-[Phân công](docs/PHAN_CONG_NHOM.md) · [Gantt sáu tuần](docs/TIMELINE_NHOM.md) · [Kịch bản V6](docs/KICH_BAN_THUYET_TRINH_V6.md) · [Bốn tài liệu ôn tập](docs/thanh-vien/) · [Kiểm tra V6](docs/progress/PROMPT_24_PHAN_CONG.md)
+[Phân công](docs/PHAN_CONG_NHOM.md) · [Gantt sáu tuần](docs/TIMELINE_NHOM.md) · [Kịch bản V6](docs/KICH_BAN_THUYET_TRINH_V6.md) · Bốn tài liệu ôn tập (bản tại máy) · [Kiểm tra V6](docs/progress/PROMPT_24_PHAN_CONG.md)
 
 Trần Văn Toàn là trưởng nhóm. Toàn, Dương Gia Huy, Nguyễn Chí Tú và Nguyễn Dương Trường Vũ mỗi người nhận 25% trách nhiệm theo kế hoạch. Phân công này thay thế các đề xuất cũ. Chưa có ngày thực hiện cụ thể hoặc đánh giá mức hoàn thành từng người.
 
@@ -62,7 +84,7 @@ Toàn trình bày slide 1–7 và 25–26, Huy 8–12, Tú 13–19, Vũ 20–24.
 
 ### Bản V5 lưu để đối chiếu • 15/12/2026
 
-[Word V5](docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
+[Word V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
 
 [Kịch bản V5](docs/KICH_BAN_THUYET_TRINH_V5.md) · [Đọc 17 ảnh](docs/GIAI_THICH_17_ANH_WIRESHARK.md) · [Phản biện Wireshark](docs/CAU_HOI_PHAN_BIEN_WIRESHARK.md)
 
@@ -72,11 +94,11 @@ Toàn trình bày slide 1–7 và 25–26, Huy 8–12, Tú 13–19, Vũ 20–24.
 
 [Đánh giá độc lập](CHATGPT_REVIEW.md) · [Kiểm tra trước báo cáo](CHECKLIST_BAO_CAO.md) · [Việc thủ công](DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
 
-[Word](docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](docs/ON_TAP_V4.md) · [60 câu](docs/PHAN_BIEN_V4.md) · [Demo](docs/DEMO_NETBEANS_V4.md)
+[Word](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](docs/ON_TAP_V4.md) · [60 câu](docs/PHAN_BIEN_V4.md) · [Demo](docs/DEMO_NETBEANS_V4.md)
 
 Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Cần xác nhận GUI NetBeans và LAN thật. V3 được giữ làm bản tham khảo.
 
-**Cập nhật 15/12/2026 · Nhóm 1 · Lập trình mạng máy tính**
+**Cập nhật 15/12/2026 · Nhóm 6 · Lập trình mạng máy tính**
 
 **Đề tài:** Xây dựng hệ thống truyền tệp phân tán đa nguồn trong mạng LAN có khả năng phục hồi khi mất kết nối.
 
@@ -155,9 +177,9 @@ Lần clean package gần nhất ở giai đoạn 12 dùng Maven 3.9.6 tích h�
 
 ## Tài liệu và việc cần làm
 
-- [Word V3](docs/BAO_CAO_GIUA_KY_V3.docx) có ảnh demo, XML đã kiểm tra. Giữ lại để tra cứu.
-- [PowerPoint V3](docs/slides/BAO_CAO_GIUA_KY_V3.pptx) gồm 22 slide, đã đối chiếu bản render khi cập nhật ghi chú. [HTML offline](docs/slides/BAO_CAO_GIUA_KY_V3.html). Cả Word và slide có trước đợt thu gói mới.
-- [13 sơ đồ SVG](docs/diagrams/) · [Học mã nguồn](docs/HOC_SOURCE_CODE_TU_DAU.md) · [Giải thích mã](docs/GIAI_THICH_SOURCE_CODE.md) · [45 câu phản biện](docs/CAU_HOI_PHAN_BIEN.md) · [15 câu trọng tâm](docs/15_CAU_HOI_QUAN_TRONG_NHAT.md).
+- [Word V3](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V3.docx) có ảnh demo, XML đã kiểm tra. Giữ lại để tra cứu.
+- [PowerPoint V3](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V3.pptx) gồm 22 slide, đã đối chiếu bản render khi cập nhật ghi chú. [HTML offline](docs/slides/BAO_CAO_GIUA_KY_V3.html). Cả Word và slide có trước đợt thu gói mới.
+- 13 sơ đồ SVG (bản tại máy) · [Học mã nguồn](docs/HOC_SOURCE_CODE_TU_DAU.md) · [Giải thích mã](docs/GIAI_THICH_SOURCE_CODE.md) · [45 câu phản biện](docs/CAU_HOI_PHAN_BIEN.md) · [15 câu trọng tâm](docs/15_CAU_HOI_QUAN_TRONG_NHAT.md).
 - [Phân vai đề xuất](docs/PHAN_CHIA_THUYET_TRINH_4_THANH_VIEN.md) và [lời thoại](docs/LOI_THUYET_TRINH_CHI_TIET_22_SLIDE.md) cần nhóm xác nhận. Chạy [checklist](docs/CHECKLIST_THUC_HANH_TRUOC_BAO_CAO.md), [chụp 11 minh chứng](docs/wireshark/HUONG_DAN_CHUP_MINH_CHUNG.md), thử [LAN ba máy](docs/HUONG_DAN_LAN_BA_MAY_WINDOWS.md).
 
 ## Câu hỏi dành cho người đánh giá độc lập
@@ -190,5 +212,6 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [26 · Hoàn thiện V8 và thử demo](docs/progress/PROMPT_26_HUTECH_V8.md)
 - [27 · Khôi phục thống kê nguồn](docs/progress/PROMPT_27_KHAC_PHUC_RESTART.md)
 - [28 · NetBeans và demo trực tiếp](docs/progress/PROMPT_28_NETBEANS_DEMO.md)
+- 29 · Dọn dung lượng dự án (bản tại máy)
 - [30 · Sửa profile Maven khi chạy F6](docs/progress/PROMPT_30_NETBEANS_F6.md)
 - [31 · Minh chứng F6 và báo cáo V9](docs/progress/PROMPT_31_NETBEANS_F6_V9.md)

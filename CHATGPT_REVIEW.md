@@ -1,6 +1,10 @@
 # LAN Transfer — Hồ sơ đánh giá giữa kỳ
 
-## Bộ chính thức ngày 17/12/2026
+**Nhóm 6 · 15/12/2026.** Trưởng nhóm Trần Văn Toàn điều phối demo. Bộ nộp tại máy dùng Word V9 và PowerPoint V11 HUTECH, 35 slide. Giao diện LAN Transfer có logo và biểu tượng A xanh dương, B tím, R xanh ngọc. [Chạy NetBeans](docs/HUONG_DAN_NETBEANS_F6.md) · [Kiểm tra đóng gói](docs/progress/PROMPT_38_DONG_GOI_NHOM_6.md).
+
+Hai bản mã nguồn giải nén đạt 352/352 kiểm tra mỗi bản. Truyền thử 8 MiB qua hai nguồn trên một laptop, SHA-256 khớp. Phiên F6 128 MiB mới phục hồi 52 khối, kết thúc A 14 và B 114. Chưa đánh giá LAN nhiều máy vật lý.
+
+## Bộ trước FINAL_V2
 
 [Chỉ mục FINAL](docs/FINAL_BAO_CAO_GIUA_KY/README.md) · [Đối chiếu yêu cầu](docs/FINAL_BAO_CAO_GIUA_KY/08_CHECKLIST/DOI_CHIEU_YEU_CAU.md) · [Kiểm tra chất lượng](docs/FINAL_BAO_CAO_GIUA_KY/08_CHECKLIST/KIEM_TRA_CHAT_LUONG.md) · [Nhật ký](docs/progress/PROMPT_33_FINAL_GIUA_KY.md)
 
@@ -50,7 +54,7 @@ PowerPoint đã mở, xuất 28 trang PDF và nhận đủ sáu lần bấm ở 
 
 ## Hồ sơ V6 công khai
 
-[Word V6](docs/BAO_CAO_GIUA_KY_V6.docx) · [PDF 29 trang](docs/BAO_CAO_GIUA_KY_V6.pdf) · [PowerPoint V6](docs/slides/BAO_CAO_GIUA_KY_V6.pptx) · [PDF 26 slide](docs/slides/BAO_CAO_GIUA_KY_V6.pdf)
+[Word V6](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V6.docx) · [PDF 29 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V6.pdf) · [PowerPoint V6](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V6.pptx) · [PDF 26 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V6.pdf)
 
 [Phân công](docs/PHAN_CONG_NHOM.md) · [Gantt sáu tuần](docs/TIMELINE_NHOM.md) · [Kịch bản V6](docs/KICH_BAN_THUYET_TRINH_V6.md) · [Bốn tài liệu ôn tập](docs/thanh-vien/) · [Kiểm tra V6](docs/progress/PROMPT_24_PHAN_CONG.md)
 
@@ -60,7 +64,7 @@ Toàn trình bày slide 1–7 và 25–26, Huy 8–12, Tú 13–19, Vũ 20–24.
 
 ## Bản V5 để đối chiếu
 
-[Word V5](docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
+[Word V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
 
 [Kịch bản V5](docs/KICH_BAN_THUYET_TRINH_V5.md) · [Đọc 17 ảnh](docs/GIAI_THICH_17_ANH_WIRESHARK.md) · [Phản biện Wireshark](docs/CAU_HOI_PHAN_BIEN_WIRESHARK.md)
 

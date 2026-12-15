@@ -185,10 +185,31 @@ public final class LanNode implements AutoCloseable {
             if (!exchange.getRemoteAddress().getAddress().isLoopbackAddress() || !validLocalHost(exchange)) {
                 send(exchange, 403, "text/plain", "Control panel is local-only. Use " + scheme() + "://localhost:" + port()); return;
             }
+            // Fixed local icons only. Keep the same loopback and Host checks as the dashboard.
+            String icon = switch (port()) {
+                case 8081, 18081 -> "/favicon-a";
+                case 8082, 18082 -> "/favicon-b";
+                case 8083, 18083 -> "/favicon-r";
+                default -> "/favicon";
+            };
+            boolean png = path.equals(icon + "-16.png") || path.equals(icon + "-32.png");
+            boolean ico = path.equals("/favicon.ico");
+            if ((png || ico || path.equals("/favicon.svg")) && exchange.getRequestMethod().equals("GET")) {
+                String resource = "/web" + (png ? path : icon + (ico ? ".ico" : ".svg"));
+                try (var in = LanNode.class.getResourceAsStream(resource)) {
+                    if (in == null) throw new IOException("Missing node icon");
+                    send(exchange, 200, png ? "image/png" : ico ? "image/x-icon" : "image/svg+xml", in.readAllBytes());
+                }
+                return;
+            }
             if (path.equals("/") && exchange.getRequestMethod().equals("GET")) {
                 try (var in = LanNode.class.getResourceAsStream("/web/index.html")) {
                     if (in == null) throw new IOException("Missing web resource");
-                    send(exchange, 200, "text/html", new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("__TOKEN__", token));
+                    send(exchange, 200, "text/html", new String(in.readAllBytes(), StandardCharsets.UTF_8)
+                            .replace("<!--NODE_ICON--><link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />",
+                                    "<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"" + icon + "-16.png?v=372\" />"
+                                    + "<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"" + icon + "-32.png?v=372\" />")
+                            .replace("__TOKEN__", token));
                 }
                 return;
             }

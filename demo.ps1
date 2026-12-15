@@ -71,7 +71,7 @@ function Stop-DemoNode($node) {
 }
 function Admin-Headers($node) {
     $page = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$($node.Port)/" -TimeoutSec 5
-    $tokenMatch = [regex]::Match($page.Content, "const TOKEN='([^']+)'")
+    $tokenMatch = [regex]::Match($page.Content, 'const\s+TOKEN\s*=\s*["'']([^"'']+)["'']')
     if (!$tokenMatch.Success) { throw 'Dashboard token not found.' }
     return @{ 'X-Lan-Token'=$tokenMatch.Groups[1].Value }
 }

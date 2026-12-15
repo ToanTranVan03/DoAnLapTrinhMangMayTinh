@@ -1,5 +1,8 @@
 # Trạng thái đồ án LAN Transfer
 
+> **15/12/2026 · [Kiểm tra bản clone và giao diện](docs/progress/PROMPT_39_README_GITHUB.md).** [README](README.md) dùng 8 ảnh cùng phiên 128 MiB trên loopback. R phục hồi 24 khối và nhận thêm 104 khối. Tổng nguồn A 10, B 118. Hai script điều khiển và thu minh chứng đã tương thích với cú pháp Web hiện tại.
+
+
 **Nhóm 6 · 15/12/2026.** Trưởng nhóm Trần Văn Toàn điều phối demo. Bộ nộp tại máy dùng Word V9 và PowerPoint V11 HUTECH, 35 slide. Giao diện LAN Transfer có logo và biểu tượng A xanh dương, B tím, R xanh ngọc. [Chạy NetBeans](docs/HUONG_DAN_NETBEANS_F6.md) · [Kiểm tra đóng gói](docs/progress/PROMPT_38_DONG_GOI_NHOM_6.md).
 
 Hai bản mã nguồn giải nén đạt 352/352 kiểm tra mỗi bản. Truyền thử 8 MiB qua hai nguồn trên một laptop, SHA-256 khớp. Phiên F6 128 MiB mới phục hồi 52 khối, kết thúc A 14 và B 114. Chưa đánh giá LAN nhiều máy vật lý.

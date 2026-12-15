@@ -1,6 +1,6 @@
-# Kế hoạch sáu tuần của Nhóm 1
+# Kế hoạch sáu tuần của Nhóm 6
 
-Tuần tính tương đối. Ô 🟩 đánh dấu việc cả nhóm, ô 🟦 đánh dấu việc theo cặp. Xem [biểu đồ trong báo cáo](BAO_CAO_GIUA_KY_V6.pdf#page=6) hoặc [slide 3](slides/BAO_CAO_GIUA_KY_V6.pdf#page=3).
+Tuần tính tương đối. Ô 🟩 đánh dấu việc cả nhóm, ô 🟦 đánh dấu việc theo cặp.
 
 | Công việc | Phụ trách | T1 | T2 | T3 | T4 | T5 | T6 |
 |---|---|---|---|---|---|---|---|
@@ -20,4 +20,5 @@ Tuần tính tương đối. Ô 🟩 đánh dấu việc cả nhóm, ô 🟦 đ�
 5. Ghép yêu cầu với phản hồi, nhật ký và hash. Ghi cả lượt chậm hoặc lỗi.
 6. Bấm giờ từng phần, tập chuyển lời và thử phương án demo dự phòng.
 
-[Phân công](PHAN_CONG_NHOM.md) · [Gantt](TIMELINE_NHOM.md) · [Kịch bản](KICH_BAN_THUYET_TRINH_V6.md) · [Trình chiếu](slides/BAO_CAO_GIUA_KY_V6.pptx)
+
+[Phân công](PHAN_CONG_NHOM.md) · [Kế hoạch sáu tuần](TIMELINE_NHOM.md) · [Giao diện và demo](../README.md#phuc-hoi)

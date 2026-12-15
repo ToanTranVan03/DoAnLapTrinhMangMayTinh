@@ -1,5 +1,13 @@
 # Tài liệu đồ án
 
+**Nhóm 6 · Trưởng nhóm Trần Văn Toàn.** Bộ giữa kỳ lưu tại máy gồm Word V9 FINAL và PowerPoint V11 HUTECH. Thuyết trình 12 phút, demo riêng sau slide 33.
+
+[Chạy từ GitHub](../README.md#chay-nhanh) · [Ảnh phục hồi](../README.md#phuc-hoi) · [Phân công V11](PHAN_CONG_NHOM.md) · [Kế hoạch sáu tuần](TIMELINE_NHOM.md) · [Kiểm tra bản clone](progress/PROMPT_39_README_GITHUB.md)
+
+## Hồ sơ các phiên trước
+
+[Bộ V8 và V10](FINAL_BAO_CAO_GIUA_KY/README.md) và các bản cũ sau đây phục vụ đối chiếu.
+
 ## NetBeans F6 và phục hồi 128 MiB · 15/12/2026
 
 Người dùng đã trực tiếp xác nhận F6 trên NetBeans 22 với JDK 22. A, B và R chạy đồng thời trên một laptop Windows qua 127.0.0.1. R giữ 116 khối sau restart (A 30, B 86). Chỉ bật B và nhấn Tiếp tục, B cấp thêm 12 khối. Kết quả cuối A 30, B 98, đủ 128/128. Codex đối chiếu sáu ảnh, checkpoint, JSON, 128 khối trên đĩa và Get-FileHash. JSON ghi lần mở lại thứ hai sau khi hoàn thành với 128 khối và 0 byte tải mới. Ba tệp trùng SHA-256. Chưa xác định phương thức lấy địa chỉ ban đầu trong lần này.
@@ -10,7 +18,7 @@ Bản báo cáo dùng tại máy là Word V7 (34 trang), PowerPoint V9 HUTECH (3
 
 ## Bản lưu V5 • 15/12/2026
 
-[Word V5](BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](slides/BAO_CAO_GIUA_KY_V5.pdf)
+[Word V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
 
 [Kịch bản V5](KICH_BAN_THUYET_TRINH_V5.md) · [Đọc 17 ảnh](GIAI_THICH_17_ANH_WIRESHARK.md) · [Phản biện Wireshark](CAU_HOI_PHAN_BIEN_WIRESHARK.md)
 
@@ -20,7 +28,7 @@ Bản báo cáo dùng tại máy là Word V7 (34 trang), PowerPoint V9 HUTECH (3
 
 [Đánh giá độc lập](../CHATGPT_REVIEW.md) · [Kiểm tra trước báo cáo](../CHECKLIST_BAO_CAO.md) · [Việc thủ công](../DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
 
-[Word](../docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](../docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](../docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](../docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](../docs/ON_TAP_V4.md) · [60 câu](../docs/PHAN_BIEN_V4.md) · [Demo](../docs/DEMO_NETBEANS_V4.md)
+[Word](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](../docs/ON_TAP_V4.md) · [60 câu](../docs/PHAN_BIEN_V4.md) · [Demo](../docs/DEMO_NETBEANS_V4.md)
 
 Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Đây là mốc trước khi kiểm tra F6 tại máy. V3 được giữ làm bản tham khảo.
 
@@ -30,9 +38,9 @@ Các mục V3 bên dưới được giữ để tra cứu.
 
 ## Báo cáo và trình bày V3
 
-- [Báo cáo Word V3](BAO_CAO_GIUA_KY_V3.docx) — đã bổ sung ảnh thật; cần mở Word/LibreOffice kiểm tra phân trang và cập nhật mục lục.
+- [Báo cáo Word V3](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V3.docx) — đã bổ sung ảnh thật; cần mở Word/LibreOffice kiểm tra phân trang và cập nhật mục lục.
 - [Báo cáo Markdown](BAO_CAO_GIUA_KY.md).
-- [PowerPoint V3 — 22 slide](slides/BAO_CAO_GIUA_KY_V3.pptx).
+- [PowerPoint V3 — 22 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V3.pptx).
 - [Slide HTML offline](slides/BAO_CAO_GIUA_KY_V3.html) — tải kèm images/ và giữ cấu trúc thư mục.
 - [Kịch bản thuyết trình V3](slides/KICH_BAN_THUYET_TRINH_V3.md).
 - [Nội dung slide V3](slides/NOI_DUNG_SLIDE_V3.md).

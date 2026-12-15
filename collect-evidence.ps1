@@ -12,7 +12,7 @@ if (!$taskUri.IsAbsoluteUri -or !$taskUri.IsLoopback -or $taskUri.Scheme -notin 
 $taskBase = $taskUri.GetLeftPart([UriPartial]::Authority)
 # The local dashboard provides this process token; do not write it into evidence files.
 $taskPage = Invoke-WebRequest -UseBasicParsing -Uri ($taskBase + '/') -TimeoutSec 20
-$taskMatch = [regex]::Match($taskPage.Content, "const TOKEN='([^']+)'")
+$taskMatch = [regex]::Match($taskPage.Content, 'const\s+TOKEN\s*=\s*["'']([^"'']+)["'']')
 if (!$taskMatch.Success) { throw 'Local dashboard token was not found. Check the node URL.' }
 $taskReport = Invoke-RestMethod -Uri ($taskBase + '/api/report') -Headers @{ 'X-Lan-Token' = $taskMatch.Groups[1].Value } -TimeoutSec 30
 if ($taskReport.format -ne 'LANFILE-EVIDENCE/1') { throw 'Unsupported report format.' }

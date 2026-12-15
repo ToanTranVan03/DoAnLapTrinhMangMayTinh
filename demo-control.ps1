@@ -39,7 +39,7 @@ function Start-Node($name) {
 function Api($name,$route,$body) {
  $n=$script:state.nodes.$name
  $html=(Invoke-WebRequest -UseBasicParsing -Uri $n.url).Content
- $match=[regex]::Match($html,"const TOKEN='([^']+)'")
+ $match=[regex]::Match($html,'const\s+TOKEN\s*=\s*["'']([^"'']+)["'']')
  if (!$match.Success) { throw 'Control token unavailable' }
  Invoke-RestMethod -Uri ($n.url+'/api/'+$route) -Method Post -Headers @{'X-Lan-Token'=$match.Groups[1].Value} -Body $body | Out-Null
 }

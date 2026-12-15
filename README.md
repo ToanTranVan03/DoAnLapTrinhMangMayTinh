@@ -1,61 +1,104 @@
-# Hệ thống truyền tệp phân tán đa nguồn trong mạng LAN
+# LAN Transfer · Nhóm 6
 
-**Nhóm 6 · 15/12/2026.** Trưởng nhóm Trần Văn Toàn điều phối demo. Bộ nộp tại máy dùng Word V9 và PowerPoint V11 HUTECH, 35 slide. Giao diện LAN Transfer có logo và biểu tượng A xanh dương, B tím, R xanh ngọc. [Chạy NetBeans](docs/HUONG_DAN_NETBEANS_F6.md) · [Kiểm tra đóng gói](docs/progress/PROMPT_38_DONG_GOI_NHOM_6.md).
+**Xây dựng hệ thống truyền tệp phân tán đa nguồn trong mạng LAN có khả năng phục hồi khi mất kết nối.**
 
-Hai bản mã nguồn giải nén đạt 352/352 kiểm tra mỗi bản. Truyền thử 8 MiB qua hai nguồn trên một laptop, SHA-256 khớp. Phiên F6 128 MiB mới phục hồi 52 khối, kết thúc A 14 và B 114. Chưa đánh giá LAN nhiều máy vật lý.
+Hai máy nguồn A và B cùng chia sẻ một tệp. Máy nhận R tải song song từng khối, kiểm tra SHA-256 và lưu tiến độ. Nếu cả hai nguồn ngừng phản hồi, R giữ các khối hợp lệ. Sau khi khởi động lại, R đọc checkpoint và chỉ tải phần còn thiếu.
 
-## Chạy nhanh trên NetBeans 22
+[Chạy nhanh](#chay-nhanh) · [Xem quá trình phục hồi](#phuc-hoi) · [Hướng dẫn F6](docs/HUONG_DAN_NETBEANS_F6.md) · [Kết quả kiểm tra](docs/progress/PROMPT_39_README_GITHUB.md)
 
-Dùng JDK 22. Chọn **File → Open Project** và mở thư mục chứa `pom.xml`. Chọn **Set Configuration** rồi nhấn **F6** lần lượt với `RunSourceA` (8081), `RunSourceB` (8082) và `RunReceiverR` (8083). Giữ cả ba tiến trình. Mở [máy nhận R](http://localhost:8083) để tìm nguồn và tải tệp. Xem [hướng dẫn F6](docs/HUONG_DAN_NETBEANS_F6.md) để chuẩn bị dữ liệu trước lần chạy đầu.
+![Dashboard máy nhận R với hai nguồn A và B, bản đồ khối và tỷ lệ đóng góp](docs/images/lan-transfer/dashboard.png)
 
-## Các phiên bản và lần thử trước
+<details>
+<summary>Xem Dashboard nền tối</summary>
 
-> [Bộ báo cáo trước](docs/FINAL_BAO_CAO_GIUA_KY/README.md) gồm Word V8 và PowerPoint V10 tại máy. Các liên kết phiên bản cũ bên dưới dùng để đối chiếu lịch sử.
+![Dashboard nền tối của máy nhận](docs/images/lan-transfer/dark.png)
 
-## Phiên F6 trước và phục hồi 128 MiB · 15/12/2026
+</details>
 
-Người dùng đã trực tiếp xác nhận F6 trên NetBeans 22 với JDK 22. A, B và R chạy đồng thời trên một laptop Windows qua 127.0.0.1. R giữ 116 khối sau restart (A 30, B 86). Chỉ bật B và nhấn Tiếp tục, B cấp thêm 12 khối. Kết quả cuối A 30, B 98, đủ 128/128. Codex đối chiếu sáu ảnh, checkpoint, JSON, 128 khối trên đĩa và Get-FileHash. JSON ghi lần mở lại thứ hai sau khi hoàn thành với 128 khối và 0 byte tải mới. Ba tệp trùng SHA-256. Chưa xác định phương thức lấy địa chỉ ban đầu trong lần này.
+<a id="chay-nhanh"></a>
+## Chạy nhanh từ GitHub
 
-[Thực nghiệm](docs/THUC_NGHIEM_NETBEANS_F6.md) · [CSV](docs/SHA256_NETBEANS_F6.csv) · [Demo V9](docs/KICH_BAN_DEMO_V9.md) · [80 câu phản biện](docs/PHAN_BIEN_V4.md) · [Nhật ký](docs/progress/PROMPT_31_NETBEANS_F6_V9.md)
+Dùng Windows, PowerShell, Git và JDK đầy đủ từ 21 trở lên. Nhóm đã dùng JDK 22.0.2 và Apache NetBeans 22. Tài nguyên giao diện nằm trong dự án. Maven có thể cần Internet để tải plugin lần đầu.
 
-Bản báo cáo dùng tại máy là Word V7 (34 trang), PowerPoint V9 HUTECH (32 slide) và kịch bản V9 (17 trang). Mỗi người dự kiến nói 180 giây. Chưa thử LAN vật lý và máy chiếu. Các mốc chưa xác nhận F6 bên dưới ghi trạng thái của những lần kiểm tra trước.
+~~~powershell
+git clone https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh.git
+cd DoAnLapTrinhMangMayTinh
+~~~
 
-## Bản lưu V5 • 15/12/2026
+### Kiểm tra tự động trước khi mở IDE
 
-[Word V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1 -SmokeTest -FirstPort 18581 -SizeMiB 8
+~~~
 
-[Kịch bản V5](docs/KICH_BAN_THUYET_TRINH_V5.md) · [Đọc 17 ảnh](docs/GIAI_THICH_17_ANH_WIRESHARK.md) · [Phản biện Wireshark](docs/CAU_HOI_PHAN_BIEN_WIRESHARK.md)
+Lệnh đầu tạo `target/lan-transfer.jar` và chạy bảy nhóm kiểm thử. Lệnh sau cần ba cổng trống liên tiếp. Script tự tạo mẫu, chạy ba JVM, tải từ hai nguồn, đối chiếu SHA-256, khởi động lại nguồn và máy nhận rồi dừng các JVM thử. Khi thành công, đầu ra có dòng `PASS: three JVMs`.
 
-Đã tích hợp 17 ảnh Wireshark và ảnh UDP bổ sung trên loopback. Phân công và lịch làm việc vẫn là đề xuất.
+### Chạy bằng NetBeans F6
 
-### Bản V4 lưu để đối chiếu
+1. Trong thư mục vừa clone, **trước lần chạy F6 đầu tiên**, tạo hai bản giống nhau của tệp ngẫu nhiên 128 MiB bằng PowerShell.
 
-[Đánh giá độc lập](CHATGPT_REVIEW.md) · [Kiểm tra trước báo cáo](CHECKLIST_BAO_CAO.md) · [Việc thủ công](DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
+   ~~~powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\prepare-netbeans-demo.ps1
+   ~~~
 
-[Word](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](docs/ON_TAP_V4.md) · [60 câu](docs/PHAN_BIEN_V4.md) · [Demo](docs/DEMO_NETBEANS_V4.md)
+   Nếu đã có kho dữ liệu, script sẽ dừng để giữ phiên cũ. Dùng thư mục clone mới khi cần mẫu khác.
+2. Mở **File → Open Project**, chọn thư mục chứa `pom.xml`, đặt làm Main Project rồi **Clean and Build** khi chưa chạy node nào.
+3. Chọn **Set Configuration** theo ba dòng đầu bên dưới, nhấn **F6** từng lần và giữ các tiến trình trước. Lớp chính là `vn.doan.laptrinhmang.Main`.
 
-Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Đây là mốc trước khi kiểm tra F6 tại máy. V3 được giữ làm bản tham khảo.
+| Cấu hình | Giao diện | Kho dữ liệu |
+|---|---|---|
+| RunSourceA | [A · xanh dương](http://localhost:8081) | data-netbeans-A |
+| RunSourceB | [B · tím](http://localhost:8082) | data-netbeans-B |
+| RunReceiverR | [R · xanh ngọc](http://localhost:8083) | data-netbeans-R |
+| RunDefault | [Node đơn](http://localhost:8080) | data |
 
-## Trạng thái triển khai mới nhất
+**Trên giao diện Web**
 
-**[Xem PROJECT_STATUS.md](PROJECT_STATUS.md)** · [Nhật ký từng giai đoạn](docs/progress/) · [Số liệu Wireshark](docs/wireshark/README.md)
+1. Kiểm tra A và B cùng chia sẻ một mã tệp. Nếu chưa thấy, chọn **Công bố tệp** trên từng nguồn và nhập đường dẫn tuyệt đối đến `shared/sample-128MiB.bin` trong kho tương ứng.
+2. Mở R, chọn **Tìm node** rồi **Tìm tệp**. Nếu UDP bị chặn, lưu hai nguồn `http://127.0.0.1:8081` và `http://127.0.0.1:8082` thủ công. Chọn tệp có hai nguồn, giới hạn tốc độ để kịp quan sát, bắt đầu tải và mở **Trình diễn**.
 
-## Giới thiệu
+Không chạy đồng thời cấu hình F6 và `demo-control.ps1` trên cùng cổng. [Xem cách xử lý lỗi F6](docs/HUONG_DAN_NETBEANS_F6.md).
 
-Đồ án Lập trình mạng máy tính — **Nhóm 6**. Ứng dụng Java cho phép nhiều máy cùng cung cấp một tệp, tải theo khối, kiểm tra SHA-256 và phục hồi khi mất kết nối.
+<a id="phuc-hoi"></a>
+## Từ mất nguồn đến hoàn tất
 
-**Bản tham khảo trước V4** • báo cáo Word V3, PowerPoint V3 **22 slide**, **13 sơ đồ SVG**, **45 câu phản biện** và **15 câu trọng tâm**. Kết quả kiểm thử được ghi trong [biên bản nghiệm thu](docs/NGHIEM_THU_DO_AN_GIUA_KY.md) và [kiểm tra sản phẩm](docs/KET_QUA_KIEM_TRA_SAN_PHAM_VA_DEMO.md).
+Ảnh chụp trên Chrome từ một lượt truyền thật 128 MiB trên **một laptop Windows**. Bản thử dùng A, B, R ở cổng 18081, 18082, 18083 để tránh xung đột với cổng mặc định. Các con số dưới đây thuộc riêng lượt này.
 
-## Thành viên
+### 1. Tải song song và chuyển nguồn
 
-| Thành viên | Nhóm |
-|---|---|
-| Trần Văn Toàn | 1 |
-| Dương Gia Huy | 1 |
-| Nguyễn Chí Tú | 1 |
-| Nguyễn Dương Trường Vũ | 1 |
+![Chế độ trình diễn khi hai nguồn đang cấp khối](docs/images/lan-transfer/transfer.png)
 
-Phân công và timeline trong [kế hoạch nhóm](docs/KE_HOACH_NHOM.md) là đề xuất cần nhóm xác nhận, không phải bằng chứng đóng góp cá nhân.
+Dừng riêng A khi tệp còn đang tải. R ghi nhận yêu cầu lỗi với A và tiếp tục nhận khối từ B. Trạng thái nguồn phản ánh các yêu cầu đã quan sát.
+
+![Yêu cầu tới A thất bại trong khi B vẫn truyền](docs/images/lan-transfer/failover.png)
+
+### 2. Dừng B và khởi động lại R
+
+Khi cả hai nguồn ngừng phục vụ, R chuyển sang **WAITING** và giữ 24/128 khối. Khởi động lại R với đúng kho cũ rồi làm mới trang. **RECOVERY · PAUSED** cho biết R đã đọc lại 24 khối từ đĩa và còn thiếu 104 khối.
+
+![WAITING khi cả hai nguồn không phản hồi](docs/images/lan-transfer/waiting.png)
+
+![R phục hồi 24 khối từ đĩa sau khi khởi động lại](docs/images/lan-transfer/recovery.png)
+
+### 3. Mở lại B và nhấn Tiếp tục
+
+![Bắt đầu tải lại phần còn thiếu từ B](docs/images/lan-transfer/resume.png)
+
+![Hoàn tất 128 khối, SHA-256 hợp lệ](docs/images/lan-transfer/completed.png)
+
+**Đọc kết quả theo hai cách.** Trong toàn phiên, A cấp 10 khối và B cấp 118 khối. Sau khi R khởi động lại, 24 khối có sẵn trên đĩa và 104 khối nhận thêm qua mạng. Cả hai cách tính đều cho 128 khối. SHA-256 của A, B và R trùng nhau.
+
+## Thành viên Nhóm 6
+
+| Thành viên | Trách nhiệm chính | Phân công |
+|---|---|---:|
+| **Trần Văn Toàn · Trưởng nhóm** | Kiến trúc, HTTP, giao diện, tích hợp và điều phối demo | 25% |
+| Dương Gia Huy | UDP Discovery, TCP, tìm nguồn, manifest và Wireshark | 25% |
+| Nguyễn Chí Tú | Chia ghép khối, tải đa luồng, chọn nguồn, SHA-256 và hiệu năng | 25% |
+| Nguyễn Dương Trường Vũ | Retry, failover, checkpoint, resume, TLS và mTLS | 25% |
+
+Tỷ lệ thể hiện kế hoạch phân công. [Phân công chi tiết](docs/PHAN_CONG_NHOM.md) · [Kế hoạch sáu tuần](docs/TIMELINE_NHOM.md)
 
 ## Mục tiêu và phạm vi
 
@@ -100,7 +143,7 @@ Xem [13 sơ đồ hệ thống](docs/SO_DO_HE_THONG.md), [bản SVG](docs/diagra
 
 ## Chức năng đã triển khai
 
-- Công bố tệp, gộp nhiều nguồn theo SHA-256, tìm tệp và tìm node bằng **UDP Discovery**.
+- Công bố tệp, gộp nhiều nguồn theo SHA-256, tìm node bằng **UDP Discovery** và truy vấn danh mục tệp qua HTTP/HTTPS.
 - Tải đa nguồn, tối đa 4 worker mỗi phiên; khối 1 MiB, khối cuối có thể ngắn hơn.
 - Lịch rarest-first và round-robin; giới hạn tổng băng thông tải của node.
 - **Checkpoint, Resume, Failover**; trạng thái WAITING khi thiếu nguồn; kiểm tra lại khối trên đĩa sau restart.
@@ -112,53 +155,17 @@ Xem [13 sơ đồ hệ thống](docs/SO_DO_HE_THONG.md), [bản SVG](docs/diagra
 - HTTPS và tùy chọn mTLS, kiểm tra trust/hostname, không tự hạ xuống HTTP.
 - Quản trị giới hạn ở loopback, kiểm tra Host và token theo lần chạy.
 
-## Giao diện thực tế
-
-Các ảnh dưới đây chụp từ ứng dụng Java đang chạy, không phải mockup. Phiên demo dùng tệp 128 MiB, ba tiến trình trên cùng máy. [23 tệp ảnh, 22 nội dung khác nhau và phạm vi chụp](docs/images/demo/README.md).
-
-**Tổng quan node R**
-
-![Giao diện tổng quan node R](docs/images/demo/01-tong-quan-node-r-1366.png)
-
-**Dashboard thông tin mạng**
-
-![Dashboard mạng](docs/images/demo/02-dashboard-mang.png)
-
-**Tệp tìm được từ hai nguồn**
-
-![Danh mục tệp](docs/images/demo/06-danh-sach-tep.png)
-
-**Lưới khối đang truyền**
-
-![Trực quan hóa chunk](docs/images/demo/08-truc-quan-chunk.png)
-
-**Đóng góp thực tế của từng nguồn**
-
-![Đóng góp hai nguồn](docs/images/demo/09-dong-gop-tung-nguon.png)
-
-**Cấu hình của bộ ảnh:** lúc tải/mất nguồn/phục hồi dùng 128 MiB, **2048 KiB/s, round-robin**; cuối lượt tăng 16384 KiB/s để hoàn tất. demo-control.ps1 hiện mặc định **1024 KiB/s**. Ảnh WAITING hiển thị trung bình phiên, không phải tốc độ tức thời. [Giải thích và đo kiểm thật](docs/KIEM_CHUNG_KY_THUAT_TRUOC_BAO_VE.md).
-
-**Mất cả hai nguồn và chờ phục hồi**
-
-![WAITING khi mất nguồn](docs/images/demo/12-mat-hai-nguon-waiting.png)
-
-**Khôi phục sau restart máy nhận**
-
-![Checkpoint sau restart](docs/images/demo/14-restart-may-nhan-phuc-hoi.png)
-
-Ảnh HTTPS nằm trong thư viện demo. Chứng chỉ demo tự ký; trình duyệt chụp dùng hồ sơ tạm với ngoại lệ đúng SPKI của chứng chỉ, đồng thời một client độc lập đã xác minh trust và hostname. Ảnh không chứng minh Windows đã tin cậy chứng chỉ hoặc mTLS đã được bật.
-
 ## Cấu trúc thư mục
 
 ~~~text
 .
-├── src/main/java/vn/doan/laptrinhmang/  # 13 lớp Java
+├── src/main/java/vn/doan/laptrinhmang/  # Mã Java
 ├── src/main/resources/web/             # Giao diện trình duyệt
 ├── src/test/java/                      # 7 chương trình kiểm thử
 ├── .vscode/                            # Cấu hình VS Code
 ├── docs/                               # Báo cáo và hướng dẫn
 │   ├── diagrams/                       # 13 sơ đồ SVG
-│   ├── images/demo/                    # 23 tệp PNG ứng dụng
+│   ├── images/lan-transfer/                    # 8 ảnh giao diện hiện tại
 │   └── slides/                         # PPTX/HTML V3 và bản cũ
 ├── pom.xml
 ├── nbactions.xml
@@ -174,29 +181,11 @@ Các thư mục runtime như target/, data/, data-*/, demo-data/, .build/, .tls/
 
 ## Yêu cầu môi trường
 
-- **JDK đầy đủ 21 trở lên**, có java, javac, jar; dùng JDK 21 để tái lập phiên kiểm tra.
+- **JDK đầy đủ 21 trở lên**, có java, javac, jar; nhóm kiểm tra với JDK 22.
 - Windows PowerShell để dùng các script .ps1; trình duyệt hiện đại.
 - NetBeans hỗ trợ Maven hoặc VS Code với **Extension Pack for Java** nếu chạy bằng IDE.
 - Maven khi dùng quy trình Maven; lần đầu có thể cần Internet để tải plugin.
 - Không có phụ thuộc thư viện Java ngoài JDK. Quy trình build.ps1 không cần Maven hay npm.
-
-Clone repository rồi mở terminal tại thư mục chứa pom.xml:
-
-~~~powershell
-git clone https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh.git
-cd DoAnLapTrinhMangMayTinh
-~~~
-
-## Chạy bằng NetBeans
-
-1. File → Open Project → chọn thư mục chứa pom.xml.
-2. Cấu hình JDK 21+ nếu IDE yêu cầu.
-3. Run Project / **F6**, lớp chạy **vn.doan.laptrinhmang.Main**.
-4. Mở http://localhost:8080 trên chính máy chạy node.
-
-[Hướng dẫn NetBeans](docs/HUONG_DAN_NETBEANS_CHI_TIET.md) mô tả RunDefault (8080), RunSourceA (8081), RunSourceB (8082) và RunReceiverR (8083). Maven mặc định bind 127.0.0.1. Chỉ dùng một bộ node trên cùng các cổng. Người dùng đã chạy F6 thành công với A, B và R.
-
-nbactions.xml có cấu hình Run/Debug. Không chạy Benchmark.java như ứng dụng chính: chương trình benchmark cần tham số nguồn và ID tệp.
 
 ## Chạy bằng VS Code
 
@@ -307,44 +296,33 @@ Benchmark riêng, sau khi A/B công bố cùng tệp:
 powershell -ExecutionPolicy Bypass -File .\benchmark-lan.ps1 -SourceA http://127.0.0.1:8081 -SourceB http://127.0.0.1:8082 -FileId <SHA256_TEP> -Runs 3
 ~~~
 
-Thay <SHA256_TEP> bằng ID thật từ giao diện. Công cụ chạy A/B/A+B, receiver riêng mỗi trial, kiểm tra hash độc lập và xuất JSON/CSV. [Kết quả nghiệm thu](docs/KET_QUA_BENCHMARK_NGHIEM_THU.json) có 9/9 lượt đạt trên loopback với mẫu 3 MiB + 17 byte. Đây không phải kết quả hiệu năng LAN và không chứng minh đa nguồn luôn nhanh hơn.
+Thay `<SHA256_TEP>` bằng ID thật từ giao diện. Công cụ chạy A/B/A+B, receiver riêng mỗi trial, kiểm tra hash độc lập và xuất JSON/CSV. [Kết quả nghiệm thu](docs/KET_QUA_BENCHMARK_NGHIEM_THU.json) có 9/9 lượt đạt trên loopback với mẫu 3 MiB + 17 byte. Đây không phải kết quả hiệu năng LAN và không chứng minh đa nguồn luôn nhanh hơn.
 
-Demo UI 128 MiB kiểm chứng mất nguồn, phục hồi và chia sẻ lại: [minh chứng](docs/MINH_CHUNG_DEMO_SAN_PHAM.json).
+## Tài liệu và minh chứng
 
-## Tài liệu báo cáo hiện hành
+Bộ giữa kỳ Nhóm 6 dùng **Word V9 FINAL** và **PowerPoint V11 HUTECH** gồm 35 slide. Nhóm giữ riêng bộ FINAL_V2, ZIP nộp bài và dữ liệu demo. Các bản Office cũ trong lịch sử kho chỉ dùng để đối chiếu.
 
-| Nội dung | Tài liệu |
-|---|---|
-| Mục lục đầy đủ và phiên bản | [docs/README.md](docs/README.md) |
-| Báo cáo giữa kỳ | [Word V3](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/BAO_CAO_GIUA_KY_V3.docx), [Markdown](docs/BAO_CAO_GIUA_KY.md) |
-| Bộ trình bày 22 slide | [PowerPoint V3](https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh/blob/1343c07c527430594aefc9dd927a18c78f128c11/docs/slides/BAO_CAO_GIUA_KY_V3.pptx), [HTML offline](docs/slides/BAO_CAO_GIUA_KY_V3.html) |
-| Thuyết trình | [Kịch bản V3](docs/slides/KICH_BAN_THUYET_TRINH_V3.md) |
-| Demo | [Hướng dẫn từng bước](docs/HUONG_DAN_DEMO_TUNG_BUOC.md) |
-| LAN ba máy | [Windows LAN](docs/HUONG_DAN_LAN_BA_MAY_WINDOWS.md) |
-| Capture gói tin | [Wireshark](docs/HUONG_DAN_WIRESHARK.md) |
-| Kiến thức mạng | [TCP, UDP, HTTP, TLS và phục hồi](docs/KIEN_THUC_LAP_TRINH_MANG.md) |
-| Giải thích mã | [Source code](docs/GIAI_THICH_SOURCE_CODE.md), [giao thức và vị trí code](docs/DOI_CHIEU_GIAO_THUC_VA_CODE.md) |
-| Phản biện | [45 câu](docs/CAU_HOI_PHAN_BIEN.md), [15 câu trọng tâm](docs/15_CAU_HOI_QUAN_TRONG_NHAT.md) |
-| Nghiệm thu | [Biên bản](docs/NGHIEM_THU_DO_AN_GIUA_KY.md), [kiểm tra trực tiếp](docs/KET_QUA_KIEM_TRA_SAN_PHAM_VA_DEMO.md) |
-| Minh họa | [Ảnh thật](docs/images/demo/README.md), [13 sơ đồ SVG](docs/diagrams/README.md) |
+- [Trạng thái dự án](PROJECT_STATUS.md) · [Kiểm tra đóng gói](docs/progress/PROMPT_38_DONG_GOI_NHOM_6.md)
+- [Hướng dẫn NetBeans](docs/HUONG_DAN_NETBEANS_F6.md) · [Demo trên nhiều máy](docs/HUONG_DAN_LAN_BA_MAY_WINDOWS.md)
+- [Kiến thức mạng](docs/KIEN_THUC_LAP_TRINH_MANG.md) · [Đối chiếu giao thức với mã Java](docs/DOI_CHIEU_GIAO_THUC_VA_CODE.md) · [Sơ đồ](docs/diagrams/README.md)
+- [Hướng dẫn Wireshark](docs/HUONG_DAN_WIRESHARK.md) · [Minh chứng Wireshark](docs/wireshark/README.md) · [Ảnh giao diện trước đây](docs/images/demo/README.md)
 
-Giữ các bản V1/V2 và V3 trước nghiệm thu làm lịch sử; dùng V3 ở đường dẫn hiện hành phía trên. Tệp HTML cần tải cùng thư mục ảnh và giữ cấu trúc tương đối để xem offline.
+Để kiểm tra tệp đã tải, chạy lệnh sau khi R còn hoạt động. Đổi URL nếu bạn dùng cổng khác.
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\collect-evidence.ps1 -Url http://127.0.0.1:8083 -VerifyFiles
+~~~
+
+Kết quả nằm trong `evidence/`. Giữ bản xuất tại máy vì có thể chứa tên máy, đường dẫn và thông tin phiên.
 
 ## Giới hạn hiện tại
 
 - Chưa nghiệm thu LAN nhiều máy, firewall/broadcast thực, máy chiếu và reboot/mất điện.
-- Word V3 đã kiểm tra cấu trúc và ảnh nhúng; chưa kiểm tra từng trang bằng Word/LibreOffice. PowerPoint V3 đã render và kiểm tra bố cục, chưa chạy trình chiếu desktop Office.
+
 - UDP discovery không xác thực; dùng TLS để xác minh kết nối dữ liệu khi cần.
 - Số liệu nguồn phản ánh yêu cầu gần nhất, không phải heartbeat hay bảo đảm nguồn đang online.
-- Tốc độ UI là trung bình phiên; thống kê/chunk chưa có transaction/fsync chung nên crash có thể mất phần đuôi lịch sử. historyCoverage đánh dấu giới hạn dữ liệu cũ.
 - Chưa có phân quyền từng tệp, CA/thu hồi chứng thư, NAT traversal hay tracker Internet.
 
 ## Hướng phát triển
 
 Kiểm thử LAN ba máy, thu lưu lượng trên mạng được phép rồi đo nhiều kích thước tệp, đánh giá lịch tải và nghẽn cổ chai. Các hướng tiếp theo gồm quản lý quota, giới hạn upload, heartbeat nguồn, lưu nguồn gốc khối bền vững và quản lý chứng thư. Không xem các hướng này là chức năng đã hoàn thành.
-
-## Chuẩn bị bảo vệ giữa kỳ
-
-Đọc [15 bài học mã nguồn](docs/HOC_SOURCE_CODE_TU_DAU.md), [mô phỏng truyền tệp 10 MiB](docs/MO_PHONG_TRUYEN_TEP_10_MIB.md) và [kiểm chứng tốc độ, thuật toán](docs/KIEM_CHUNG_KY_THUAT_TRUOC_BAO_VE.md) kèm [số liệu đo trên một máy](docs/MINH_CHUNG_THUAT_TOAN_VA_TOC_DO.json).
-
-Khi tập nhóm, dùng [lời thoại 22 slide](docs/LOI_THUYET_TRINH_CHI_TIET_22_SLIDE.md), [phân vai bốn người](docs/PHAN_CHIA_THUYET_TRINH_4_THANH_VIEN.md) và [checklist tập demo](docs/CHECKLIST_THUC_HANH_TRUOC_BAO_CAO.md). Đây là tài liệu tập nói, không xác nhận lịch chính thức hoặc lịch sử đóng góp.

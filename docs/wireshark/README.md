@@ -8,7 +8,11 @@ Ngày 15/12/2026 · Windows 10 Pro 22H2 x64 · JDK 21.0.9 · TShark và Dumpcap 
 4. [Kịch bản nói khi mở từng minh chứng](KICH_BAN_THUYET_TRINH.md)
 5. [Câu hỏi phản biện](CAU_HOI_PHAN_BIEN.md)
 
-## Mở dữ liệu trên laptop
+## Giai đoạn 15 · HTTP, HTTPS và mTLS
+
+[Đọc kết quả](../progress/PROMPT_15_CAPTURE_TLS.md) · [Mở bản thu và chụp ảnh](HUONG_DAN_CAPTURE_TLS.md) · [So sánh](tls15_summary.csv) · [Stream và bộ mã](tls15_handshakes.csv)
+
+## Giai đoạn 13 · Mở dữ liệu trên laptop
 
 Từ thư mục project, mở các tệp cục bộ dưới đây bằng File → Open trong Wireshark. Tệp thô ở evidence/ đã được Git bỏ qua. Không tải chúng lên kho công khai.
 

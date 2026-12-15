@@ -1,0 +1,4 @@
+﻿mode,source,receiver,pcap_bytes,pcap_sha256,tcp_frames,streams,GET_visible,HTTP_response_visible,ClientHello,ServerHello,frames_outer_type23,drops,file_bytes,completed_chunks,job_ms,failed_requests,state,file_sha256
+http,19581,19584,4216252,126eaa59155a80127926dc1e747215084cd17b537055161859e61c334a583c4f,208,4,8,8,0,0,0,0,4194323,5,2222,0,COMPLETED,5facd700618fb95a1646ba03b4ebfa3304ce4772eebe5e30caff02cbc6e089d7
+https,19582,19585,4335060,83c7eef8aaf13f774feb98ced6ae7400e87a3aa5b6ff3f3df370de93daa90ac9,1200,8,0,0,8,8,547,0,4194323,5,2191,0,COMPLETED,5facd700618fb95a1646ba03b4ebfa3304ce4772eebe5e30caff02cbc6e089d7
+mtls,19583,19586,4359756,3147539e04471aa3afeddf800e915be548993f4495130742db85c64c9cbf3471,1250,10,0,0,10,10,562,0,4194323,5,2199,0,COMPLETED,5facd700618fb95a1646ba03b4ebfa3304ce4772eebe5e30caff02cbc6e089d7

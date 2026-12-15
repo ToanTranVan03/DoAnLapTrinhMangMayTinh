@@ -40,7 +40,16 @@ Mỗi tiến trình Java có HTTP server, HTTP client và kho riêng. A và B c�
 | mTLS, kiểm tra trust, hostname, discovery HTTPS | Đã kiểm thử tự động | [SecurityLifecycleTest](src/test/java/vn/doan/laptrinhmang/SecurityLifecycleTest.java). Ảnh HTTPS không xác nhận mTLS |
 | F6 ba phiên, Debug trong IDE, LAN vật lý, máy chiếu, mất điện | Chưa kiểm chứng | Cần thao tác thật. Không suy ra từ CLI hay restart JVM |
 | Hồ sơ báo cáo | Đang thực hiện | Cần đưa minh chứng mạng vào Word và slide sau khi nhóm kiểm tra |
-| Giai đoạn 14 · HTTPS/TLS/mTLS | Đã đối chiếu một phần | [Kết quả và giới hạn](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md). Đã xác minh hash HTTPS. Chưa có bằng chứng thu gói TLS riêng. |
+| Giai đoạn 14 · HTTPS/TLS/mTLS | Đã đối chiếu một phần | [Kết quả và giới hạn](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md). Đã xác minh hash HTTPS. Tại mốc 14 chưa có bản thu riêng. |
+| Giai đoạn 15 · Thu TLS | Đã kiểm chứng thực tế | [Hai đối chứng client và truyền tệp](docs/progress/PROMPT_15_CAPTURE_TLS.md) trên loopback. |
+
+## Prompt 15 · Kết quả capture TLS trên loopback
+
+[Nhật ký và đối chứng](docs/progress/PROMPT_15_CAPTURE_TLS.md) · [Ba lượt truyền](docs/wireshark/tls15_summary.csv) · [18 cặp Hello](docs/wireshark/tls15_handshakes.csv) · [Hướng dẫn chụp sáu ảnh](docs/wireshark/HUONG_DAN_CAPTURE_TLS.md)
+
+- 2.658 frame TCP trong ba tệp mới, tách biệt số liệu giai đoạn 13. Cả 18 ServerHello chọn TLS 1.3 và TLS_AES_256_GCM_SHA384. HTTP hiện 8 GET, không đọc được URI trong hai bản thu mã hóa.
+- Nguồn mTLS đóng kết nối trước phản hồi HTTP khi thiếu chứng thư. Client có chứng thư tin cậy nhận HTTP 200. Kết luận dựa trên đối chứng tại client. Không giải mã phần xác thực của TLS.
+- HTTP, HTTPS và mTLS đều chuyển đủ 5 khối, cùng 4.194.323 byte và SHA-256 trùng nguồn. Mẫu lần này khác mẫu giai đoạn 14. Chưa đo LAN vật lý hoặc chụp giao diện Wireshark.
 
 ## Prompt 14 · Đối chiếu HTTPS và mTLS
 
@@ -48,7 +57,7 @@ Ngày 15/12/2026, đối chiếu lại dữ liệu kiểm thử đã lưu. Tệp
 
 - Kiểm thử trước đó xác nhận B nhận tệp từ A qua HTTPS, sau đó A lấy lại khối 0 từ B qua mTLS và kiểm hash. B từ chối client thiếu chứng thư hoặc có chứng thư không được tin cậy.
 - TLS 1.3 và HTTP 200 là kết quả của phiên kiểm tra dashboard riêng. Không suy ra phiên bản TLS của mọi kết nối từ ảnh này.
-- Chưa có bản thu TLS riêng để đối chiếu ClientHello, ServerHello hay luồng mã hóa. [Nhật ký 14](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md) nêu phạm vi kết luận. Đợt đồng bộ chỉ kiểm tra lại bằng chứng, không chạy thêm phiên mạng.
+- Ở giai đoạn 14 chưa có bản thu TLS riêng để đối chiếu ClientHello, ServerHello hay luồng mã hóa. [Nhật ký 14](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md) nêu phạm vi kết luận. Đợt đồng bộ chỉ kiểm tra lại bằng chứng, không chạy thêm phiên mạng.
 
 ## Build và kết quả mạng
 
@@ -91,3 +100,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [12 · Cấu hình NetBeans và chuẩn bị demo](docs/progress/PROMPT_12_CAU_HINH_NETBEANS.md)
 - [13 · Thực nghiệm mạng trên loopback](docs/progress/PROMPT_13_THUC_NGHIEM_MANG.md)
 - [14 · Đối chiếu HTTPS, TLS và mTLS — chưa xác minh bằng capture](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md)
+- [15 · Thu và phân tích TLS, đối chứng mTLS](docs/progress/PROMPT_15_CAPTURE_TLS.md)

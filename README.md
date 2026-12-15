@@ -28,7 +28,7 @@ Phân công và timeline trong [kế hoạch nhóm](docs/KE_HOACH_NHOM.md) là �
 - Giải thích và minh chứng vai trò TCP, UDP, HTTP, HTTPS/TLS trong mã nguồn.
 - Cung cấp giao diện quan sát tiến độ, đóng góp nguồn và nhật ký để báo cáo giữa kỳ.
 
-Đã chạy kiểm thử tự động và demo ba tiến trình trên **cùng máy Windows (loopback)**. Đã thu [UDP, TCP và HTTP trên loopback](docs/wireshark/BAO_CAO_THUC_NGHIEM.md). **Chưa nghiệm thu LAN nhiều máy**. Không dùng số đo loopback để kết luận hiệu năng LAN.
+Đã chạy kiểm thử tự động và demo ba tiến trình trên **cùng máy Windows (loopback)**. Đã thu [UDP, TCP và HTTP](docs/wireshark/BAO_CAO_THUC_NGHIEM.md) và [TLS, mTLS](docs/progress/PROMPT_15_CAPTURE_TLS.md) trên loopback. **Chưa nghiệm thu LAN nhiều máy**. Không dùng số đo loopback để kết luận hiệu năng LAN.
 
 ## Kiến trúc hệ thống
 
@@ -296,7 +296,7 @@ Giữ các bản V1/V2 và V3 trước nghiệm thu làm lịch sử; dùng V3 �
 
 ## Giới hạn hiện tại
 
-- Chưa nghiệm thu LAN nhiều máy, firewall/broadcast thực, capture TLS, máy chiếu và reboot/mất điện.
+- Chưa nghiệm thu LAN nhiều máy, firewall/broadcast thực, máy chiếu và reboot/mất điện.
 - Word V3 đã kiểm tra cấu trúc và ảnh nhúng; chưa kiểm tra từng trang bằng Word/LibreOffice. PowerPoint V3 đã render và kiểm tra bố cục, chưa chạy trình chiếu desktop Office.
 - UDP discovery không xác thực; dùng TLS để xác minh kết nối dữ liệu khi cần.
 - Số liệu nguồn phản ánh yêu cầu gần nhất, không phải heartbeat hay bảo đảm nguồn đang online.

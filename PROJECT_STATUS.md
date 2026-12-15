@@ -105,3 +105,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [17 · Chạy và phục hồi trong môi trường riêng](docs/progress/PROMPT_17_NETBEANS_DEMO.md)
 - [18 · Rà soát theo đề tài](docs/progress/PROMPT_18_PROJECT_REVIEW.md)
 - [19 · Báo cáo Word V4](docs/progress/PROMPT_19_WORD_REPORT.md)
+- [20 · PowerPoint V4](docs/progress/PROMPT_20_POWERPOINT.md)

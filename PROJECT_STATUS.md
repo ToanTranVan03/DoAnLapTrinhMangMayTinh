@@ -1,12 +1,20 @@
 # Trạng thái đồ án LAN Transfer
 
-## Bản rà soát V4 • 15/12/2026
+## Báo cáo V5 • 15/12/2026
+
+[Word V5](docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
+
+[Kịch bản V5](docs/KICH_BAN_THUYET_TRINH_V5.md) · [Đọc 17 ảnh](docs/GIAI_THICH_17_ANH_WIRESHARK.md) · [Phản biện Wireshark](docs/CAU_HOI_PHAN_BIEN_WIRESHARK.md)
+
+Đã tích hợp 17 ảnh Wireshark và ảnh UDP bổ sung trên loopback. Phân công và lịch làm việc vẫn là đề xuất.
+
+### Bản V4 lưu để đối chiếu
 
 [Đánh giá độc lập](CHATGPT_REVIEW.md) · [Kiểm tra trước báo cáo](CHECKLIST_BAO_CAO.md) · [Việc thủ công](DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
 
 [Word](docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](docs/ON_TAP_V4.md) · [60 câu](docs/PHAN_BIEN_V4.md) · [Demo](docs/DEMO_NETBEANS_V4.md)
 
-Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Đã kiểm tra 17 bộ lọc ngoại tuyến, chưa chụp ảnh Wireshark. Cần xác nhận GUI NetBeans, phân công và LAN thật. V3 được giữ làm bản tham khảo.
+Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Cần xác nhận GUI NetBeans, phân công và LAN thật. V3 được giữ làm bản tham khảo.
 
 **Cập nhật 15/12/2026 · Nhóm 1 · Lập trình mạng máy tính**
 
@@ -47,7 +55,7 @@ Mỗi tiến trình Java có HTTP server, HTTP client và kho riêng. A và B c�
 | HTTPS bằng chứng thư tự ký | Đã kiểm chứng thực tế | Client riêng xác minh hostname và trust, HTTP 200 qua TLS 1.3 trên localhost:8443. [Ảnh HTTPS](docs/images/demo/17-giao-dien-https.png) dùng ngoại lệ SPKI trong hồ sơ tạm |
 | mTLS, kiểm tra trust, hostname, discovery HTTPS | Đã kiểm thử tự động | [SecurityLifecycleTest](src/test/java/vn/doan/laptrinhmang/SecurityLifecycleTest.java). Ảnh HTTPS không xác nhận mTLS |
 | F6 ba phiên, Debug trong IDE, LAN vật lý, máy chiếu, mất điện | Chưa kiểm chứng | Cần thao tác thật. Không suy ra từ CLI hay restart JVM |
-| Hồ sơ báo cáo | Đang thực hiện | Cần đưa minh chứng mạng vào Word và slide sau khi nhóm kiểm tra |
+| Hồ sơ báo cáo | Đã tích hợp V5 | Đã kiểm tra hai PDF, chờ xác nhận phân công và máy chiếu |
 | Giai đoạn 14 · HTTPS/TLS/mTLS | Đã đối chiếu một phần | [Kết quả và giới hạn](docs/progress/PROMPT_14_THUC_NGHIEM_TLS.md). Đã xác minh hash HTTPS. Tại mốc 14 chưa có bản thu riêng. |
 | Giai đoạn 15 · Thu TLS | Đã kiểm chứng thực tế | [Hai đối chứng client và truyền tệp](docs/progress/PROMPT_15_CAPTURE_TLS.md) trên loopback. |
 
@@ -87,7 +95,7 @@ Lần clean package gần nhất ở giai đoạn 12 dùng Maven 3.9.6 tích h�
 
 ## Tài liệu và việc cần làm
 
-- [Word V3](docs/BAO_CAO_GIUA_KY_V3.docx) có ảnh demo, XML đã kiểm tra. Mở Word để duyệt từng trang và cập nhật mục lục.
+- [Word V3](docs/BAO_CAO_GIUA_KY_V3.docx) có ảnh demo, XML đã kiểm tra. Giữ lại để tra cứu.
 - [PowerPoint V3](docs/slides/BAO_CAO_GIUA_KY_V3.pptx) gồm 22 slide, đã đối chiếu bản render khi cập nhật ghi chú. [HTML offline](docs/slides/BAO_CAO_GIUA_KY_V3.html). Cả Word và slide có trước đợt thu gói mới.
 - [13 sơ đồ SVG](docs/diagrams/) · [Học mã nguồn](docs/HOC_SOURCE_CODE_TU_DAU.md) · [Giải thích mã](docs/GIAI_THICH_SOURCE_CODE.md) · [45 câu phản biện](docs/CAU_HOI_PHAN_BIEN.md) · [15 câu trọng tâm](docs/15_CAU_HOI_QUAN_TRONG_NHAT.md).
 - [Phân vai đề xuất](docs/PHAN_CHIA_THUYET_TRINH_4_THANH_VIEN.md) và [lời thoại](docs/LOI_THUYET_TRINH_CHI_TIET_22_SLIDE.md) cần nhóm xác nhận. Chạy [checklist](docs/CHECKLIST_THUC_HANH_TRUOC_BAO_CAO.md), [chụp 11 minh chứng](docs/wireshark/HUONG_DAN_CHUP_MINH_CHUNG.md), thử [LAN ba máy](docs/HUONG_DAN_LAN_BA_MAY_WINDOWS.md).
@@ -97,7 +105,7 @@ Lần clean package gần nhất ở giai đoạn 12 dùng Maven 3.9.6 tích h�
 1. Đối chiếu chunks.csv với http.csv theo request, response và stream. Cả hai nguồn có thực sự trả đủ nội dung cho 12 khối không? Bước nào cần xem PCAP gốc?
 2. So sánh journal.csv (UTC) với timeline.csv (UTC+7). Tách retry ứng dụng, đổi nguồn và TCP retransmission. Có đủ chứng cứ nói R không tải lại khối đã lưu trong lượt F không?
 3. Xem giới hạn của phép thử mất nguồn, cách kiểm tra manifest và độ tin cậy của chứng thư. Những kết luận nào cần thử thêm trước khi trình bày?
-4. Đối chiếu slide V4 với yêu cầu và mã hiện tại. Ghi rõ tệp, mục, bằng chứng và mức ưu tiên cho từng điểm chưa nhất quán.
+4. Đối chiếu slide V5 với yêu cầu và mã hiện tại. Ghi rõ tệp, mục, bằng chứng và mức ưu tiên cho từng điểm chưa nhất quán.
 
 ## Lịch sử triển khai
 
@@ -115,3 +123,5 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [19 · Báo cáo Word V4](docs/progress/PROMPT_19_WORD_REPORT.md)
 - [20 · PowerPoint V4](docs/progress/PROMPT_20_POWERPOINT.md)
 - [21 · Ôn tập và phản biện](docs/progress/PROMPT_21_DEFENSE.md)
+- [22 · Kiểm chứng ảnh Wireshark](docs/progress/PROMPT_22_WIRESHARK_IMAGES.md)
+- [23 · Hồ sơ V5](docs/progress/PROMPT_23_REPORT_V5.md)

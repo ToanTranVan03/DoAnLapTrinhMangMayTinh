@@ -28,7 +28,19 @@ M là [bản thu đa nguồn](docs/wireshark/chunks.csv), F là [lượt gây l�
 Maven 3.9.6, JDK 22.0.2, bản sao riêng, mvn -o clean package thành công. Integration 35, NetworkExtension 55, SecurityLifecycle 47, TransferOptimization 66, Deployment 59, Observability 20, AcceptanceRegression 60. Tổng 342 phép khẳng định trong 7 bộ, không tương đương 342 kịch bản. Phép chạy thật riêng 4 MiB chia 2 + 2 khối. Chưa có lỗi Java tái hiện đủ điều kiện sửa.
 
 - **Nghiêm trọng** • Chưa phát hiện hỏng dữ liệu trong các lượt đã đối chiếu. Nếu sai hash hoặc hai phiên dùng chung kho thì dừng demo và giữ dấu vết để điều tra.
-- **Quan trọng** • Xác nhận UDP trên mạng thật, thử phục hồi với ba máy, chụp Wireshark, kiểm tra IDE và chốt phân công. Không coi HTTP thường là kênh bí mật.
+- **Quan trọng** • Xác nhận UDP trên mạng thật, thử phục hồi với ba máy, kiểm tra IDE và chốt phân công. Không coi HTTP thường là kênh bí mật.
 - **Có thể cải thiện** • Đo lặp lại hai thuật toán cùng điều kiện với nguồn thiếu khối, báo trung vị và độ phân tán. Thử đĩa gần đầy trong môi trường cô lập.
 
 Khi bảo vệ, chọn khối 0 ở M, đi từ GET tới phản hồi, hash trên đĩa, sau đó chuyển sang F để giải thích chỉ số khối còn thiếu. Tách hai lượt ngay khi đổi bản thu.
+
+## Kiểm tra V5
+
+Đã kiểm chứng [17 mục](docs/GIAI_THICH_17_ANH_WIRESHARK.md) và một ảnh UDP bổ sung. Đọc cùng nhật ký để tách sự kiện ứng dụng khỏi dấu hiệu trên đường truyền.
+
+|Điểm cần bảo vệ|Vị trí V5|Giới hạn cần nói|
+|---|---|---|
+|Đề tài, nhóm, kế hoạch, lý do, phác thảo AI và công nghệ|Slide 1–6, chương 1–3|Lịch và phân công đề xuất, chưa chốt đóng góp|
+|UDP, TCP, HTTP, lập lịch và dữ liệu|Slide 7–13, B01–B07|GET phải đi cùng phản hồi và hash|
+|Đổi nguồn, WAITING và tiếp tục|Slide 14–18, bảng 7, B08–B11|RST không chỉ ra nguyên nhân. Đối chiếu timeline và journal|
+|Bảo vệ đường truyền|Slide 19–23, B12–B17|supported_versions chọn TLS 1.3. Kết quả mTLS lấy từ client|
+|Demo và kết luận|Slide 24–25|342 assertion từ lần chạy trước. Chưa kiểm chứng LAN vật lý|

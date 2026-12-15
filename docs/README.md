@@ -1,12 +1,20 @@
 # Tài liệu đồ án
 
-## Bản rà soát V4 • 15/12/2026
+## Báo cáo V5 • 15/12/2026
+
+[Word V5](BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](slides/BAO_CAO_GIUA_KY_V5.pdf)
+
+[Kịch bản V5](KICH_BAN_THUYET_TRINH_V5.md) · [Đọc 17 ảnh](GIAI_THICH_17_ANH_WIRESHARK.md) · [Phản biện Wireshark](CAU_HOI_PHAN_BIEN_WIRESHARK.md)
+
+Đã tích hợp 17 ảnh Wireshark và ảnh UDP bổ sung trên loopback. Phân công và lịch làm việc vẫn là đề xuất.
+
+### Bản V4 lưu để đối chiếu
 
 [Đánh giá độc lập](../CHATGPT_REVIEW.md) · [Kiểm tra trước báo cáo](../CHECKLIST_BAO_CAO.md) · [Việc thủ công](../DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
 
 [Word](../docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](../docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](../docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](../docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](../docs/ON_TAP_V4.md) · [60 câu](../docs/PHAN_BIEN_V4.md) · [Demo](../docs/DEMO_NETBEANS_V4.md)
 
-Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Đã kiểm tra 17 bộ lọc ngoại tuyến, chưa chụp ảnh Wireshark. Cần xác nhận GUI NetBeans, phân công và LAN thật. V3 được giữ làm bản tham khảo.
+Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Cần xác nhận GUI NetBeans, phân công và LAN thật. V3 được giữ làm bản tham khảo.
 
 [Trạng thái](../PROJECT_STATUS.md) · [Nhật ký](progress/) · [NetBeans 22](HUONG_DAN_NETBEANS_CHI_TIET.md) · [Thực nghiệm mạng](wireshark/README.md)
 

@@ -1,5 +1,13 @@
 # Trạng thái đồ án LAN Transfer
 
+## Trình chiếu V8 HUTECH · 15/12/2026
+
+[Demo có ngắt nguồn](docs/KICH_BAN_DEMO_V8.md) · [Checklist](docs/CHECKLIST_TRUOC_BAO_CAO_V8.md) · [Kiểm tra và danh sách tệp cục bộ](docs/progress/PROMPT_26_HUTECH_V8.md)
+
+Bản dùng để tập là PowerPoint V8 gồm 28 slide, Word V6 là báo cáo kỹ thuật. Kịch bản tập V8 có 15 trang. Toàn nói 1–9 và 28, Huy 10–15, Tú 16–21, Vũ 22–27. Dự kiến mỗi người 180 giây. Toàn thao tác demo, Vũ giải thích. Các phân vai V7 và V6 bên dưới chỉ giữ để đối chiếu.
+
+Hai lượt CLI 128 MiB trên loopback đều khớp SHA-256. Khi dừng giữa đợt, bộ đếm theo nguồn chỉ ghi 127/128 khối và báo `checkpoint-gap`. Đã xác minh riêng sáu lần bấm slide 10 bằng PowerPoint. Chưa xác nhận F6, máy chiếu, thời lượng nói thực tế hoặc LAN nhiều máy. Tệp trình chiếu, kịch bản Office, PDF và ảnh tổng hợp giữ tại máy.
+
 ## Trình chiếu V7 HUTECH · 15/12/2026
 
 [Kịch bản 28 slide](docs/KICH_BAN_THUYET_TRINH_V7.md) · [Thiết kế, kiểm tra và SHA-256](docs/progress/PROMPT_25_HUTECH_DESIGN.md)
@@ -145,3 +153,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [23 · Hồ sơ V5](docs/progress/PROMPT_23_REPORT_V5.md)
 - [24 · Phân công và hồ sơ V6](docs/progress/PROMPT_24_PHAN_CONG.md)
 - [25 · Thiết kế V7 HUTECH](docs/progress/PROMPT_25_HUTECH_DESIGN.md)
+- [26 · Hoàn thiện V8 và thử demo](docs/progress/PROMPT_26_HUTECH_V8.md)

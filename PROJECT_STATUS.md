@@ -1,5 +1,13 @@
 # Trạng thái đồ án LAN Transfer
 
+## Bản rà soát V4 • 15/12/2026
+
+[Đánh giá độc lập](CHATGPT_REVIEW.md) · [Kiểm tra trước báo cáo](CHECKLIST_BAO_CAO.md) · [Việc thủ công](DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
+
+[Word](docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](docs/ON_TAP_V4.md) · [60 câu](docs/PHAN_BIEN_V4.md) · [Demo](docs/DEMO_NETBEANS_V4.md)
+
+Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Đã kiểm tra 17 bộ lọc ngoại tuyến, chưa chụp ảnh Wireshark. Cần xác nhận GUI NetBeans, phân công và LAN thật. V3 được giữ làm bản tham khảo.
+
 **Cập nhật 15/12/2026 · Nhóm 1 · Lập trình mạng máy tính**
 
 **Đề tài:** Xây dựng hệ thống truyền tệp phân tán đa nguồn trong mạng LAN có khả năng phục hồi khi mất kết nối.
@@ -89,7 +97,7 @@ Lần clean package gần nhất ở giai đoạn 12 dùng Maven 3.9.6 tích h�
 1. Đối chiếu chunks.csv với http.csv theo request, response và stream. Cả hai nguồn có thực sự trả đủ nội dung cho 12 khối không? Bước nào cần xem PCAP gốc?
 2. So sánh journal.csv (UTC) với timeline.csv (UTC+7). Tách retry ứng dụng, đổi nguồn và TCP retransmission. Có đủ chứng cứ nói R không tải lại khối đã lưu trong lượt F không?
 3. Xem giới hạn của phép thử mất nguồn, cách kiểm tra manifest và độ tin cậy của chứng thư. Những kết luận nào cần thử thêm trước khi trình bày?
-4. Đối chiếu slide V3 với yêu cầu và mã hiện tại. Ghi rõ tệp, mục, bằng chứng và mức ưu tiên cho từng điểm chưa nhất quán.
+4. Đối chiếu slide V4 với yêu cầu và mã hiện tại. Ghi rõ tệp, mục, bằng chứng và mức ưu tiên cho từng điểm chưa nhất quán.
 
 ## Lịch sử triển khai
 
@@ -106,3 +114,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [18 · Rà soát theo đề tài](docs/progress/PROMPT_18_PROJECT_REVIEW.md)
 - [19 · Báo cáo Word V4](docs/progress/PROMPT_19_WORD_REPORT.md)
 - [20 · PowerPoint V4](docs/progress/PROMPT_20_POWERPOINT.md)
+- [21 · Ôn tập và phản biện](docs/progress/PROMPT_21_DEFENSE.md)

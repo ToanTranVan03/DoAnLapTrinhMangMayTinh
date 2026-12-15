@@ -1,10 +1,18 @@
 # Tài liệu đồ án
 
+## Bản rà soát V4 • 15/12/2026
+
+[Đánh giá độc lập](../CHATGPT_REVIEW.md) · [Kiểm tra trước báo cáo](../CHECKLIST_BAO_CAO.md) · [Việc thủ công](../DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
+
+[Word](../docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](../docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](../docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](../docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](../docs/ON_TAP_V4.md) · [60 câu](../docs/PHAN_BIEN_V4.md) · [Demo](../docs/DEMO_NETBEANS_V4.md)
+
+Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Đã kiểm tra 17 bộ lọc ngoại tuyến, chưa chụp ảnh Wireshark. Cần xác nhận GUI NetBeans, phân công và LAN thật. V3 được giữ làm bản tham khảo.
+
 [Trạng thái](../PROJECT_STATUS.md) · [Nhật ký](progress/) · [NetBeans 22](HUONG_DAN_NETBEANS_CHI_TIET.md) · [Thực nghiệm mạng](wireshark/README.md)
 
-Bản hiện hành ngày 15/12/2026. Bắt đầu bằng hướng dẫn demo nếu cần thao tác; dùng báo cáo V3 và bộ 22 slide V3 khi chuẩn bị giữa kỳ.
+Các mục V3 bên dưới được giữ để tra cứu.
 
-## Báo cáo và trình bày hiện hành
+## Báo cáo và trình bày V3
 
 - [Báo cáo Word V3](BAO_CAO_GIUA_KY_V3.docx) — đã bổ sung ảnh thật; cần mở Word/LibreOffice kiểm tra phân trang và cập nhật mục lục.
 - [Báo cáo Markdown](BAO_CAO_GIUA_KY.md).

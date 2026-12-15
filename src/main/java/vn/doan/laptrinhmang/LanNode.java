@@ -1,0 +1,384 @@
+package vn.doan.laptrinhmang;
+
+import com.sun.net.httpserver.*;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+/** HTTP peer service plus a local-only administration API. */
+public final class LanNode implements AutoCloseable {
+    private record Shared(Path path, Manifest manifest) {}
+    private final Path root, downloads, transfers;
+    private final HttpServer server;
+    private final TlsSettings tls;
+    private final Wire.Client client;
+    private final TransferPolicy policy;
+    private final PeerDiscovery discovery;
+    private final String discoveryMessage;
+    private final ExecutorService tasks = Executors.newVirtualThreadPerTaskExecutor();
+    private final Map<String, Shared> shared = new ConcurrentHashMap<>();
+    private final Map<String, DownloadJob> jobs = new ConcurrentHashMap<>();
+    private volatile List<String> peers = List.of();
+    private final SharingPreferences sharing;
+    private final String token = UUID.randomUUID().toString();
+    private volatile boolean closed;
+
+    public LanNode(String bind, int port, Path root) throws IOException {
+        this(bind, port, root, null);
+    }
+    public LanNode(String bind, int port, Path root, TlsSettings tls) throws IOException {
+        this.tls = tls;
+        this.root = root.toAbsolutePath().normalize();
+        downloads = this.root.resolve("downloads"); transfers = this.root.resolve("transfers");
+        Files.createDirectories(downloads); Files.createDirectories(transfers); Files.createDirectories(this.root.resolve("shared"));
+        sharing = new SharingPreferences(this.root);
+        policy = new TransferPolicy(this.root);
+        client = new Wire.Client(tls == null ? null : tls.context(), policy.limiter);
+        restore();
+        if (tls == null) server = HttpServer.create(new InetSocketAddress(bind, port), 32);
+        else {
+            var secure = HttpsServer.create(new InetSocketAddress(bind, port), 32);
+            secure.setHttpsConfigurator(new HttpsConfigurator(tls.context()) {
+                @Override public void configure(HttpsParameters params) {
+                    var ssl = getSSLContext().getDefaultSSLParameters();
+                    ssl.setProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
+                    ssl.setNeedClientAuth(tls.requireClientCertificate());
+                    params.setSSLParameters(ssl);
+                }
+            });
+            server = secure;
+        }
+        server.setExecutor(tasks); server.createContext("/", this::handle);
+        PeerDiscovery listener = null;
+        String listenerMessage = "UDP discovery ready";
+        try { listener = new PeerDiscovery(bind, port(), scheme()); }
+        catch (IOException e) { listenerMessage = "UDP discovery unavailable: " + e.getMessage(); }
+        discovery = listener; discoveryMessage = listenerMessage;
+    }
+    public void start() { server.start(); }
+    public int port() { return server.getAddress().getPort(); }
+    public Path root() { return root; }
+    public String scheme() { return tls == null ? "http" : "https"; }
+    private List<String> nodePeers(String text) {
+        var parsed = parsePeers(text);
+        if (tls != null && parsed.stream().anyMatch(p -> !p.startsWith("https://")))
+            throw new IllegalArgumentException("Node HTTPS chỉ chấp nhận nguồn https://; hãy sửa danh sách nguồn");
+        return parsed;
+    }
+    String token() { return token; }
+    private void restore() throws IOException {
+        Path peerFile = root.resolve("peers.txt");
+        if (Files.exists(peerFile)) peers = nodePeers(Files.readString(peerFile));
+        Path paths = root.resolve("shares.txt");
+        if (Files.exists(paths)) for (String line : Files.readAllLines(paths)) {
+            try {
+                Path file = Path.of(new String(Base64.getDecoder().decode(line), StandardCharsets.UTF_8));
+                if (Files.isRegularFile(file)) addShare(file, false);
+            } catch (Exception e) { System.err.println("Skip saved share: " + e.getMessage()); }
+        }
+        // Files placed in shared/ before startup are published automatically.
+        try (var files = Files.list(root.resolve("shared"))) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                try { addShare(file, false); } catch (Exception e) { System.err.println("Skip share: " + e.getMessage()); }
+            }
+        }
+        try (var dirs = Files.list(transfers)) {
+            for (Path dir : dirs.filter(Files::isDirectory).toList()) {
+                Path file = dir.resolve("manifest.txt");
+                if (!Files.exists(file)) continue;
+                try {
+                    var m = Manifest.decode(Files.readString(file));
+                    if (!dir.getFileName().toString().equals(m.id())) continue;
+                    var savedPeers = Files.exists(dir.resolve("peers.txt")) ? nodePeers(Files.readString(dir.resolve("peers.txt"))) : peers;
+                    jobs.put(m.id(), new DownloadJob(m, transfers, downloads, savedPeers, tasks, client, policy));
+                } catch (Exception e) { System.err.println("Skip transfer: " + e.getMessage()); }
+            }
+        }
+    }
+    synchronized Manifest addShare(Path value, boolean save) throws IOException {
+        Path path = value.toRealPath();
+        if (!Files.isRegularFile(path)) throw new IllegalArgumentException("Chọn một tệp thông thường");
+        var manifest = Manifest.create(path);
+        var next = new HashMap<>(shared);
+        next.entrySet().removeIf(entry -> entry.getValue().path.equals(path));
+        next.put(manifest.id(), new Shared(path, manifest));
+        if (save) {
+            String lines = String.join("\n", next.values().stream().map(s -> Base64.getEncoder()
+                    .encodeToString(s.path.toString().getBytes(StandardCharsets.UTF_8))).toList());
+            Wire.atomicWrite(root.resolve("shares.txt"), lines.getBytes(StandardCharsets.UTF_8));
+            if (!sharing.enabled(manifest.id(), path)) sharing.set(manifest.id(), path, true);
+        }
+        // Re-publishing a changed path replaces its stale metadata, not its file contents.
+        shared.entrySet().removeIf(entry -> entry.getValue().path.equals(path) && !entry.getKey().equals(manifest.id()));
+        shared.put(manifest.id(), new Shared(path, manifest));
+        return manifest;
+    }
+    synchronized Map<String, Object> setSharing(String id, boolean enabled) throws IOException {
+        if (!Manifest.isHash(id) || (!shared.containsKey(id) && !jobs.containsKey(id)))
+            throw new IllegalArgumentException("Không tìm thấy tệp trên node");
+        var original = shared.get(id);
+        sharing.set(id, original == null ? null : original.path, enabled);
+        return Map.of("id", id, "sharingEnabled", enabled, "available", advertised().containsKey(id));
+    }
+    synchronized void setPeers(String text) throws IOException {
+        var updated = nodePeers(text);
+        Wire.atomicWrite(root.resolve("peers.txt"), String.join("\n", updated).getBytes(StandardCharsets.UTF_8));
+        peers = updated;
+        for (var job : jobs.values()) job.setPeers(updated);
+    }
+    Map<String, Object> configureTransfer(int limitKiB, String scheduler) throws IOException { return policy.update(limitKiB, scheduler); }
+    Map<String, Object> transferSnapshot(String id) {
+        var job = jobs.get(id);
+        if (job == null) throw new IllegalArgumentException("Không tìm thấy phiên tải");
+        return jobJson(job);
+    }
+    private boolean sharingEnabled(String id) {
+        var original = shared.get(id);
+        return sharing.enabled(id, original == null ? null : original.path);
+    }
+    private Map<String, Object> sharedJson(Shared file) {
+        var result = new LinkedHashMap<String, Object>(file.manifest.json());
+        result.put("sharingEnabled", sharingEnabled(file.manifest.id()));
+        return result;
+    }
+    private Map<String, Object> jobJson(DownloadJob job) {
+        var result = new LinkedHashMap<String, Object>(job.json());
+        boolean enabled = sharingEnabled(job.manifest.id());
+        result.put("sharingEnabled", enabled); result.put("canProvideChunks", job.canShare());
+        result.put("availableForPeers", enabled && job.canShare());
+        return result;
+    }
+    static List<String> parsePeers(String value) {
+        var list = value.lines().map(String::strip).filter(s -> !s.isEmpty()).map(Wire::peer).distinct().toList();
+        if (list.size() > 16) throw new IllegalArgumentException("Tối đa 16 nguồn"); return list;
+    }
+    private void handle(HttpExchange exchange) throws IOException {
+        try {
+            String path = exchange.getRequestURI().getPath();
+            var query = Wire.form(exchange.getRequestURI().getRawQuery());
+            if (path.startsWith("/peer/")) {
+                if (!exchange.getRequestMethod().equals("GET")) { send(exchange, 405, "text/plain", "GET required"); return; }
+                handlePeer(exchange, path, query); return;
+            }
+            // Administrative file paths and jobs never appear on LAN-facing endpoints.
+            if (!exchange.getRemoteAddress().getAddress().isLoopbackAddress() || !validLocalHost(exchange)) {
+                send(exchange, 403, "text/plain", "Control panel is local-only. Use " + scheme() + "://localhost:" + port()); return;
+            }
+            if (path.equals("/") && exchange.getRequestMethod().equals("GET")) {
+                try (var in = LanNode.class.getResourceAsStream("/web/index.html")) {
+                    if (in == null) throw new IOException("Missing web resource");
+                    send(exchange, 200, "text/html", new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("__TOKEN__", token));
+                }
+                return;
+            }
+            if (!path.startsWith("/api/")) { send(exchange, 404, "text/plain", "Not found"); return; }
+            if (!token.equals(exchange.getRequestHeaders().getFirst("X-Lan-Token"))) {
+                send(exchange, 403, "application/json", Wire.json(Map.of("error", "Token điều khiển không hợp lệ"))); return;
+            }
+            if (path.equals("/api/status") && exchange.getRequestMethod().equals("GET")) {
+                sendJson(exchange, Map.of("port", port(), "root", root.toString(), "peers", peers,
+                        "discovery", discoveryMessage, "settings", policy.json(),
+                        "transport", Map.of("scheme", scheme(), "mutualTls", tls != null && tls.requireClientCertificate()),
+                        "shared", shared.values().stream().map(this::sharedJson).toList(),
+                        "jobs", jobs.values().stream().map(this::jobJson).toList())); return;
+            }
+            if (path.equals("/api/report") && exchange.getRequestMethod().equals("GET")) {
+                sendJson(exchange, evidence()); return;
+            }
+            if (!exchange.getRequestMethod().equals("POST")) { send(exchange, 405, "text/plain", "POST required"); return; }
+            byte[] body = exchange.getRequestBody().readNBytes(16385);
+            if (body.length > 16384) { send(exchange, 413, "text/plain", "Request too large"); return; }
+            var form = Wire.form(new String(body, StandardCharsets.UTF_8));
+            Object result;
+            switch (path) {
+                case "/api/settings" -> result = policy.update(Integer.parseInt(required(form, "downloadLimitKiB")), required(form, "scheduler"));
+                case "/api/share" -> result = addShare(Path.of(required(form, "path")), true).json();
+                case "/api/peers" -> { setPeers(form.getOrDefault("peers", "")); result = Map.of("ok", true); }
+                case "/api/sharing" -> {
+                    String enabled = required(form, "enabled");
+                    if (!Set.of("true", "false").contains(enabled)) throw new IllegalArgumentException("enabled phải là true hoặc false");
+                    result = setSharing(required(form, "id"), Boolean.parseBoolean(enabled));
+                }
+                case "/api/discover" -> result = discover();
+                case "/api/discover-peers" -> result = Map.of("peers", PeerDiscovery.find(
+                        PeerDiscovery.ports(form.getOrDefault("ports", "8080-8090")), port()).stream()
+                        .filter(p -> tls == null || p.startsWith("https://")).toList(),
+                        "message", "Tìm qua UDP IPv4; lưu danh sách nguồn trước khi tải");
+                case "/api/download" -> result = download(required(form, "id"));
+                case "/api/cancel" -> {
+                    var job = jobs.get(required(form, "id"));
+                    if (job == null) throw new IllegalArgumentException("Không tìm thấy phiên tải");
+                    result = job.cancel();
+                }
+                case "/api/remove" -> result = removeJob(required(form, "id"));
+                case "/api/cleanup" -> {
+                    var job = jobs.get(required(form, "id"));
+                    if (job == null) throw new IllegalArgumentException("Không tìm thấy phiên tải");
+                    result = job.cleanupTemporary();
+                }
+                case "/api/pause", "/api/resume" -> {
+                    var job = jobs.get(required(form, "id"));
+                    if (job == null) throw new IllegalArgumentException("Không tìm thấy phiên tải");
+                    if (path.endsWith("pause")) job.pause(); else startJob(job); result = job.json();
+                }
+                default -> { send(exchange, 404, "text/plain", "Not found"); return; }
+            }
+            sendJson(exchange, result);
+        } catch (IllegalArgumentException e) {
+            send(exchange, 400, "application/json", Wire.json(Map.of("error", Objects.toString(e.getMessage(), "Dữ liệu không hợp lệ"))));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt(); send(exchange, 503, "application/json", Wire.json(Map.of("error", "Đã dừng yêu cầu")));
+        } catch (Exception e) {
+            send(exchange, 500, "application/json", Wire.json(Map.of("error", Objects.toString(e.getMessage(), "Lỗi xử lý"))));
+        } finally { exchange.close(); }
+    }
+    private boolean validLocalHost(HttpExchange ex) {
+        String host = Objects.toString(ex.getRequestHeaders().getFirst("Host"), "");
+        return host.equalsIgnoreCase("localhost:" + port()) || host.equals("127.0.0.1:" + port()) || host.equals("[::1]:" + port());
+    }
+    private static String required(Map<String, String> form, String key) {
+        String value = form.get(key); if (value == null || value.isBlank()) throw new IllegalArgumentException("Thiếu " + key); return value;
+    }
+    private void handlePeer(HttpExchange ex, String path, Map<String, String> query) throws IOException {
+        if (path.equals("/peer/index")) {
+            send(ex, 200, "text/plain", String.join("\n", advertised().keySet())); return;
+        }
+        if (path.equals("/peer/catalog")) {
+            sendJson(ex, advertised().values().stream().map(Manifest::json).toList()); return;
+        }
+        String id = query.getOrDefault("id", "");
+        Manifest manifest = advertised().get(id);
+        if (manifest == null) { send(ex, 404, "text/plain", "File not shared"); return; }
+        if (path.equals("/peer/manifest")) { send(ex, 200, "text/plain", manifest.encode()); return; }
+        if (path.equals("/peer/availability")) {
+            var job = jobs.get(id);
+            Object indices = shared.containsKey(id) ? java.util.stream.IntStream.range(0, manifest.hashes().size()).boxed().toList()
+                    : job == null ? List.of() : job.available();
+            if (query.getOrDefault("format", "").equals("bitmap")) {
+                var bits = new BitSet(manifest.hashes().size());
+                @SuppressWarnings("unchecked") var values = (List<Integer>)indices;
+                for (int index : values) bits.set(index);
+                send(ex, 200, "text/plain", new Availability(id, manifest.hashes().size(), bits).encode());
+            } else sendJson(ex, Map.of("id", id, "chunks", indices, "total", manifest.hashes().size()));
+            return;
+        }
+        if (!path.equals("/peer/chunk")) { send(ex, 404, "text/plain", "Not found"); return; }
+        int index = Integer.parseInt(required(query, "index"));
+        int length = manifest.length(index);
+        byte[] block;
+        var file = shared.get(id);
+        try {
+            if (file != null) {
+                block = new byte[length];
+                try (var input = new RandomAccessFile(file.path.toFile(), "r")) {
+                    input.seek((long)index * manifest.chunkSize()); input.readFully(block);
+                }
+            } else {
+                var job = jobs.get(id);
+                if (job == null) { send(ex, 404, "text/plain", "Transfer removed"); return; }
+                block = job.readChunk(index);
+            }
+        } catch (FileNotFoundException e) { send(ex, 404, "text/plain", "Chunk not available yet"); return; }
+        catch (IOException e) { send(ex, 409, "text/plain", "Chunk unavailable or changed"); return; }
+        if (!Manifest.hash(block).equals(manifest.hashes().get(index))) {
+            send(ex, 409, "text/plain", "Source changed; share the file again"); return;
+        }
+        ex.getResponseHeaders().set("X-Chunk-SHA256", manifest.hashes().get(index));
+        send(ex, 200, "application/octet-stream", block);
+    }
+    private Map<String, Manifest> advertised() {
+        var result = new TreeMap<String, Manifest>();
+        shared.forEach((id, file) -> result.put(id, file.manifest));
+        jobs.forEach((id, job) -> { if (job.canShare()) result.putIfAbsent(id, job.manifest); });
+        result.keySet().removeIf(id -> !sharingEnabled(id));
+        return result;
+    }
+    private synchronized Object removeJob(String id) throws IOException {
+        if (!Manifest.isHash(id)) throw new IllegalArgumentException("ID phải là SHA-256");
+        var job = jobs.get(id);
+        if (job == null) throw new IllegalArgumentException("Không tìm thấy phiên tải");
+        var result = job.remove();
+        jobs.remove(id, job);
+        return result;
+    }
+    private synchronized void startJob(DownloadJob job) {
+        if (!job.isRunning() && !job.isCompleted() && jobs.values().stream().filter(DownloadJob::isRunning).count() >= 4)
+            throw new IllegalArgumentException("Tối đa 4 phiên tải đồng thời; tạm dừng một phiên trước");
+        job.start();
+    }
+    private Map<String, Object> discover() throws InterruptedException {
+        var files = new LinkedHashMap<String, Map<String, Object>>(); var health = new ArrayList<Object>();
+        for (String peer : peers) {
+            try {
+                String index = new String(client.get(peer + "/peer/index", 33000), StandardCharsets.UTF_8);
+                int n = 0;
+                for (String id : index.lines().filter(Manifest::isHash).limit(500).toList()) {
+                    Manifest m = remoteManifest(peer, id);
+                    var row = files.computeIfAbsent(id, ignored -> {
+                        var value = new LinkedHashMap<String, Object>(m.json()); value.put("sources", new ArrayList<String>()); return value;
+                    });
+                    @SuppressWarnings("unchecked") var sources = (List<String>)row.get("sources"); sources.add(peer); n++;
+                }
+                health.add(Map.of("peer", peer, "online", true, "files", n));
+            } catch (IOException | IllegalArgumentException e) {
+                health.add(Map.of("peer", peer, "online", false, "error", Objects.toString(e.getMessage(), "Lỗi kết nối")));
+            }
+        }
+        return Map.of("files", files.values(), "health", health);
+    }
+    private Manifest remoteManifest(String peer, String id) throws IOException, InterruptedException {
+        var m = Manifest.decode(new String(client.get(peer + "/peer/manifest?id=" + id, 7 * 1024 * 1024), StandardCharsets.UTF_8));
+        if (!m.id().equals(id)) throw new IOException("Manifest trả sai ID"); return m;
+    }
+    synchronized Object download(String id) throws IOException, InterruptedException {
+        if (!Manifest.isHash(id)) throw new IllegalArgumentException("ID phải là SHA-256");
+        var existing = jobs.get(id);
+        if (existing != null) { existing.setPeers(peers); startJob(existing); return existing.json(); }
+        if (jobs.values().stream().filter(DownloadJob::isRunning).count() >= 4)
+            throw new IllegalArgumentException("Tối đa 4 phiên tải đồng thời");
+        Manifest manifest = null;
+        for (String peer : peers) {
+            try { manifest = remoteManifest(peer, id); break; }
+            catch (IOException | IllegalArgumentException ignored) { }
+        }
+        if (manifest == null) throw new IllegalArgumentException("Không có nguồn đang online cung cấp tệp này");
+        var job = new DownloadJob(manifest, transfers, downloads, peers, tasks, client, policy);
+        jobs.put(id, job); startJob(job); return job.json();
+    }
+    Map<String, Object> evidence() throws SocketException {
+        var addresses = new TreeSet<String>();
+        for (var adapter : Collections.list(NetworkInterface.getNetworkInterfaces())) if (adapter.isUp())
+            for (var address : Collections.list(adapter.getInetAddresses())) if (address instanceof Inet4Address)
+                addresses.add(address.getHostAddress());
+        return Map.of("format", "LANFILE-EVIDENCE/1", "collectedAt", java.time.Instant.now().toString(),
+                "runtime", Map.of("java", System.getProperty("java.version"), "os", System.getProperty("os.name"),
+                        "arch", System.getProperty("os.arch"), "ipv4", addresses),
+                "node", Map.of("port", port(), "scheme", scheme(), "mutualTls", tls != null && tls.requireClientCertificate(),
+                        "settings", policy.json(), "peers", peers),
+                "jobs", jobs.values().stream().sorted(Comparator.comparing(j -> j.manifest.id())).map(this::jobJson).toList(),
+                "shared", shared.values().stream().map(this::sharedJson).toList());
+    }
+    private static void sendJson(HttpExchange ex, Object result) throws IOException { send(ex, 200, "application/json", Wire.json(result)); }
+    private static void send(HttpExchange ex, int status, String type, String body) throws IOException {
+        send(ex, status, type + "; charset=utf-8", body.getBytes(StandardCharsets.UTF_8));
+    }
+    private static void send(HttpExchange ex, int status, String type, byte[] body) throws IOException {
+        ex.getResponseHeaders().set("Content-Type", type); ex.getResponseHeaders().set("Cache-Control", "no-store");
+        ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        ex.getResponseHeaders().set("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'");
+        if (body.length == 0) { ex.sendResponseHeaders(status, -1); return; }
+        ex.sendResponseHeaders(status, body.length); ex.getResponseBody().write(body);
+    }
+    @Override public synchronized void close() {
+        if (closed) return; closed = true;
+        jobs.values().forEach(DownloadJob::pause); server.stop(0); tasks.shutdownNow();
+        if (discovery != null) discovery.close();
+        try { tasks.awaitTermination(10, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        for (var job : jobs.values()) {
+            try { job.checkpoint(); } catch (IOException e) { System.err.println("Cannot save statistics on shutdown: " + e.getMessage()); }
+        }
+    }
+}

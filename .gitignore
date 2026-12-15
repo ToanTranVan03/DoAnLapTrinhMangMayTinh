@@ -1,0 +1,13 @@
+/target/
+/data/
+/demo-data/
+/.build/
+*.log
+
+/.tls/
+
+/evidence/
+
+/benchmark-results/
+
+/data-vscode/

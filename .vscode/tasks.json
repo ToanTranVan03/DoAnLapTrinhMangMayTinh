@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label": "Build LAN Transfer", "type": "shell", "command": "powershell", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/build.ps1"], "group": {"kind": "build", "isDefault": true}, "problemMatcher": []},
+    {"label": "Test LAN Transfer", "type": "shell", "command": "powershell", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/build.ps1", "-Test"], "group": "test", "problemMatcher": []}
+  ]
+}

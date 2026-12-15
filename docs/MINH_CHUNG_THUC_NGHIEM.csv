@@ -1,0 +1,3 @@
+case,bytes,seconds,MiB_per_second,source_a_chunks,source_b_chunks,sha256
+single-source,16777233,1.346223,11.885112,17,0,54a48cf30280ded7c75a7da13cf5db2160045e98ae863ffbd7404ed36163a0ff
+two-sources,16777233,1.130733,14.150123,9,8,54a48cf30280ded7c75a7da13cf5db2160045e98ae863ffbd7404ed36163a0ff

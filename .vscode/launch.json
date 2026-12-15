@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "LAN Transfer :8080",
+      "request": "launch",
+      "mainClass": "vn.doan.laptrinhmang.Main",
+      "args": [
+        "--port",
+        "8080",
+        "--data",
+        "data"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "LAN Transfer :8084 (song song NetBeans)",
+      "request": "launch",
+      "mainClass": "vn.doan.laptrinhmang.Main",
+      "args": [
+        "--port",
+        "8084",
+        "--data",
+        "data-vscode"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

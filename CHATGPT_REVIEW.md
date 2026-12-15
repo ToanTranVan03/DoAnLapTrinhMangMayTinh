@@ -1,4 +1,10 @@
-# LAN Transfer • Hồ sơ đánh giá V9
+# LAN Transfer — Hồ sơ đánh giá giữa kỳ
+
+## Bộ chính thức ngày 17/12/2026
+
+[Chỉ mục FINAL](docs/FINAL_BAO_CAO_GIUA_KY/README.md) · [Đối chiếu yêu cầu](docs/FINAL_BAO_CAO_GIUA_KY/08_CHECKLIST/DOI_CHIEU_YEU_CAU.md) · [Kiểm tra chất lượng](docs/FINAL_BAO_CAO_GIUA_KY/08_CHECKLIST/KIEM_TRA_CHAT_LUONG.md) · [Nhật ký](docs/progress/PROMPT_33_FINAL_GIUA_KY.md)
+
+Dùng Word V8 (39 trang), PowerPoint V10 HUTECH (34 slide chính và phụ lục 35), kịch bản 12 phút và demo riêng 3–5 phút tại máy. Ghi nhận 25/25 kịch bản trên loopback. Giữ mẫu mới cho buổi diễn vì R đã hoàn tất phiên F6 cũ. Cần tổng duyệt và thử máy chiếu. Các phiên bản dưới đây là mốc lịch sử.
 
 ## Thực nghiệm nhiều node trên một máy · 15/12/2026
 

@@ -1,5 +1,9 @@
 # Trạng thái đồ án LAN Transfer
 
+## Sửa profile NetBeans F6 · 15/12/2026
+
+Dùng RunSourceA, RunSourceB, RunReceiverR và RunDefault. Đóng và mở lại dự án để nạp ID mới. Maven CLI đã chạy đồng thời bốn profile, HTTP 200 và đạt 352/352 phép kiểm tra hồi quy qua build.ps1. Cần xác nhận F6 trong IDE. [Hướng dẫn](docs/HUONG_DAN_NETBEANS_F6.md) · [Nhật ký](docs/progress/PROMPT_30_NETBEANS_F6.md)
+
 ## NetBeans và demo trực tiếp · 15/12/2026
 
 [Phiếu nhanh](docs/PHIEU_NHANH_DEMO.md) · [NetBeans F6](docs/HUONG_DAN_NETBEANS_F6.md) · [Một laptop](docs/HUONG_DAN_DEMO_1_LAPTOP.md) · [LAN hai hoặc ba máy](docs/HUONG_DAN_DEMO_LAN_NHIEU_MAY.md) · [Sự cố](docs/XU_LY_SU_CO_KHI_BAO_CAO.md) · [Nhật ký](docs/progress/PROMPT_28_NETBEANS_DEMO.md)
@@ -168,3 +172,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [26 · Hoàn thiện V8 và thử demo](docs/progress/PROMPT_26_HUTECH_V8.md)
 - [27 · Khôi phục thống kê nguồn](docs/progress/PROMPT_27_KHAC_PHUC_RESTART.md)
 - [28 · NetBeans và demo trực tiếp](docs/progress/PROMPT_28_NETBEANS_DEMO.md)
+- [30 · Sửa profile Maven khi chạy F6](docs/progress/PROMPT_30_NETBEANS_F6.md)

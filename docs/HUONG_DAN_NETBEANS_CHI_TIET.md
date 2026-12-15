@@ -44,10 +44,10 @@ Chọn project, tìm hộp **`<default config>`** trên thanh công cụ cạnh 
 
 | Profile | Cổng | Thư mục riêng |
 |---|---:|---|
-| Run Default | 8080 | data |
-| Run Source A | 8081 | data-netbeans-A |
-| Run Source B | 8082 | data-netbeans-B |
-| Run Receiver R | 8083 | data-netbeans-R |
+| RunDefault | 8080 | data |
+| RunSourceA | 8081 | data-netbeans-A |
+| RunSourceB | 8082 | data-netbeans-B |
+| RunReceiverR | 8083 | data-netbeans-R |
 
 Không chọn profile cũng dùng 8080. Mọi profile ở đây bind 127.0.0.1. [nbactions.xml](../nbactions.xml) lấy lan.port, lan.bind và lan.data từ Maven cho cả Run và Debug. Muốn debug, đặt breakpoint, chọn profile có cổng đang trống rồi chọn Debug Project. Không debug chồng lên node đang chạy. Khi thực hành LAN vật lý, dùng riêng run.ps1 với -Bind và -Data phù hợp, không dùng cấu hình loopback cho máy khác.
 
@@ -66,9 +66,9 @@ Get-FileHash .\data-netbeans-A\shared\sample-128MiB.bin, .\data-netbeans-B\share
 Get-Content .\data-netbeans-R\peers.txt, .\data-netbeans-R\settings.properties
 ~~~
 
-1. Chọn Run Source A → nhấp phải project → Run. Chờ 8081 sẵn sàng.
-2. Chọn Run Source B → Run. Chờ 8082 và kiểm tra lại A.
-3. Chọn Run Receiver R → Run. Chờ 8083 và kiểm tra cả ba URL.
+1. Chọn RunSourceA → nhấp phải project → Run. Chờ 8081 sẵn sàng.
+2. Chọn RunSourceB → Run. Chờ 8082 và kiểm tra lại A.
+3. Chọn RunReceiverR → Run. Chờ 8083 và kiểm tra cả ba URL.
 
 Dùng F6 nếu đúng project đang được chọn làm project chạy. Nếu IDE hỏi có kết thúc phiên cũ hay không, chọn Cancel và chuyển sang B hoặc C. Không bấm chạy lần nữa khi chưa rõ cổng nào đang dùng.
 
@@ -116,7 +116,7 @@ Trong Output chọn đúng phiên, đọc lại dòng Data rồi bấm nút vuô
 
 ## 13. Khởi động lại
 
-Chọn lại đúng profile, kiểm tra cổng đã trống rồi Run. Khởi động lại B để R có nguồn. Để thử checkpoint, tạm dừng tải trước khi xong, dừng R rồi chạy lại Run Receiver R với cùng data-netbeans-R. F5 trong trình duyệt, chờ kiểm tra các khối đã lưu rồi bấm **Tiếp tục** nếu PAUSED.
+Chọn lại đúng profile, kiểm tra cổng đã trống rồi Run. Khởi động lại B để R có nguồn. Để thử checkpoint, tạm dừng tải trước khi xong, dừng R rồi chạy lại RunReceiverR với cùng data-netbeans-R. F5 trong trình duyệt, chờ kiểm tra các khối đã lưu rồi bấm **Tiếp tục** nếu PAUSED.
 
 ## 14. Lỗi Address already in use
 
@@ -132,7 +132,7 @@ Kiểm tra cả TCP và UDP như bước 4. Xem PID bằng Get-Process -Id kèm 
 
 ## 16. Chuyển giữa VS Code và NetBeans
 
-Lưu mã trong VS Code, kiểm tra thay đổi trong NetBeans rồi chạy lại phiên cần cập nhật. VS Code 8080 dùng chung data với Run Default, chỉ chạy một phiên. Cấu hình VS Code 8084 dùng data-vscode. Không build đồng thời trong hai IDE. Cấu hình VS Code hiện giữ bind mặc định của ứng dụng, khác với cấu hình Maven giới hạn trên laptop.
+Lưu mã trong VS Code, kiểm tra thay đổi trong NetBeans rồi chạy lại phiên cần cập nhật. VS Code 8080 dùng chung data với RunDefault, chỉ chạy một phiên. Cấu hình VS Code 8084 dùng data-vscode. Không build đồng thời trong hai IDE. Cấu hình VS Code hiện giữ bind mặc định của ứng dụng, khác với cấu hình Maven giới hạn trên laptop.
 
 ## 17. Sau khi khởi động laptop
 
@@ -156,7 +156,7 @@ Mở project, kiểm tra cổng, kiểm tra hai tệp mẫu. Không chạy lại
 
 ### Phương án B
 
-Mở hai cửa sổ PowerShell tại thư mục project. Mỗi cửa sổ chạy đúng một dòng, sau đó chọn Run Receiver R trong NetBeans. Dùng Ctrl+C ở đúng cửa sổ nguồn để dừng, chạy lại dòng đó để khôi phục.
+Mở hai cửa sổ PowerShell tại thư mục project. Mỗi cửa sổ chạy đúng một dòng, sau đó chọn RunReceiverR trong NetBeans. Dùng Ctrl+C ở đúng cửa sổ nguồn để dừng, chạy lại dòng đó để khôi phục.
 
 ~~~powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -Port 8081 -Bind 127.0.0.1 -Data data-netbeans-A

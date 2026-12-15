@@ -22,28 +22,28 @@
     </properties>
     <profiles>
         <profile>
-            <id>Run Default</id>
+            <id>RunDefault</id>
             <properties>
                 <lan.port>8080</lan.port>
                 <lan.data>data</lan.data>
             </properties>
         </profile>
         <profile>
-            <id>Run Source A</id>
+            <id>RunSourceA</id>
             <properties>
                 <lan.port>8081</lan.port>
                 <lan.data>data-netbeans-A</lan.data>
             </properties>
         </profile>
         <profile>
-            <id>Run Source B</id>
+            <id>RunSourceB</id>
             <properties>
                 <lan.port>8082</lan.port>
                 <lan.data>data-netbeans-B</lan.data>
             </properties>
         </profile>
         <profile>
-            <id>Run Receiver R</id>
+            <id>RunReceiverR</id>
             <properties>
                 <lan.port>8083</lan.port>
                 <lan.data>data-netbeans-R</lan.data>

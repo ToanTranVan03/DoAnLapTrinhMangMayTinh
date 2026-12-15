@@ -2,6 +2,15 @@
 
 **Đích kiểm tra tại máy** là ba tab Output còn chạy đồng thời, đúng địa chỉ và đúng thư mục. [Nhật ký](progress/PROMPT_28_NETBEANS_DEMO.md) phân biệt kiểm thử Maven với phím F6. Dành 10 phút tập trước giờ chiếu.
 
+## Sau khi cập nhật profile
+
+1. Nếu dự án đang mở, lưu phần đang soạn, nhấp phải **DoAnLapTrinhMang → Close**. Chọn **File → Open Project** rồi mở lại thư mục chứa pom.xml. Chọn lại dự án làm Main Project nếu cần.
+2. Chọn **Set Configuration → RunSourceA**. Nếu còn tên có khoảng trắng, kiểm tra đúng thư mục dự án, đóng và mở lại IDE. Không cần xóa kho demo hoặc cấu hình người dùng.
+3. Nhấn **F6**. Trong Output, tham số profile phải liền tên, ví dụ `-PRunSourceA` hoặc `-P RunSourceA`. Đợi 8081 rồi chọn **RunSourceB → F6**, đợi 8082 và chọn **RunReceiverR → F6**. Giữ các lượt trước chạy.
+4. Nếu gặp `Unknown lifecycle phase`, xem dòng lệnh đầu Output. Kiểm tra Properties → Actions → Run project có đối số profile cũ nhập tay hay không. Sao lưu tùy chỉnh trước khi bỏ đối số cũ. Dùng profile trên thanh công cụ, không thêm -P vào ô Arguments của ứng dụng.
+
+[Nhật ký sửa lỗi](progress/PROMPT_30_NETBEANS_F6.md) ghi riêng kết quả CLI và phần cần xác nhận trong IDE.
+
 ## 1. Kiểm tra trước khi mở IDE
 
 Mở PowerShell trong thư mục chứa [pom.xml](../pom.xml). Nhấp thanh địa chỉ File Explorer, sao chép đường dẫn rồi dùng Set-Location nếu đặt dự án ở ổ khác.
@@ -36,16 +45,16 @@ Trên bản sao mới **chưa có cả ba kho**, chạy `.\prepare-netbeans-demo
 
 | Cấu hình | Đối số ứng dụng sau khi Maven thay biến |
 |---|---|
-| Run Default | `--port 8080 --bind 127.0.0.1 --data data` |
-| Run Source A | `--port 8081 --bind 127.0.0.1 --data data-netbeans-A` |
-| Run Source B | `--port 8082 --bind 127.0.0.1 --data data-netbeans-B` |
-| Run Receiver R | `--port 8083 --bind 127.0.0.1 --data data-netbeans-R` |
+| RunDefault | `--port 8080 --bind 127.0.0.1 --data data` |
+| RunSourceA | `--port 8081 --bind 127.0.0.1 --data data-netbeans-A` |
+| RunSourceB | `--port 8082 --bind 127.0.0.1 --data data-netbeans-B` |
+| RunReceiverR | `--port 8083 --bind 127.0.0.1 --data data-netbeans-R` |
 
 ## 3. Tự xác nhận F6
 
-- [ ] Chọn Run Source A, chọn dự án và nhấn F6. Output phải có `LAN Transfer | http://localhost:8081` và dòng Data kết thúc bằng data-netbeans-A. Mở [A](http://127.0.0.1:8081). Server đang phục vụ nên lệnh vẫn chạy.
-- [ ] Giữ A chạy. Chọn Run Source B → F6. Đối chiếu 8082 và data-netbeans-B, mở [B](http://127.0.0.1:8082). Làm mới A để chắc chắn A vẫn hoạt động.
-- [ ] Chọn Run Receiver R → F6. Mở [R](http://127.0.0.1:8083), kiểm tra data-netbeans-R và cả ba tab. Nếu IDE hỏi dừng lượt trước, hủy yêu cầu đó và dùng cách bên dưới.
+- [ ] Chọn RunSourceA, chọn dự án và nhấn F6. Output phải có `LAN Transfer | http://localhost:8081` và dòng Data kết thúc bằng data-netbeans-A. Mở [A](http://127.0.0.1:8081). Server đang phục vụ nên lệnh vẫn chạy.
+- [ ] Giữ A chạy. Chọn RunSourceB → F6. Đối chiếu 8082 và data-netbeans-B, mở [B](http://127.0.0.1:8082). Làm mới A để chắc chắn A vẫn hoạt động.
+- [ ] Chọn RunReceiverR → F6. Mở [R](http://127.0.0.1:8083), kiểm tra data-netbeans-R và cả ba tab. Nếu IDE hỏi dừng lượt trước, hủy yêu cầu đó và dùng cách bên dưới.
 - [ ] Thực hiện [các bước trên Web](HUONG_DAN_DEMO_1_LAPTOP.md#web). Dừng bằng nút Stop ở đúng Output đã đối chiếu cổng. Mở lại bằng đúng profile và F6. Kiểm tra lại cổng sau Stop. Cuối buổi dừng từng lượt.
 
 **Nếu IDE chỉ giữ một lượt**, dùng F6 cho R. Khi A và B đã dừng, mở hai PowerShell ở gốc, mỗi cửa sổ chạy một lệnh dưới đây. Ctrl+C chỉ tại cửa sổ nguồn cần dừng. Mũi tên lên rồi Enter để chạy lại.

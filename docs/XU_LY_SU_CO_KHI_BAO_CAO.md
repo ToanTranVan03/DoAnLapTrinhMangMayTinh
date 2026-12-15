@@ -18,7 +18,7 @@ Nếu chưa rõ chủ sở hữu, không dừng tiến trình. Dùng một bộ 
 
 | Dấu hiệu | Thao tác | Xác nhận |
 |---|---|---|
-| Không thấy project hoặc Run bị mờ | File → Open Project tại thư mục chứa pom.xml. Đợi quét, chọn đúng dự án trong Projects. | Có DoAnLapTrinhMang và cấu hình Run Source A. |
+| Không thấy project hoặc Run bị mờ | File → Open Project tại thư mục chứa pom.xml. Đợi quét, chọn đúng dự án trong Projects. | Có DoAnLapTrinhMang và cấu hình RunSourceA. |
 | F6 chạy nhầm hoặc luôn ra 8080 | Kiểm tra Main Project, profile trên thanh công cụ và Properties → Actions → Run project. Sao lưu trước khi sửa cấu hình riêng. | Dòng Data và URL đúng bảng [F6](HUONG_DAN_NETBEANS_F6.md). |
 | release 21 not supported | Tools → Java Platforms kiểm tra JDK 21/22 và JAVA_HOME trong Output. Chọn JDK đầy đủ. | javac -version từ 21 và process-classes thành công. |
 | mvn không nhận hoặc thiếu plugin | Dùng Maven đi kèm IDE. Trước buổi báo cáo cho Maven tải đủ plugin qua mạng được phép. Nếu mất mạng dùng JAR đã build bằng build.ps1. | Web R mở được. Ghi nhận là chạy CLI nếu dùng JAR. |

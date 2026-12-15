@@ -11,7 +11,7 @@
 
 | Bước | Thao tác và dấu hiệu cần thấy | Lời trình bày |
 |---|---|---|
-|1|Chọn Run Source A, Run Source B, Run Receiver R lần lượt, mỗi lần Run Project (F6). Đọc Output và mở http://127.0.0.1:8081 rồi 8082, 8083 ở ba tab.|Ba JVM dùng data-netbeans-A, -B và -R riêng. R là máy nhận.|
+|1|Chọn RunSourceA, RunSourceB, RunReceiverR lần lượt, mỗi lần Run Project (F6). Đọc Output và mở http://127.0.0.1:8081 rồi 8082, 8083 ở ba tab.|Ba JVM dùng data-netbeans-A, -B và -R riêng. R là máy nhận.|
 |2|R → Tìm node, dải 8081-8082. Nếu thiếu, nhập hai URL mỗi dòng một nguồn, Lưu nguồn.|UDP giúp tìm địa chỉ, chưa chứng minh nguồn có tệp.|
 |3|A và B xem shared đã tự công bố chưa. Nếu cần dán đường dẫn bản tương ứng và bấm Công bố tệp. Làm mới danh mục ở R, tìm cùng ID có hai nguồn.|Cùng SHA-256 mới là căn cứ gộp.|
 |4|Ở R đặt 1024 KiB/s, round-robin, lưu rồi tải tệp 128 MiB.|Giới hạn tổng giúp quan sát từng đợt.|

@@ -174,7 +174,7 @@ cd DoAnLapTrinhMangMayTinh
 3. Run Project / **F6**, lớp chạy **vn.doan.laptrinhmang.Main**.
 4. Mở http://localhost:8080 trên chính máy chạy node.
 
-[Hướng dẫn NetBeans](docs/HUONG_DAN_NETBEANS_CHI_TIET.md) mô tả Run Default (8080), Run Source A (8081), Run Source B (8082) và Run Receiver R (8083). Maven mặc định bind 127.0.0.1. Chỉ dùng một bộ node trên cùng các cổng. Đã thử chạy song song qua Maven CLI, cần xác nhận thao tác trong IDE.
+[Hướng dẫn NetBeans](docs/HUONG_DAN_NETBEANS_CHI_TIET.md) mô tả RunDefault (8080), RunSourceA (8081), RunSourceB (8082) và RunReceiverR (8083). Maven mặc định bind 127.0.0.1. Chỉ dùng một bộ node trên cùng các cổng. Đã thử chạy song song qua Maven CLI, cần xác nhận thao tác trong IDE.
 
 nbactions.xml có cấu hình Run/Debug. Không chạy Benchmark.java như ứng dụng chính: chương trình benchmark cần tham số nguồn và ID tệp.
 

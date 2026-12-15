@@ -94,7 +94,7 @@ B14   •   Loại ngoài 23 có thể chứa cả thông điệp bắt tay đã
 
 Chuẩn bị theo [hướng dẫn NetBeans](../DEMO_NETBEANS_V4.md). Các bước sau là kịch bản luyện tập trên một laptop.
 
-1. Kiểm tra cổng và kho riêng, mở Run Source A, Run Source B rồi Run Receiver R. Đối chiếu 8081, 8082 và 8083 trong Output.
+1. Kiểm tra cổng và kho riêng, mở RunSourceA, RunSourceB rồi RunReceiverR. Đối chiếu 8081, 8082 và 8083 trong Output.
 2. Tại R, tìm 8081–8082, chọn ID có hai nguồn. Đặt round-robin, 1024 KiB/s và bắt đầu tải tệp 128 MiB.
 3. Khi cả hai nguồn đã cấp khối, dừng riêng A, quan sát B rồi dừng B. Đợi WAITING, bật B. Khi tiến độ tăng và còn khối thiếu, mở lại R cùng kho và nhấn Tiếp tục.
 4. Bật A, đợi COMPLETED và đối chiếu đủ 64 ký tự bằng Get-FileHash -Algorithm SHA256 cho từng tệp. Nếu thiếu thời gian, chuyển sang ảnh lưu và nêu rõ lượt đo.

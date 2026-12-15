@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <actions>
+    <!-- Run and Debug inherit lan.port, lan.bind and lan.data from the selected Maven profile. -->
     <action>
         <actionName>run</actionName>
         <packagings><packaging>jar</packaging></packagings>

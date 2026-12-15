@@ -1,5 +1,13 @@
 # Trạng thái đồ án LAN Transfer
 
+## NetBeans F6 và phục hồi 128 MiB · 15/12/2026
+
+Người dùng đã trực tiếp xác nhận F6 trên NetBeans 22 với JDK 22. A, B và R chạy đồng thời trên một laptop Windows qua 127.0.0.1. R giữ 116 khối sau restart (A 30, B 86). Chỉ bật B và nhấn Tiếp tục, B cấp thêm 12 khối. Kết quả cuối A 30, B 98, đủ 128/128. Codex đối chiếu sáu ảnh, checkpoint, JSON, 128 khối trên đĩa và Get-FileHash. JSON ghi lần mở lại thứ hai sau khi hoàn thành với 128 khối và 0 byte tải mới. Ba tệp trùng SHA-256. Chưa xác định phương thức lấy địa chỉ ban đầu trong lần này.
+
+[Thực nghiệm](docs/THUC_NGHIEM_NETBEANS_F6.md) · [CSV](docs/SHA256_NETBEANS_F6.csv) · [Demo V9](docs/KICH_BAN_DEMO_V9.md) · [80 câu phản biện](docs/PHAN_BIEN_V4.md) · [Nhật ký](docs/progress/PROMPT_31_NETBEANS_F6_V9.md)
+
+Bản báo cáo dùng tại máy là Word V7 (34 trang), PowerPoint V9 HUTECH (32 slide) và kịch bản V9 (17 trang). Mỗi người dự kiến nói 180 giây. Chưa thử LAN vật lý và máy chiếu. Các mốc chưa xác nhận F6 bên dưới ghi trạng thái của những lần kiểm tra trước.
+
 ## Sửa profile NetBeans F6 · 15/12/2026
 
 Dùng RunSourceA, RunSourceB, RunReceiverR và RunDefault. Đóng và mở lại dự án để nạp ID mới. Maven CLI đã chạy đồng thời bốn profile, HTTP 200 và đạt 352/352 phép kiểm tra hồi quy qua build.ps1. Cần xác nhận F6 trong IDE. [Hướng dẫn](docs/HUONG_DAN_NETBEANS_F6.md) · [Nhật ký](docs/progress/PROMPT_30_NETBEANS_F6.md)
@@ -173,3 +181,4 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - [27 · Khôi phục thống kê nguồn](docs/progress/PROMPT_27_KHAC_PHUC_RESTART.md)
 - [28 · NetBeans và demo trực tiếp](docs/progress/PROMPT_28_NETBEANS_DEMO.md)
 - [30 · Sửa profile Maven khi chạy F6](docs/progress/PROMPT_30_NETBEANS_F6.md)
+- [31 · Minh chứng F6 và báo cáo V9](docs/progress/PROMPT_31_NETBEANS_F6_V9.md)

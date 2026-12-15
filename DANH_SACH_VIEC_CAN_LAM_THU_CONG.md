@@ -1,6 +1,9 @@
 # Việc còn phải xác nhận
 
-1. **Máy chiếu**. Đã có đủ 17 ảnh và ảnh UDP bổ sung. Thử slide 7, 12, 17 và 20 ở cuối phòng. Mở [ảnh rời](docs/GIAI_THICH_17_ANH_WIRESHARK.md) nếu khó đọc. Chỉ dùng bản thu cục bộ khi cần mở thêm trường.
-2. **NetBeans**. Kiểm tra cổng trước khi Run, thử ba profile cùng lúc, Debug Project với breakpoint tại Main.main và chạy lại sau khi bật máy. Không đóng phiên khác khi IDE hỏi. Ghi kết quả riêng với Maven CLI.
-3. **Nhóm và định dạng**. Chốt người làm, minh chứng đóng góp, timeline, thông tin bìa và mẫu khoa. Cập nhật bảng 1 và slide 2. Nếu sửa sau khi nhóm xác nhận, cập nhật mục lục và xuất lại hai PDF. Thử trình chiếu ở phòng thật.
-4. **Trước khi kết luận về LAN vật lý**. Dùng ba máy được phép, địa chỉ LAN thay loopback và thư mục riêng. Đo phát hiện, đóng góp, phục hồi, hash và tốc độ lặp lại. Nếu chưa có điều kiện, báo rõ phạm vi một laptop.
+Đã hoàn thành [F6 trên một laptop](docs/THUC_NGHIEM_NETBEANS_F6.md), gồm dừng hai nguồn, mở lại R và hoàn thành chỉ với B. Ba tệp đã được kiểm tra SHA-256.
+
+- [ ] **Máy chiếu.** Kiểm tra cuối phòng ở slide 10, 11, 17, 21 và 26–30. Thử mở PDF dự phòng. Sáu lượt bấm trên slide 10 đã được kiểm tra trong PowerPoint tại máy.
+- [ ] **Thời lượng nói.** Tập bốn phần, bấm giờ 180 giây mỗi người. Đo riêng thời gian thao tác của Toàn và hỏi đáp. Xem [kịch bản demo](docs/KICH_BAN_DEMO_V9.md) để tránh dùng nhầm phiên hoàn tất.
+- [ ] **LAN vật lý.** Thử [hai và ba laptop](docs/HUONG_DAN_DEMO_LAN_NHIEU_MAY.md), ghi IP, UDP, mức đóng góp, ngắt kết nối, thời gian và băm từng lần.
+- [ ] **Nếu cần trình diễn Debug**, kiểm tra breakpoint trong IDE và thử mở lại sau khi khởi động laptop. F6 chỉ xác nhận Run Project.
+- [ ] **Trước khi nộp**, kiểm tra thông tin bìa theo mẫu giảng viên và minh chứng phân công. Tỷ lệ trách nhiệm 25% mỗi người là kế hoạch nhóm.

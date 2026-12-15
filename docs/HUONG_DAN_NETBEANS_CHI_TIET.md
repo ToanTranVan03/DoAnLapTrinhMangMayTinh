@@ -150,7 +150,7 @@ Mở project, kiểm tra cổng, kiểm tra hai tệp mẫu. Không chạy lại
 
 | Phương án | Ưu điểm | Hạn chế và mức kiểm chứng |
 |---|---|---|
-| A · NetBeans chạy cả ba | Dễ chỉ profile và source cùng lúc | Dùng bước 7. Đã thử Maven CLI song song. Cần tập trước để xác nhận IDE giữ ba phiên và cho dừng riêng. |
+| A · NetBeans chạy cả ba | Dễ chỉ profile và source cùng lúc | Dùng bước 7. Người dùng đã chạy đồng thời ba profile bằng F6 và dừng riêng từng JVM. |
 | B · NetBeans chạy R | Một phiên Output dễ theo dõi, điều khiển A/B độc lập | Cần hai terminal và JAR vừa build. Dùng cùng bộ data-netbeans-* với A nên phải dừng các phiên của phương án A trước. Chưa thử trực tiếp giao diện IDE. |
 | C · PowerShell quản lý ba node | Đã có bộ demo riêng, thao tác nhất quán, ưu tiên khi cần ổn định | NetBeans dùng để trình bày code. Bộ này dùng demo-data/product-live, cùng cổng với A/B nên không chạy chồng. |
 
@@ -173,4 +173,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\demo-control.ps1 -Action S
 
 Thay Start bằng Status, StopA, StartA, StopB, StartB, RestartR hoặc Stop tùy thao tác. Các lệnh này chỉ quản lý bộ demo-control. Xem [hướng dẫn demo từng bước](HUONG_DAN_DEMO_TUNG_BUOC.md).
 
-**Kiểm tra trực tiếp trong IDE trước buổi báo cáo** — xác nhận đủ bốn tên profile, mỗi lần Run ra đúng Data, ba URL còn hoạt động đồng thời và có thể dừng riêng A mà B/R vẫn phục vụ. Thử Debug Project trên một cổng trống. Những thao tác IDE này chưa được kiểm chứng bằng ảnh.
+**Kiểm tra trực tiếp trong IDE trước buổi báo cáo** — xác nhận đủ bốn tên profile, mỗi lần Run ra đúng Data, ba URL còn hoạt động đồng thời và có thể dừng riêng A mà B/R vẫn phục vụ. Thử Debug Project trên một cổng trống. Debug là phần cần kiểm tra riêng. Xem [minh chứng F6](THUC_NGHIEM_NETBEANS_F6.md).

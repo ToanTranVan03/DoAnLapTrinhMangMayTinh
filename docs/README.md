@@ -1,6 +1,14 @@
 # Tài liệu đồ án
 
-## Báo cáo V5 • 15/12/2026
+## NetBeans F6 và phục hồi 128 MiB · 15/12/2026
+
+Người dùng đã trực tiếp xác nhận F6 trên NetBeans 22 với JDK 22. A, B và R chạy đồng thời trên một laptop Windows qua 127.0.0.1. R giữ 116 khối sau restart (A 30, B 86). Chỉ bật B và nhấn Tiếp tục, B cấp thêm 12 khối. Kết quả cuối A 30, B 98, đủ 128/128. Codex đối chiếu sáu ảnh, checkpoint, JSON, 128 khối trên đĩa và Get-FileHash. JSON ghi lần mở lại thứ hai sau khi hoàn thành với 128 khối và 0 byte tải mới. Ba tệp trùng SHA-256. Chưa xác định phương thức lấy địa chỉ ban đầu trong lần này.
+
+[Thực nghiệm](THUC_NGHIEM_NETBEANS_F6.md) · [CSV](SHA256_NETBEANS_F6.csv) · [Demo V9](KICH_BAN_DEMO_V9.md) · [80 câu phản biện](PHAN_BIEN_V4.md) · [Nhật ký](progress/PROMPT_31_NETBEANS_F6_V9.md)
+
+Bản báo cáo dùng tại máy là Word V7 (34 trang), PowerPoint V9 HUTECH (32 slide) và kịch bản V9 (17 trang). Mỗi người dự kiến nói 180 giây. Chưa thử LAN vật lý và máy chiếu. Các mốc chưa xác nhận F6 bên dưới ghi trạng thái của những lần kiểm tra trước.
+
+## Bản lưu V5 • 15/12/2026
 
 [Word V5](BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](slides/BAO_CAO_GIUA_KY_V5.pdf)
 
@@ -14,7 +22,7 @@
 
 [Word](../docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](../docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](../docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](../docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](../docs/ON_TAP_V4.md) · [60 câu](../docs/PHAN_BIEN_V4.md) · [Demo](../docs/DEMO_NETBEANS_V4.md)
 
-Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Cần xác nhận GUI NetBeans, phân công và LAN thật. V3 được giữ làm bản tham khảo.
+Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Đây là mốc trước khi kiểm tra F6 tại máy. V3 được giữ làm bản tham khảo.
 
 [Trạng thái](../PROJECT_STATUS.md) · [Nhật ký](progress/) · [NetBeans 22](HUONG_DAN_NETBEANS_CHI_TIET.md) · [Thực nghiệm mạng](wireshark/README.md)
 
@@ -60,7 +68,7 @@ Các mục V3 bên dưới được giữ để tra cứu.
 
 ## Phiên bản cũ và ghi chép
 
-V1/V2 trong [slides](slides/README.md), bản V3 trước nghiệm thu trong [archive](slides/archive/V3_truoc_nghiem_thu/README.md). Giữ nguyên để đối chiếu lịch sử, không dùng thay V3 hiện hành. Các mốc 90/137/203/262/282 assertion trong ghi chép cũ là kết quả tại thời điểm trước; hiện hành là 342 assertion trong 7 bộ kiểm thử.
+V1/V2 trong [slides](slides/README.md), bản V3 trước nghiệm thu trong [archive](slides/archive/V3_truoc_nghiem_thu/README.md). Giữ nguyên để đối chiếu lịch sử, tham khảo bản hiện hành ở đầu trang. Các mốc 90/137/203/262/282 assertion trong ghi chép cũ là kết quả tại thời điểm trước; hiện hành là 352 assertion trong 7 bộ kiểm thử.
 
 Các ghi chép thiết kế, tối ưu, kế hoạch và đối chiếu yêu cầu được giữ cùng thư mục. Phân công/timeline là đề xuất cần nhóm xác nhận. Mọi kết quả tự động trong kho hiện là loopback; không đánh dấu phiếu LAN vật lý là đã đạt khi chưa thực hiện.
 

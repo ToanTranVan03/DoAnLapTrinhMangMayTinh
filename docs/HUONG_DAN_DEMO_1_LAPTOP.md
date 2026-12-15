@@ -1,5 +1,7 @@
 # Trình diễn ba node trên một laptop
 
+**Để tái hiện lần F6 đã ghi nhận**, dùng [demo V9](KICH_BAN_DEMO_V9.md). Quy trình cũ dưới đây bật B trước khi dừng R và bật cả A sau restart. Trong V9, dừng R trước, mở lại R rồi chỉ bật B.
+
 Dành 4–5 phút. A và B chia sẻ cùng tệp. R tải, khôi phục và kiểm tra tệp. Đây là ba JVM trên loopback. [Phiếu nhanh](PHIEU_NHANH_DEMO.md) dùng khi chiếu.
 
 ## Chọn một cách chạy

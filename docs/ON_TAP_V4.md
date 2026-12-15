@@ -1,5 +1,17 @@
 # Bảo vệ V4 • Từ mã nguồn tới bản thu
 
+## Luyện bảo vệ với bộ ảnh NetBeans
+
+Đọc [ảnh và số liệu](THUC_NGHIEM_NETBEANS_F6.md) rồi tập theo [kịch bản demo](KICH_BAN_DEMO_V9.md). Che cột cuối trước khi trả lời.
+
+| Người | Slide V9 | Câu hỏi khi tập | Điểm cần nói |
+|---|---|---|---|
+| Toàn | 1–9, 32 | Vì sao phải dừng JVM R? | Đóng trình duyệt vẫn để Java chạy. So 7 + 5 với 116 + 12 ở hai lượt riêng. |
+| Huy | 10–15 | Chứng minh được giao thức nào ở ảnh 05? | Có GET manifest bằng HTTP. Cách có địa chỉ ban đầu chưa xác định. |
+| Tú | 16–21 | Khi nào có thể bỏ qua khối cũ? | Đối chiếu chỉ số, độ dài và SHA-256. Không chỉ đọc số phần trăm. |
+| Vũ | 22–31 | Vì sao 714 lỗi vẫn ghép đúng? | Đếm yêu cầu, mỗi chỉ số có thể lặp. B tăng 12, R đủ 128. Chỉ thử loopback. |
+
+
 ## Tìm mã trong 30 giây
 
 Mở thư mục chứa pom.xml. Trong VS Code dùng Ctrl+P tìm tên lớp rồi Ctrl+Shift+O tìm phương thức. Trong NetBeans dùng Navigate → Go to Type và cửa sổ Navigator. Xem [giao diện](../src/main/resources/web/index.html) để tìm lệnh gọi API, sau đó tìm chuỗi đường dẫn trong LanNode. [Test](../src/test/java/vn/doan/laptrinhmang/) cho biết điều kiện mong đợi. Thư mục docs chứa tài liệu, target là đầu ra build.
@@ -29,7 +41,7 @@ Mở thư mục chứa pom.xml. Trong VS Code dùng Ctrl+P tìm tên lớp rồi
 5. Tìm atomicWrite và checkpoint. Thử giải thích nếu khối đã ghi nhưng bộ đếm chưa lưu. Khi mở lại, validateSaved kiểm tra dữ liệu thực. Khi đủ, assemble đọc theo thứ tự rồi đối chiếu hash toàn tệp.
 6. Đổi sang bản thu gây lỗi để xem khối 5 chuyển nguồn. Tự trình bày [17 tình huống Wireshark](wireshark/CHECKLIST_17_ANH.md) theo thứ tự bản thu → lọc → trường cần mở → điều thấy được → điều phải kiểm tra từ ứng dụng.
 
-Đọc sâu hơn trong [15 bài học](HOC_SOURCE_CODE_TU_DAU.md) và [giải thích mã](GIAI_THICH_SOURCE_CODE.md). Luyện [60 câu](PHAN_BIEN_V4.md) và [15 bước demo có lời thoại](DEMO_NETBEANS_V4.md).
+Đọc sâu hơn trong [15 bài học](HOC_SOURCE_CODE_TU_DAU.md) và [giải thích mã](GIAI_THICH_SOURCE_CODE.md). Luyện [80 câu](PHAN_BIEN_V4.md) và [15 bước demo có lời thoại](DEMO_NETBEANS_V4.md).
 
 ## Lời thuyết trình theo 21 slide
 
@@ -143,7 +155,7 @@ Mở phần mở rộng supported_versions của ServerHello thay vì đọc tr�
 
 ### 18. Kết quả truyền trên một laptop
 
-Thời gian hoạt động của hai lượt là 8,969 và 47,671 giây. Chúng khác cả giới hạn tốc độ lẫn sự cố. Ngoài các phép truyền này, bảy bộ kiểm thử đã đạt 342 phép khẳng định.
+Thời gian hoạt động của hai lượt là 8,969 và 47,671 giây. Chúng khác cả giới hạn tốc độ lẫn sự cố. Ngoài các phép truyền này, bảy bộ kiểm thử đã đạt 342 phép khẳng định ở bản cũ và 352 ở bản hiện tại.
 
 **Điểm cần chỉ trên slide** Hai lượt 12 MiB khác điều kiện nên không dùng để xếp hạng thuật toán.
 

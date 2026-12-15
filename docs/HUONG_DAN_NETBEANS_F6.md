@@ -1,5 +1,7 @@
 # Mở và chạy LAN Transfer bằng NetBeans 22
 
+Người dùng đã xác nhận F6 của ba profile A/B/R và phục hồi thành công. [Lần chạy thực tế](THUC_NGHIEM_NETBEANS_F6.md) dừng R khi cả hai nguồn còn tắt. Bật riêng B sau khi R vào PAUSED.
+
 **Đích kiểm tra tại máy** là ba tab Output còn chạy đồng thời, đúng địa chỉ và đúng thư mục. [Nhật ký](progress/PROMPT_28_NETBEANS_DEMO.md) phân biệt kiểm thử Maven với phím F6. Dành 10 phút tập trước giờ chiếu.
 
 ## Sau khi cập nhật profile
@@ -9,7 +11,7 @@
 3. Nhấn **F6**. Trong Output, tham số profile phải liền tên, ví dụ `-PRunSourceA` hoặc `-P RunSourceA`. Đợi 8081 rồi chọn **RunSourceB → F6**, đợi 8082 và chọn **RunReceiverR → F6**. Giữ các lượt trước chạy.
 4. Nếu gặp `Unknown lifecycle phase`, xem dòng lệnh đầu Output. Kiểm tra Properties → Actions → Run project có đối số profile cũ nhập tay hay không. Sao lưu tùy chỉnh trước khi bỏ đối số cũ. Dùng profile trên thanh công cụ, không thêm -P vào ô Arguments của ứng dụng.
 
-[Nhật ký sửa lỗi](progress/PROMPT_30_NETBEANS_F6.md) ghi riêng kết quả CLI và phần cần xác nhận trong IDE.
+[Nhật ký sửa lỗi](progress/PROMPT_30_NETBEANS_F6.md) ghi riêng kết quả CLI trước khi người dùng xác nhận F6.
 
 ## 1. Kiểm tra trước khi mở IDE
 
@@ -25,7 +27,7 @@ Get-NetUDPEndpoint -LocalPort 8080,8081,8082,8083 -ErrorAction SilentlyContinue
 
 Không có dòng cổng nghĩa là chưa thấy tiến trình giữ cổng đó. Nếu bận, xem [xử lý sự cố](XU_LY_SU_CO_KHI_BAO_CAO.md). Khi chưa có tiến trình dùng target, chạy `.\build.ps1 -Test` để cập nhật JAR. Đợi đủ bảy bộ PASS. F6 dùng classes qua Maven. Script demo dùng JAR nên phải build lại nếu đã sửa nguồn.
 
-**Dữ liệu trên máy này đã sẵn sàng.** Kiểm tra A và B trả cùng Hash. R cần có hai URL 8081, 8082 và chưa hoàn tất tệp sắp trình diễn.
+**Phiên gốc trên máy này đã hoàn tất.** Muốn tập lại, chọn mẫu có ID mới theo [hướng dẫn V9](KICH_BAN_DEMO_V9.md). Kiểm tra A và B trả cùng Hash. R cần có hai URL 8081, 8082 và chưa hoàn tất tệp sắp trình diễn.
 
 ~~~powershell
 Get-FileHash .\data-netbeans-A\shared\sample-128MiB.bin, .\data-netbeans-B\shared\sample-128MiB.bin

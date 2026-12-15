@@ -1,6 +1,14 @@
 # Hệ thống truyền tệp phân tán đa nguồn trong mạng LAN
 
-## Báo cáo V5 • 15/12/2026
+## NetBeans F6 và phục hồi 128 MiB · 15/12/2026
+
+Người dùng đã trực tiếp xác nhận F6 trên NetBeans 22 với JDK 22. A, B và R chạy đồng thời trên một laptop Windows qua 127.0.0.1. R giữ 116 khối sau restart (A 30, B 86). Chỉ bật B và nhấn Tiếp tục, B cấp thêm 12 khối. Kết quả cuối A 30, B 98, đủ 128/128. Codex đối chiếu sáu ảnh, checkpoint, JSON, 128 khối trên đĩa và Get-FileHash. JSON ghi lần mở lại thứ hai sau khi hoàn thành với 128 khối và 0 byte tải mới. Ba tệp trùng SHA-256. Chưa xác định phương thức lấy địa chỉ ban đầu trong lần này.
+
+[Thực nghiệm](docs/THUC_NGHIEM_NETBEANS_F6.md) · [CSV](docs/SHA256_NETBEANS_F6.csv) · [Demo V9](docs/KICH_BAN_DEMO_V9.md) · [80 câu phản biện](docs/PHAN_BIEN_V4.md) · [Nhật ký](docs/progress/PROMPT_31_NETBEANS_F6_V9.md)
+
+Bản báo cáo dùng tại máy là Word V7 (34 trang), PowerPoint V9 HUTECH (32 slide) và kịch bản V9 (17 trang). Mỗi người dự kiến nói 180 giây. Chưa thử LAN vật lý và máy chiếu. Các mốc chưa xác nhận F6 bên dưới ghi trạng thái của những lần kiểm tra trước.
+
+## Bản lưu V5 • 15/12/2026
 
 [Word V5](docs/BAO_CAO_GIUA_KY_V5.docx) · [PDF 28 trang](docs/BAO_CAO_GIUA_KY_V5.pdf) · [PowerPoint V5](docs/slides/BAO_CAO_GIUA_KY_V5.pptx) · [PDF 25 slide](docs/slides/BAO_CAO_GIUA_KY_V5.pdf)
 
@@ -14,7 +22,7 @@
 
 [Word](docs/BAO_CAO_GIUA_KY_V4.docx) · [PDF 16 trang](docs/BAO_CAO_GIUA_KY_V4.pdf) · [PowerPoint](docs/slides/BAO_CAO_GIUA_KY_V4.pptx) · [PDF 21 slide](docs/slides/BAO_CAO_GIUA_KY_V4.pdf) · [Tra mã và lời thoại](docs/ON_TAP_V4.md) · [60 câu](docs/PHAN_BIEN_V4.md) · [Demo](docs/DEMO_NETBEANS_V4.md)
 
-Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Cần xác nhận GUI NetBeans, phân công và LAN thật. V3 được giữ làm bản tham khảo.
+Maven CLI đạt 342 assertion, JDI kết nối và 4 JVM phản hồi HTTP 200 trên cổng riêng. Đây là mốc trước khi kiểm tra F6 tại máy. V3 được giữ làm bản tham khảo.
 
 ## Trạng thái triển khai mới nhất
 
@@ -174,7 +182,7 @@ cd DoAnLapTrinhMangMayTinh
 3. Run Project / **F6**, lớp chạy **vn.doan.laptrinhmang.Main**.
 4. Mở http://localhost:8080 trên chính máy chạy node.
 
-[Hướng dẫn NetBeans](docs/HUONG_DAN_NETBEANS_CHI_TIET.md) mô tả RunDefault (8080), RunSourceA (8081), RunSourceB (8082) và RunReceiverR (8083). Maven mặc định bind 127.0.0.1. Chỉ dùng một bộ node trên cùng các cổng. Đã thử chạy song song qua Maven CLI, cần xác nhận thao tác trong IDE.
+[Hướng dẫn NetBeans](docs/HUONG_DAN_NETBEANS_CHI_TIET.md) mô tả RunDefault (8080), RunSourceA (8081), RunSourceB (8082) và RunReceiverR (8083). Maven mặc định bind 127.0.0.1. Chỉ dùng một bộ node trên cùng các cổng. Người dùng đã chạy F6 thành công với A, B và R.
 
 nbactions.xml có cấu hình Run/Debug. Không chạy Benchmark.java như ứng dụng chính: chương trình benchmark cần tham số nguồn và ID tệp.
 
@@ -276,10 +284,10 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test
 | TransferOptimizationTest | 66 |
 | DeploymentTest | 59 |
 | ObservabilityTest | 20 |
-| AcceptanceRegressionTest | 60 |
-| **Tổng** | **342** |
+| AcceptanceRegressionTest | 70 |
+| **Tổng** | **352** |
 
-Assertion không tương đương 342 ca kiểm thử độc lập. Một trial benchmark cố ý lỗi trong DeploymentTest được dùng để kiểm tra báo cáo thất bại; kết luận suite và exit code mới xác định lượt kiểm thử đạt.
+Assertion không tương đương 352 ca kiểm thử độc lập. Một trial benchmark cố ý lỗi trong DeploymentTest được dùng để kiểm tra báo cáo thất bại; kết luận suite và exit code mới xác định lượt kiểm thử đạt.
 
 Benchmark riêng, sau khi A/B công bố cùng tệp:
 

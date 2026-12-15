@@ -1,6 +1,16 @@
-# LAN Transfer • Hồ sơ đánh giá V6
+# LAN Transfer • Hồ sơ đánh giá V7
 
 15/12/2026 · [Trạng thái](PROJECT_STATUS.md) · [Ma trận yêu cầu](FINAL_REVIEW.md) · [Việc cần xác nhận](DANH_SACH_VIEC_CAN_LAM_THU_CONG.md)
+
+## Trình chiếu V7 HUTECH · 15/12/2026
+
+[Kịch bản 28 slide](docs/KICH_BAN_THUYET_TRINH_V7.md) · [Thiết kế, kiểm tra và SHA-256](docs/progress/PROMPT_25_HUTECH_DESIGN.md)
+
+Dùng Word V6 cùng bài trình chiếu V7 trên máy làm việc. Dự kiến mỗi người 3 phút ngoài demo. Toàn phụ trách slide 1–7, 9, 26 và 28. Huy trình bày 8, 10–14. Tú trình bày 15–18, 22 và 27. Vũ trình bày 19–21 và 23–25. Các số slide trong hồ sơ V6 bên dưới chỉ áp dụng cho V6.
+
+PowerPoint đã mở, xuất 28 trang PDF và nhận đủ sáu lần bấm ở slide 10. Cần tập trực tiếp trên máy chiếu. Chưa xác định quyền công khai hình mẫu nên PowerPoint V7, PDF và ảnh tổng hợp chỉ lưu trong thư mục cục bộ `docs/slides/`. Bản V6 vẫn truy cập được trên GitHub.
+
+## Hồ sơ V6 công khai
 
 [Word V6](docs/BAO_CAO_GIUA_KY_V6.docx) · [PDF 29 trang](docs/BAO_CAO_GIUA_KY_V6.pdf) · [PowerPoint V6](docs/slides/BAO_CAO_GIUA_KY_V6.pptx) · [PDF 26 slide](docs/slides/BAO_CAO_GIUA_KY_V6.pdf)
 

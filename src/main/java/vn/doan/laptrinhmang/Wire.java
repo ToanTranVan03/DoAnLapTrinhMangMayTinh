@@ -24,6 +24,7 @@ final class Wire {
     static byte[] get(String url, int maxBytes) throws IOException, InterruptedException {
         return get(url, maxBytes, null, null, () -> false);
     }
+    /** Nhận có giới hạn, giữ kiểm tra TLS và luôn đóng tài nguyên. Timeout không phải hạn chót toàn phiên. */
     private static byte[] get(String url, int maxBytes, SSLContext context, BandwidthLimiter limiter, BooleanSupplier stopped) throws IOException, InterruptedException {
         if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
         var connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
@@ -75,8 +76,21 @@ final class Wire {
         Path temp = Files.createTempFile(target.getParent(), ".writing-", ".tmp");
         try {
             Files.write(temp, data);
-            try { Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
-            catch (AtomicMoveNotSupportedException e) { Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING); }
+            // Windows có thể khóa đích ngắn hạn khi công cụ khác đang đọc/quét.
+            for (int attempt = 0; ; attempt++) {
+                try {
+                    try { Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
+                    catch (AtomicMoveNotSupportedException e) { Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING); }
+                    break;
+                } catch (AccessDeniedException e) {
+                    if (attempt >= 4) throw e;
+                    try { Thread.sleep(10L * (attempt + 1)); }
+                    catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new InterruptedIOException("Atomic write interrupted");
+                    }
+                }
+            }
         } finally { Files.deleteIfExists(temp); }
     }
     static String json(Object value) {

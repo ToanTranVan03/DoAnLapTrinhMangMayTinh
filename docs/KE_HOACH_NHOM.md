@@ -18,7 +18,7 @@ Mỗi phần cần một thành viên khác review. Tất cả thành viên cầ
 | 3 | Tải nhiều nguồn | Nhật ký chứng minh ít nhất hai nguồn cấp khối |
 | 4 | Phục hồi và báo cáo giữa kỳ | Demo mất nguồn, lưu tiến độ, slide giữa kỳ |
 | 5 | Kiểm thử LAN thật và đo đạc | Bảng đo một nguồn/hai nguồn, thời gian phục hồi, điều kiện mạng |
-| 6 | Hoàn thiện theo góp ý | Sửa lỗi, báo cáo cuối, TLS và xác thực peer |
+| 6 | Hoàn thiện theo góp ý | Đo LAN, sửa lỗi và hoàn thiện quản lý trust/TLS đã triển khai |
 
 Tuần 4 là **mốc giữa kỳ đề xuất**, không phải lịch chính thức của Thầy. Bản demo hiện tại cung cấp nền cho tuần 1–4; không khẳng định nhóm đã làm việc đủ từng tuần.
 

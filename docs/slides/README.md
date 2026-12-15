@@ -1,3 +1,14 @@
+> V3 sau nghiệm thu đã cập nhật 342 assertion và phép đo loopback mới. Bản cũ giữ trong archive/V3_truoc_nghiem_thu/. Xem [đánh giá 22 slide](../DANH_GIA_22_SLIDE_V3.md) và [mục lục tài liệu](../README.md). Slide 5 và 17 đã có ảnh ứng dụng thật.
+
+# Slide giữa kỳ hiện hành
+Dùng **V3 gồm 22 slide**, nội dung theo mã hiện tại và trọng tâm ghi âm.
+- BAO_CAO_GIUA_KY_V3.pptx mở bằng PowerPoint, F5 trình chiếu.
+- BAO_CAO_GIUA_KY_V3.html mở offline, phím trái/phải chuyển trang, N ghi chú, F toàn màn hình.
+- NOI_DUNG_SLIDE_V3.md chứa nội dung, KICH_BAN_THUYET_TRINH_V3.md chứa lời hướng dẫn.
+- Sơ đồ SVG nằm trong ../diagrams, có thể chèn vào PowerPoint.
+Phân công và timeline là đề xuất. Chưa xác nhận LAN nhiều máy hoặc packet capture. V1/V2 giữ nguyên để đối chiếu lịch sử, có thông tin lỗi thời và không dùng làm bản báo cáo hiện tại.
+
+## Ghi chú các phiên bản cũ
 # Slide giữa kỳ
 
 **Mốc benchmark/quản lý chia sẻ:** mã có 262 assertion và công cụ đo nhiều lượt A/B/A+B. Bộ PPTX/HTML V2 chưa cập nhật; bổ sung nội dung theo DO_LAN_VA_QUAN_LY_CHIA_SE.md trước khi trình bày.

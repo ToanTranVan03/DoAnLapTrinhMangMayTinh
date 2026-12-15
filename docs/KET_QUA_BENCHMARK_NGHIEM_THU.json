@@ -1,0 +1,186 @@
+{
+  "format": "LANFILE-BENCHMARK/1",
+  "updatedAt": "2026-12-15T01:56:13.474876100Z",
+  "file": {
+    "id": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+    "chunks": 4,
+    "name": "benchmark-1797299746215.bin",
+    "chunkSize": 1048576,
+    "size": 3145745
+  },
+  "sources": {
+    "b": "http://127.0.0.1:53448",
+    "a": "http://127.0.0.1:53447"
+  },
+  "scope": "loopback-addresses",
+  "physicalHostsVerified": false,
+  "settings": {
+    "cases": [
+      "a",
+      "b",
+      "ab"
+    ],
+    "runs": 3,
+    "downloadLimitKiB": 0,
+    "scheduler": "rarest-first"
+  },
+  "timing": "From download request through COMPLETED and saved checkpoint; includes manifest, transfer, assembly and application hashing, excludes independent rehash; polling interval 25 ms",
+  "plannedTrials": 9,
+  "finishedTrials": 9,
+  "complete": true,
+  "summary": {
+    "cases": {
+      "a": {
+        "trials": 3,
+        "successful": 3,
+        "comparisonEligible": 3,
+        "medianMiBPerSecond": 36.163857703985705,
+        "medianElapsedSeconds": 0.0829562
+      },
+      "b": {
+        "trials": 3,
+        "successful": 3,
+        "comparisonEligible": 3,
+        "medianMiBPerSecond": 53.95528232782295,
+        "medianElapsedSeconds": 0.0556019
+      },
+      "ab": {
+        "trials": 3,
+        "successful": 3,
+        "comparisonEligible": 3,
+        "medianMiBPerSecond": 54.328337189961246,
+        "medianElapsedSeconds": 0.0552201
+      }
+    },
+    "twoSourceSpeedupVsA": 1.5022826832982918,
+    "failedTrials": 0
+  },
+  "trials": [
+    {
+      "sequence": 1,
+      "repetition": 1,
+      "case": "a",
+      "success": true,
+      "comparisonEligible": true,
+      "elapsedSeconds": 0.1557499,
+      "miBPerSecond": 19.261753699125194,
+      "fileBytes": 3145745,
+      "chunksA": 4,
+      "chunksB": 0,
+      "actualSha256": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+      "error": null
+    },
+    {
+      "sequence": 2,
+      "repetition": 1,
+      "case": "b",
+      "success": true,
+      "comparisonEligible": true,
+      "elapsedSeconds": 0.0540075,
+      "miBPerSecond": 55.548140766807926,
+      "fileBytes": 3145745,
+      "chunksA": 0,
+      "chunksB": 4,
+      "actualSha256": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+      "error": null
+    },
+    {
+      "sequence": 3,
+      "repetition": 1,
+      "case": "ab",
+      "success": true,
+      "comparisonEligible": true,
+      "elapsedSeconds": 0.0569269,
+      "miBPerSecond": 52.6994481073689,
+      "fileBytes": 3145745,
+      "chunksA": 2,
+      "chunksB": 2,
+      "actualSha256": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+      "error": null
+    },
+    {
+      "sequence": 4,
+      "repetition": 2,
+      "case": "b",
+      "success": true,
+      "comparisonEligible": true,
+      "elapsedSeconds": 0.0572148,
+      "miBPerSecond": 52.434268973471525,
+      "fileBytes": 3145745,
+      "chunksA": 0,
+      "chunksB": 4,
+      "actualSha256": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+      "error": null
+    },
+    {
+      "sequence": 5,
+      "repetition": 2,
+      "case": "ab",
+      "success": true,
+      "comparisonEligible": true,
+      "elapsedSeconds": 0.0549354,
+      "miBPerSecond": 54.609891116900556,
+      "fileBytes": 3145745,
+      "chunksA": 2,
+      "chunksB": 2,
+      "actualSha256": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+      "error": null
+    },
+    {
+      "sequence": 6,
+      "repetition": 2,
+      "case": "a",
+      "success": true,
+      "comparisonEligible": true,
+      "elapsedSeconds": 0.0829562,
+      "miBPerSecond": 36.163857703985705,
+      "fileBytes": 3145745,
+      "chunksA": 4,
+      "chunksB": 0,
+      "actualSha256": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+      "error": null
+    },
+    {
+      "sequence": 7,
+      "repetition": 3,
+      "case": "ab",
+      "success": true,
+      "comparisonEligible": true,
+      "elapsedSeconds": 0.0552201,
+      "miBPerSecond": 54.328337189961246,
+      "fileBytes": 3145745,
+      "chunksA": 2,
+      "chunksB": 2,
+      "actualSha256": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+      "error": null
+    },
+    {
+      "sequence": 8,
+      "repetition": 3,
+      "case": "a",
+      "success": true,
+      "comparisonEligible": true,
+      "elapsedSeconds": 0.0543307,
+      "miBPerSecond": 55.217698510480794,
+      "fileBytes": 3145745,
+      "chunksA": 4,
+      "chunksB": 0,
+      "actualSha256": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+      "error": null
+    },
+    {
+      "sequence": 9,
+      "repetition": 3,
+      "case": "b",
+      "success": true,
+      "comparisonEligible": true,
+      "elapsedSeconds": 0.0556019,
+      "miBPerSecond": 53.95528232782295,
+      "fileBytes": 3145745,
+      "chunksA": 0,
+      "chunksB": 4,
+      "actualSha256": "091b8ca1a0b4df13006c874599c6cdd85391cd9bc6101dbed807b615ede2781a",
+      "error": null
+    }
+  ]
+}

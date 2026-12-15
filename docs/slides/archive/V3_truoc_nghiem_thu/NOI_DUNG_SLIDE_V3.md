@@ -1,0 +1,219 @@
+# 1 Xây dựng hệ thống truyền tệp
+phân tán đa nguồn trong mạng LAN
+có khả năng phục hồi
+khi mất kết nối
+
+- Khả năng phục hồi khi mất kết nối
+- Báo cáo giữa kỳ · Nhóm 1
+
+Ghi chú trình bày. Tên đầy đủ của đề tài là Xây dựng hệ thống truyền tệp phân tán đa nguồn trong mạng LAN có khả năng phục hồi khi mất kết nối. Giới thiệu bài toán và phạm vi hiện tại.
+
+---
+
+# 2 Đề tài và thành viên
+
+- Trần Văn Toàn · Dương Gia Huy
+- Nguyễn Chí Tú · Nguyễn Dương Trường Vũ
+- Mỗi node vừa nhận vừa cung cấp dữ liệu
+
+Ghi chú trình bày. Thông tin thành viên theo Excel. Phân công ở phần cuối là đề xuất, cần khớp đóng góp thật.
+
+---
+
+# 3 Lý do chọn đề tài
+
+- Một tệp có nhiều bản sao trong LAN
+- Mất máy nguồn có thể làm gián đoạn tải
+- Giữ phần đã nhận để giảm tải lại
+
+Ghi chú trình bày. Phân tích nhu cầu, không tuyên bố mọi ứng dụng một nguồn đều không hỗ trợ resume.
+
+---
+
+# 4 Bài toán và phạm vi
+
+- Tận dụng nhiều nguồn có cùng nội dung
+- Kiểm tra toàn vẹn và phục hồi tiến độ
+- Java 21+ · LAN IPv4 · quản trị localhost
+
+Ghi chú trình bày. Tốc độ cải thiện cần đo. Bản hiện tại chưa xác nhận LAN nhiều máy vật lý hoặc WAN.
+
+---
+
+# 5 Chức năng và giao diện
+
+- Tìm node, công bố và tìm tệp
+- Tải, tạm dừng, tiếp tục và chia sẻ lại
+- Dashboard nguồn, lưới khối và nhật ký thật
+
+Ghi chú trình bày. Mở UI một phút. Lưới tối đa 256 ô. Tỷ lệ byte nguồn thuộc tiến trình hiện tại, tốc độ là trung bình phiên.
+
+---
+
+# 6 Kiến trúc node ngang hàng
+
+- A và B có cùng ID tệp
+- R tải và xác minh từng khối
+- R có thể cung cấp lại khối hợp lệ
+
+Ghi chú trình bày. Không có tracker trung tâm. UI quản trị mở tại localhost từng máy. Nguồn tham chiếu LanNode, DownloadJob.
+
+---
+
+# 7 Công nghệ và mô hình TCP IP
+
+- Ứng dụng gồm HTTP và giao thức LANFILE
+- TCP truyền byte tệp, UDP tìm node
+- TLS tùy chọn giữa HTTP và TCP
+
+Ghi chú trình bày. OSI tầng 4 tương ứng TCP/UDP, tầng 3 IP, các tầng dưới Ethernet/Wi-Fi. JDK/OS quản lý phần truyền vận. Xem KIEN_THUC_LAP_TRINH_MANG.md.
+
+---
+
+# 8 TCP và bắt tay kết nối
+
+- Client và server thiết lập kết nối mới
+- TCP theo dõi thứ tự byte và xác nhận
+- Hệ điều hành thực hiện SYN và ACK
+
+Ghi chú trình bày. Sơ đồ minh họa. TCP giữ độ tin cậy trong kết nối, không lưu tiến độ tệp sau restart. Nguồn https://www.rfc-editor.org/rfc/rfc9293.html
+
+---
+
+# 9 HTTP trên TCP
+
+- Wire gửi GET và đọc phản hồi
+- LanNode phục vụ manifest và khối
+- Connect 2 s · Read 6 s mỗi lần chờ
+
+Ghi chú trình bày. Không tự theo redirect. HTTP không đồng nghĩa TCP. Một request có thể tái sử dụng kết nối. Nguồn Java HttpURLConnection và source Wire.get.
+
+---
+
+# 10 UDP discovery
+
+- Broadcast IPv4 và loopback
+- Nonce ghép phản hồi với lượt tìm
+- Có thể nhập URL nếu broadcast bị chặn
+
+Ghi chú trình bày. LANFILE-DISCOVER/1 nonce, LANFILE-NODE/1 nonce port instance [https]. Nonce không xác thực peer. Tìm 8080–8090 mặc định, tối đa 32 cổng. Nguồn PeerDiscovery, RFC768.
+
+---
+
+# 11 HTTP API và dữ liệu
+
+- index và catalog trả danh mục
+- manifest và availability mô tả dữ liệu
+- chunk trả byte và X-Chunk-SHA256
+
+Ghi chú trình bày. Tất cả peer endpoint dùng GET. /api/* quản trị yêu cầu loopback, Host và token. Toàn bộ 20 route/method trong tài liệu kiến thức mạng, gồm /.
+
+---
+
+# 12 HTTPS TLS và mTLS
+
+- SSLContext riêng từng node
+- Kiểm chứng thư, trust và hostname
+- mTLS yêu cầu thêm chứng thư client
+
+Ghi chú trình bày. Mặc định HTTP, HTTPS là chế độ tùy chọn đã có kiểm thử. TLS 1.2/1.3 được cho phép. Minh họa TLS1.3 giản lược, trao đổi khóa tạo bí mật chung, mã hóa đối xứng bảo vệ phiên. Nguồn RFC8446 và TlsSettings.
+
+---
+
+# 13 Manifest chunk và SHA-256
+
+- ID là hash toàn nội dung
+- Khối 1 MiB, khối cuối có thể ngắn hơn
+- Kiểm hash từng khối và toàn tệp
+
+Ghi chú trình bày. Manifest LANFILE/1 có ID, tên Base64 UTF8, size, chunkSize, hashes. Chunk 1MiB khác TCP segment. Hash phát hiện sai với manifest, không tự xác thực nguồn.
+
+---
+
+# 14 Thuật toán tải đa nguồn
+
+- Rarest-first theo availability đã biết
+- Luân phiên nguồn giữ khối phù hợp
+- Tối đa 4 khối song song mỗi đợt
+
+Ghi chú trình bày. ChunkPlanner.refresh/order/candidates. Snapshot có thể cũ, legacy fallback vẫn hash. Không cam kết đây là scheduler tối ưu toàn cục.
+
+---
+
+# 15 Luồng dữ liệu
+
+- Tìm URL, danh mục và manifest
+- Nhận khối, hash và lưu nguyên tử
+- Ghép, kiểm hash toàn tệp và công bố
+
+Ghi chú trình bày. Giải thích dữ liệu vào/ra mỗi bước. atomicWrite dùng file tạm/rename, chưa cam kết fsync trước mất điện.
+
+---
+
+# 16 Mất kết nối và phục hồi
+
+- Nguồn lỗi thì thử ứng viên khác
+- Không tiến triển thì WAITING, thử lại
+- Restart R rồi hash khối và Tiếp tục
+
+Ghi chú trình bày. Khoảng chờ 2 giây sau lượt không tiến triển, thời gian phát hiện phụ thuộc timeout. Mở lại receiver thiếu dữ liệu ở PAUSED. Phân biệt TCP retry và checkpoint.
+
+---
+
+# 17 Demo và quan sát mạng
+
+- Xem đóng góp thật của A và B
+- Tắt A, rồi cả A và B khi còn thiếu
+- Mở B, restart R và đối chiếu hash
+
+Ghi chú trình bày. Demo tách lượt khi cần. Đặt cap để đủ thời gian thao tác. Log không quan sát SYN/ACK. Tham khảo KICH_BAN_DEMO.md.
+
+---
+
+# 18 Kiểm thử hiện tại
+
+- 282 assertion đạt trong 6 suite
+- Có HTTP, UDP, HTTPS/mTLS và lỗi nguồn
+- 20 assertion mới kiểm quan sát và bins
+
+Ghi chú trình bày. Ban đầu 262. Assertion là điều kiện kiểm tra, không phải 282 test case. Các suite dùng socket thật trên cùng máy và fault injection. Benchmark có trial cố ý FAIL nhưng suite kiểm đúng kết quả lỗi.
+
+---
+
+# 19 Thực nghiệm và giới hạn
+
+- A/B/A+B có receiver riêng mỗi lượt
+- So sánh cần hash và đủ nguồn đóng góp
+- Chưa xác nhận LAN vật lý hoặc PCAP
+
+Ghi chú trình bày. Benchmark code đã có. Không mặc định đa nguồn nhanh hơn. Máy chưa có Wireshark, có hướng dẫn capture. Dữ liệu benchmark mới xem tổng kết, không tự ghi số hiệu năng chưa đo.
+
+---
+
+# 20 Phân công và timeline đề xuất
+
+- Toàn HTTP/kiến trúc · Huy manifest/hash
+- Tú downloader/phục hồi · Vũ UI/demo
+- 6 tuần tương đối, cần nhóm xác nhận
+
+Ghi chú trình bày. Tuần1 phân tích,2 một nguồn,3 đa nguồn,4 phục hồi/giữa kỳ,5 LAN/đo,6 hoàn thiện. Không phải ngày báo cáo chính thức hay bằng chứng đóng góp thật.
+
+---
+
+# 21 Hạn chế và hướng cuối kỳ
+
+- Đo LAN và capture Wireshark
+- Tối ưu theo nút thắt thực tế
+- Quota và lịch sử nguồn bền vững
+
+Ghi chú trình bày. Giới hạn hiện tại 16 nguồn,4 phiên,4 worker,100GiB/tệp. TLS có rồi, cuối kỳ ưu tiên đánh giá/hoàn thiện chứ không ghi TLS chưa triển khai.
+
+---
+
+# 22 Thảo luận
+
+- Vì sao TCP tin cậy vẫn cần resume?
+- Hash và TLS bảo vệ những gì?
+- Cách chứng minh hai nguồn cấp dữ liệu?
+
+Ghi chú trình bày. Chuẩn bị thêm 42 câu hỏi trong CAU_HOI_PHAN_BIEN.md. Tham khảo RFC9293,768,9110,8446, tài liệu Java và mã nguồn. AI hỗ trợ phác giao diện/phát triển, không chạy trong luồng truyền tệp.

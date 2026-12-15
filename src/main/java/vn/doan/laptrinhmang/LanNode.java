@@ -19,12 +19,27 @@ public final class LanNode implements AutoCloseable {
     private final PeerDiscovery discovery;
     private final String discoveryMessage;
     private final ExecutorService tasks = Executors.newVirtualThreadPerTaskExecutor();
+    // Giới hạn số phản hồi peer đang xử lý để bộ nhớ byte[] không tăng theo số client.
+    private final Semaphore peerRequests = new Semaphore(16);
     private final Map<String, Shared> shared = new ConcurrentHashMap<>();
     private final Map<String, DownloadJob> jobs = new ConcurrentHashMap<>();
     private volatile List<String> peers = List.of();
     private final SharingPreferences sharing;
     private final String token = UUID.randomUUID().toString();
     private volatile boolean closed;
+    private final Deque<String> networkEvents = new ArrayDeque<>();
+    private synchronized void networkEvent(String event) {
+        networkEvents.addFirst(java.time.Instant.now() + " " + event);
+        while (networkEvents.size() > 60) networkEvents.removeLast();
+    }
+    private synchronized Map<String, Object> networkSnapshot() throws SocketException {
+        var ipv4 = new TreeSet<String>();
+        for (var adapter : Collections.list(NetworkInterface.getNetworkInterfaces())) if (adapter.isUp())
+            for (var address : Collections.list(adapter.getInetAddresses()))
+                if (address instanceof Inet4Address) ipv4.add(address.getHostAddress());
+        return Map.of("bind", server.getAddress().getAddress().getHostAddress(), "ipv4", ipv4,
+                "events", List.copyOf(networkEvents));
+    }
 
     public LanNode(String bind, int port, Path root) throws IOException {
         this(bind, port, root, null);
@@ -161,7 +176,10 @@ public final class LanNode implements AutoCloseable {
             var query = Wire.form(exchange.getRequestURI().getRawQuery());
             if (path.startsWith("/peer/")) {
                 if (!exchange.getRequestMethod().equals("GET")) { send(exchange, 405, "text/plain", "GET required"); return; }
-                handlePeer(exchange, path, query); return;
+                if (!peerRequests.tryAcquire()) { send(exchange, 503, "text/plain", "Peer service busy; retry later"); return; }
+                try { handlePeer(exchange, path, query); }
+                finally { peerRequests.release(); }
+                return;
             }
             // Administrative file paths and jobs never appear on LAN-facing endpoints.
             if (!exchange.getRemoteAddress().getAddress().isLoopbackAddress() || !validLocalHost(exchange)) {
@@ -180,7 +198,7 @@ public final class LanNode implements AutoCloseable {
             }
             if (path.equals("/api/status") && exchange.getRequestMethod().equals("GET")) {
                 sendJson(exchange, Map.of("port", port(), "root", root.toString(), "peers", peers,
-                        "discovery", discoveryMessage, "settings", policy.json(),
+                        "discovery", discoveryMessage, "settings", policy.json(), "network", networkSnapshot(),
                         "transport", Map.of("scheme", scheme(), "mutualTls", tls != null && tls.requireClientCertificate()),
                         "shared", shared.values().stream().map(this::sharedJson).toList(),
                         "jobs", jobs.values().stream().map(this::jobJson).toList())); return;
@@ -203,10 +221,13 @@ public final class LanNode implements AutoCloseable {
                     result = setSharing(required(form, "id"), Boolean.parseBoolean(enabled));
                 }
                 case "/api/discover" -> result = discover();
-                case "/api/discover-peers" -> result = Map.of("peers", PeerDiscovery.find(
-                        PeerDiscovery.ports(form.getOrDefault("ports", "8080-8090")), port()).stream()
-                        .filter(p -> tls == null || p.startsWith("https://")).toList(),
-                        "message", "Tìm qua UDP IPv4; lưu danh sách nguồn trước khi tải");
+                case "/api/discover-peers" -> {
+                    networkEvent("[UDP] Bắt đầu discovery");
+                    var found = PeerDiscovery.find(PeerDiscovery.ports(form.getOrDefault("ports", "8080-8090")), port()).stream()
+                            .filter(p -> tls == null || p.startsWith("https://")).toList();
+                    networkEvent("[UDP] Kết thúc discovery, nhận " + found.size() + " node");
+                    result = Map.of("peers", found, "message", "Tìm qua UDP IPv4; lưu danh sách nguồn trước khi tải");
+                }
                 case "/api/download" -> result = download(required(form, "id"));
                 case "/api/cancel" -> {
                     var job = jobs.get(required(form, "id"));
@@ -242,6 +263,7 @@ public final class LanNode implements AutoCloseable {
     private static String required(Map<String, String> form, String key) {
         String value = form.get(key); if (value == null || value.isBlank()) throw new IllegalArgumentException("Thiếu " + key); return value;
     }
+    /** Peer chỉ nhận metadata/byte tệp, không dùng token quản trị hoặc đường dẫn ổ đĩa của máy chủ. */
     private void handlePeer(HttpExchange ex, String path, Map<String, String> query) throws IOException {
         if (path.equals("/peer/index")) {
             send(ex, 200, "text/plain", String.join("\n", advertised().keySet())); return;
@@ -305,6 +327,7 @@ public final class LanNode implements AutoCloseable {
         return result;
     }
     private synchronized void startJob(DownloadJob job) {
+        if (closed) throw new IllegalArgumentException("Node is stopping");
         if (!job.isRunning() && !job.isCompleted() && jobs.values().stream().filter(DownloadJob::isRunning).count() >= 4)
             throw new IllegalArgumentException("Tối đa 4 phiên tải đồng thời; tạm dừng một phiên trước");
         job.start();
@@ -330,23 +353,35 @@ public final class LanNode implements AutoCloseable {
         return Map.of("files", files.values(), "health", health);
     }
     private Manifest remoteManifest(String peer, String id) throws IOException, InterruptedException {
+        networkEvent("[HTTP] GET manifest từ " + peer);
         var m = Manifest.decode(new String(client.get(peer + "/peer/manifest?id=" + id, 7 * 1024 * 1024), StandardCharsets.UTF_8));
         if (!m.id().equals(id)) throw new IOException("Manifest trả sai ID"); return m;
     }
-    synchronized Object download(String id) throws IOException, InterruptedException {
+    Object download(String id) throws IOException, InterruptedException {
         if (!Manifest.isHash(id)) throw new IllegalArgumentException("ID phải là SHA-256");
-        var existing = jobs.get(id);
-        if (existing != null) { existing.setPeers(peers); startJob(existing); return existing.json(); }
-        if (jobs.values().stream().filter(DownloadJob::isRunning).count() >= 4)
-            throw new IllegalArgumentException("Tối đa 4 phiên tải đồng thời");
+        synchronized (this) {
+            if (closed) throw new IllegalArgumentException("Node is stopping");
+            var existing = jobs.get(id);
+            if (existing != null) { existing.setPeers(peers); startJob(existing); return existing.json(); }
+            if (jobs.values().stream().filter(DownloadJob::isRunning).count() >= 4)
+                throw new IllegalArgumentException("Tối đa 4 phiên tải đồng thời");
+        }
+        // Không giữ monitor node khi chờ mạng, status và shutdown vẫn có thể phản hồi.
         Manifest manifest = null;
         for (String peer : peers) {
             try { manifest = remoteManifest(peer, id); break; }
             catch (IOException | IllegalArgumentException ignored) { }
         }
         if (manifest == null) throw new IllegalArgumentException("Không có nguồn đang online cung cấp tệp này");
-        var job = new DownloadJob(manifest, transfers, downloads, peers, tasks, client, policy);
-        jobs.put(id, job); startJob(job); return job.json();
+        synchronized (this) {
+            if (closed) throw new IllegalArgumentException("Node is stopping");
+            var existing = jobs.get(id);
+            if (existing != null) { startJob(existing); return existing.json(); }
+            if (jobs.values().stream().filter(DownloadJob::isRunning).count() >= 4)
+                throw new IllegalArgumentException("Tối đa 4 phiên tải đồng thời");
+            var job = new DownloadJob(manifest, transfers, downloads, peers, tasks, client, policy);
+            jobs.put(id, job); startJob(job); return job.json();
+        }
     }
     Map<String, Object> evidence() throws SocketException {
         var addresses = new TreeSet<String>();
@@ -372,8 +407,8 @@ public final class LanNode implements AutoCloseable {
         if (body.length == 0) { ex.sendResponseHeaders(status, -1); return; }
         ex.sendResponseHeaders(status, body.length); ex.getResponseBody().write(body);
     }
-    @Override public synchronized void close() {
-        if (closed) return; closed = true;
+    @Override public void close() {
+        synchronized (this) { if (closed) return; closed = true; }
         jobs.values().forEach(DownloadJob::pause); server.stop(0); tasks.shutdownNow();
         if (discovery != null) discovery.close();
         try { tasks.awaitTermination(10, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }

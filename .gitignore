@@ -11,3 +11,22 @@
 /benchmark-results/
 
 /data-vscode/
+/data-*/
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.key
+*.pem
+*.m4a
+*.mp3
+*.wav
+*.aac
+*.tmp
+*.temp
+~$*
+.DS_Store
+Thumbs.db

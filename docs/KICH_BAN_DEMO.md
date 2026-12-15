@@ -1,70 +1,55 @@
-# Kịch bản giữa kỳ và câu hỏi
+# Kịch bản demo giữa kỳ
+## Chuẩn bị chung
+Build mới trước khi demo. Mỗi node dùng cổng và thư mục riêng. Chọn tệp 64 MiB và giới hạn R khoảng 1024 KiB/s để có thời gian thao tác. Tốc độ và thời gian thực tế tùy môi trường.
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1 -SizeMiB 64 -FirstPort 8081
+~~~
+Script khởi động A 8081, B 8082, R 8083 và cung cấp phím A/B/R bật tắt node, Q kết thúc. Các tiến trình do script quản lý nằm riêng. Mở http://localhost:8083 trên máy này, hoặc dùng UI tại localhost từng máy khi triển khai vật lý. Tìm thư mục session được script in ra để lấy hash. Cùng máy là demo loopback.
 
-## Chuẩn bị trước buổi trình bày
+## Bản ngắn khoảng 3 đến 5 phút
+1. Tại R đặt giới hạn 1024 KiB/s, lưu. Giới thiệu HTTP/TLS từ dashboard, nguồn và 1 MiB là khối ứng dụng.
+2. Lưu URL A/B, Tìm tệp, xác nhận cùng ID, Tải tệp. Quan sát hai nguồn có khối/byte hợp lệ. Mở ChunkPlanner và fetchObserved.
+3. Bấm A trong console demo để dừng A khi còn khối thiếu. Quan sát lỗi và B tiếp tục, không hứa phản ứng tức thì vì timeout.
+4. Chờ hoàn tất và đối chiếu SHA-256. Chỉ kết luận tải đa nguồn nếu thống kê có cả A/B.
+5. Mở sơ đồ HTTP/UDP và giải thích TCP không giữ checkpoint của ứng dụng.
+Nếu tải quá nhanh dùng lượt mới/session mới, giảm giới hạn, không sửa dữ liệu phiên đang chạy.
 
-Build và chạy test theo README. Khởi chạy hai nguồn và một máy nhận. Kiểm tra các máy cùng mạng, cổng và quyền Firewall Private. Chuẩn bị một tệp mẫu không nhạy cảm đủ lớn để nhìn thấy tiến độ. Hai nguồn cần có cùng nội dung. Mỗi node dùng thư mục dữ liệu riêng. Mở sẵn UI localhost và thư mục downloads của máy nhận. Chạy thử LAN thật trước giờ báo cáo; kiểm thử loopback không chứng minh điều kiện Wi-Fi của lớp.
+## Bản đầy đủ khoảng 10 đến 15 phút
+| Bước | Thao tác | Kết quả và kiến thức | Code mở | Khi gặp lỗi |
+|---|---|---|---|---|
+| 1 | Build và chạy demo | A/B/R cổng riêng | Main | Cổng bận chọn FirstPort khác |
+| 2 | Mở UI R | Scheme, bind và IPv4 thật | networkSnapshot | Reload khi token đổi |
+| 3 | Tìm node UDP theo cổng | Nhận URL, chưa tự lưu | PeerDiscovery.find/listen | Nhập URL thủ công |
+| 4 | Kiểm cùng tệp tại A/B | Cùng SHA-256 | Manifest.create | Sao chép đúng nội dung |
+| 5 | Lưu nguồn và Tìm tệp | Danh mục gộp theo ID | discover/remoteManifest | Xem health/TLS trust |
+| 6 | Đặt cap rồi Tải | 4 worker/đợt tối đa | run/ChunkPlanner | Chọn tệp đủ lớn |
+| 7 | Xem bins và sourceDetails | Chunk xác minh, byte ghi nhận theo nguồn | chunkBins/fetchObserved | Chưa có request thì UNKNOWN |
+| 8 | Dừng A khi đang tải | Yêu cầu lỗi, B có thể tiếp tục | fetchObserved | Đợi timeout, B phải có khối thiếu |
+| 9 | Dừng B khi còn thiếu | WAITING giữ tiến độ | run | Nếu đã xong dùng lượt mới |
+| 10 | Mở lại B | Phiên đang chạy tự thử lại | run | Giữ URL/cổng và data |
+| 11 | Dừng R trước hoàn tất | Chunk đã ghi vẫn tồn tại | checkpoint | Không xóa data |
+| 12 | Mở R và reload UI | PAUSED, chunk khôi phục | validateSaved | Token mới cần reload |
+| 13 | Nhấn Tiếp tục | Chỉ tải phần thiếu | start/run | Kiểm nguồn |
+| 14 | Chờ hoàn tất | Ghép và SHA-256 khớp | assemble | ERROR thì xem đĩa/log |
+| 15 | Tại node khác tải từ R | R chia sẻ lại | readChunk | Kiểm sharingEnabled |
+| 16 | Dọn khối tạm sau hoàn tất | Vẫn có tệp cuối | cleanupTemporary | Hash sai thì không dọn |
+| 17 | Lượt riêng HTTPS/mTLS | Scheme HTTPS, trust/SAN hợp lệ | TlsSettings | Xem TRIEN_KHAI_TIEP.md |
 
-## Thuyết trình 10–12 phút đề xuất
+Tách lượt nếu khó thực hiện đủ các tình huống trước khi tệp tải xong. Không dùng trạng thái nguồn từ lượt cũ để chứng minh trạng thái hiện tại. Nhật ký có thể chỉ giữ 25 sự kiện/phiên, xuất JSON ngay khi cần.
 
-| Thời lượng | Nội dung | Minh chứng |
-|---|---|---|
-| 1 phút | Tên đề tài, vấn đề cần giải quyết | Slide tên/lý do |
-| 2 phút | Thành viên, mục tiêu, kiến trúc | Phân công đề xuất và sơ đồ |
-| 3 phút | Chunk, HTTP/TCP, SHA-256, phục hồi | Luồng dữ liệu, trạng thái, HTTPS |
-| 3 phút | Demo đa nguồn và rớt kết nối | UI, nhật ký, tệp đích |
-| 1–3 phút | Timeline, giới hạn, hỏi đáp | Kế hoạch và câu hỏi |
+## Kiểm tra hash và thu bằng chứng
+Dùng đường dẫn tệp gốc và output thực tế hiển thị ở UI.
+~~~powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\duong-dan-thuc\tep-goc.bin'
+Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\duong-dan-thuc\tep-nhan.bin'
+powershell -ExecutionPolicy Bypass -File .\collect-evidence.ps1 -Url http://localhost:8083 -VerifyFiles
+~~~
+Snapshot và hash là bằng chứng ứng dụng. Capture SYN/ACK cần Wireshark theo HUONG_DAN_WIRESHARK.md.
 
-## Demo A — nhiều nguồn
-
-1. Công bố cùng tệp ở nguồn A và B.
-2. Ở máy nhận lưu hai URL, tìm tệp. Chỉ ra một ID có hai nguồn.
-3. Bắt đầu tải. Mở nhật ký và chỉ ra khối từ cả hai nguồn.
-4. Khi hoàn tất, kiểm tra kích thước và hash so với bản gốc:
-
-   ```powershell
-   Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\duong-dan\tep-goc.bin'
-   Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\DoAnLapTrinhMang\demo-data\receiver\downloads\idprefix-tep-goc.bin'
-   ```
-
-   Thay cả hai đường dẫn bằng đường dẫn thật, không dùng nguyên ví dụ. Hash phải giống nhau.
-
-## Demo B — mất một nguồn
-
-Chọn tệp chưa hoàn tất hoặc tệp mới. Tắt node A trong lúc tải. Chỉ ra lỗi nguồn A và các khối nhận từ B. Tệp vẫn hoàn tất nếu B còn cung cấp toàn bộ khối. Nêu rõ mất kết nối có thể cần hết timeout mới được phát hiện.
-
-## Demo C — mất tất cả nguồn, tải tiếp
-
-1. Tải tệp mới, chờ có một số khối đã xác minh.
-2. Tắt cả A và B. Máy nhận chuyển WAITING, số khối đã tải không trở về 0.
-3. Khởi động lại một nguồn với đúng thư mục dữ liệu. Máy nhận còn chạy sẽ tự thử và tiếp tục.
-4. Nếu cần chứng minh lưu qua lần chạy, tắt máy nhận khi chưa hoàn tất rồi chạy lại với cùng `--data`. Tải lại trang trình duyệt để lấy token mới. Phiên hiện PAUSED. Nhấn Tiếp tục. Máy nhận hash lại chunk lưu sẵn và chỉ yêu cầu phần còn thiếu.
-
-Nếu tệp demo tải quá nhanh để thao tác, dùng tệp lớn hơn hoặc sử dụng kết quả kiểm thử có nguồn chậm giả lập. Không gọi dữ liệu giả lập là kết quả đo LAN thật.
-
-## Câu hỏi có thể gặp
-
-**TCP đã truyền tin cậy, vì sao cần phục hồi?** TCP giữ thứ tự và truyền lại trong một kết nối. Khi ứng dụng/kết nối kết thúc, TCP không giữ trạng thái “đã nhận khối nào” cho lần chạy sau. Checkpoint trên đĩa giải quyết việc đó.
-
-**Làm sao biết hai nguồn có cùng tệp?** Gộp theo SHA-256 toàn nội dung, sau đó xác minh độ dài và hash từng chunk nhận. Tên giống nhau không đủ.
-
-**Có lấy dữ liệu từ hai nguồn thật không?** Các worker tải khối có chỉ số khác nhau từ các URL khác nhau. UI đếm khối theo nguồn, nhật ký ghi nguồn mỗi chunk. Bộ test yêu cầu cả hai nguồn đều đóng góp.
-
-**Một nguồn trả khối sai thì sao?** Bỏ byte sai, không ghi hoàn thành, thử nguồn khác. Khi đủ khối vẫn hash lại toàn tệp.
-
-**Tại sao 1 MiB và 4 worker?** Là tham số khởi đầu để dễ demo và giới hạn bộ nhớ mỗi đợt. Chưa có benchmark chứng minh tối ưu. Có thể khảo sát 256 KiB/1 MiB/4 MiB và các mức song song sau khi có đo đạc.
-
-**Có nhanh gấp đôi với hai nguồn không?** Không bảo đảm. Có thể cùng bị giới hạn bởi Wi-Fi, NIC máy nhận, ổ đĩa hoặc chi phí hash. Cần đo cùng tệp, cùng mạng, lặp nhiều lần và so sánh thời gian thực.
-
-**Mất điện khi đang ghi một khối?** Chỉ ghi ra file chính sau khi đã nhận và kiểm tra, dùng file tạm + đổi tên. Mở lại hash lại chunk, loại chunk hỏng. Chưa cam kết chống mất điện ở mức fsync/phần cứng.
-
-**Hash có mã hóa hoặc chứng minh người gửi không?** Không. Hash phát hiện lệch nội dung so với manifest. HTTPS/TLS và xác thực peer mới xử lý mã hóa/xác thực trên đường truyền.
-
-**HTTPS đã chạy chưa?** Đã có chế độ HTTPS/TLS, mTLS tùy chọn và kiểm thử chứng thư/truyền tệp. Mặc định vẫn HTTP; xem TRIEN_KHAI_TIEP.md để bật TLS. Slide V2 là bản cũ nên cần bổ sung nội dung này.
-
-**Tại sao không dùng UDP?** Tệp cần truyền đủ và đúng. HTTP/TCP giảm phần tự thiết kế truyền lại/thứ tự. UDP hiện được dùng để tìm node tự động; byte tệp vẫn đi qua HTTP/TCP hoặc HTTPS/TLS/TCP.
-
-**Có cần tracker không?** Bản này không cần tracker. Đổi lại người dùng phải nhập nguồn và hỏi danh mục trực tiếp. Khi số node lớn, cần thiết kế discovery/registry phù hợp.
-
-**“AI” trong đề tài nằm đâu?** AI hỗ trợ chuẩn bị thiết kế, code, slide và test. Luồng truyền tệp khi chạy không dùng mô hình AI. Cụm “phát thảo AI” trong D1 còn cần đối chiếu cách gọi của Thầy.
-
-**Từng thành viên đã làm gì?** Dùng phân công đề xuất làm cơ sở, thay bằng đóng góp thực tế và minh chứng commit/review của nhóm trước khi báo cáo. Không đọc phân công đề xuất như kết quả công việc đã được xác nhận.
+## LAN ba máy và benchmark
+A/B công bố cùng tệp ổn định, mỗi máy chạy cùng bản JAR, R lưu URL IP LAN thật. UI quản trị mở localhost trên chính mỗi máy, không mở giao diện quản trị qua IP máy khác. Thử UDP nếu mạng cho phép, nhập URL nếu bị chặn. Không thay chính sách bảo mật máy để demo.
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\benchmark-lan.ps1 -SourceA http://IP_A:8080 -SourceB http://IP_B:8080 -FileId ID_THUC -Runs 3 -Cases a,b,ab
+~~~
+Thay IP_A/IP_B/ID_THUC. Mỗi trial dùng receiver riêng. Ghi dung lượng, thời gian, throughput, nguồn cấp khối và hash. Chỉ so median các trial đủ nguồn và thành công. Không khẳng định LAN vật lý hoặc đa nguồn nhanh hơn từ kết quả loopback. Kịch bản rớt nguồn dùng log và thời điểm thao tác riêng vì Benchmark hiện không tự điều khiển tắt máy vật lý.

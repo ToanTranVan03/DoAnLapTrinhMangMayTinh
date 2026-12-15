@@ -1,4 +1,4 @@
-param([switch]$Test)
+﻿param([switch]$Test)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 # Oracle's javapath may omit jar. Find a full installed JDK without changing PATH.
@@ -45,4 +45,8 @@ if ($Test) {
     if ($LASTEXITCODE -ne 0) { throw 'Transfer optimization tests failed' }
     & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes' vn.doan.laptrinhmang.DeploymentTest
     if ($LASTEXITCODE -ne 0) { throw 'Deployment tests failed' }
+    & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes' vn.doan.laptrinhmang.ObservabilityTest
+    if ($LASTEXITCODE -ne 0) { throw 'Observability tests failed' }
+    & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes' vn.doan.laptrinhmang.AcceptanceRegressionTest
+    if ($LASTEXITCODE -ne 0) { throw 'Acceptance regression tests failed' }
 }

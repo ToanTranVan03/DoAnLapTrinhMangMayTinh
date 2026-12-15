@@ -1,174 +1,78 @@
-# Báo cáo giữa kỳ — Nhóm 1
+# Báo cáo giữa kỳ Nhóm 1
+## Trang bìa
+**Xây dựng hệ thống truyền tệp phân tán đa nguồn trong mạng LAN có khả năng phục hồi khi mất kết nối**
 
-**Đối chiếu ghi âm 15/12/2026:** phần đầu cho phép dùng AI hỗ trợ phần giao diện và nhấn mạnh giải thích giao thức/cơ chế/vị trí ứng dụng trong đề tài. Xem [bảng đối chiếu có mốc thời gian](DOI_CHIEU_GHI_AM_GIUA_KY_2026-12-15.md). Các ghi chú cũ về ý nghĩa “phát thảo AI” cần đọc cùng cập nhật này.
+Môn Lập trình mạng máy tính. Bản kỹ thuật ngày 15/12/2026. Thành viên Trần Văn Toàn, Dương Gia Huy, Nguyễn Chí Tú, Nguyễn Dương Trường Vũ. Thông tin đề tài/thành viên theo Excel đã cung cấp.
 
-**Bổ sung minh chứng thực nghiệm:** đã có benchmark A/B/A+B nhiều lượt, hash độc lập và ngừng/bật chia sẻ. Dùng [DO_LAN_VA_QUAN_LY_CHIA_SE.md](DO_LAN_VA_QUAN_LY_CHIA_SE.md) để chuẩn bị thử LAN thật; kết quả kiểm thử mã hiện gồm 262 assertion. Slide V2 chưa phản ánh các phần mới này.
+## Bài toán lý do và mục tiêu
+Một tệp có thể tồn tại ở nhiều máy LAN. Khi máy nguồn mất kết nối, hệ thống cần giữ phần dữ liệu hợp lệ và tận dụng nguồn khác. Đề tài nhằm truyền cùng tệp từ nhiều node, xác minh toàn vẹn và tiếp tục qua sự cố. Tốc độ tăng bao nhiêu cần đo theo mạng cụ thể.
 
-**Cập nhật tối ưu:** đã có chọn khối hiếm, giới hạn băng thông tổng, lưu thống kê và xuất minh chứng. Tổng 203 assertion đạt; xem [TOI_UU_VA_MINH_CHUNG.md](TOI_UU_VA_MINH_CHUNG.md) để demo và chuẩn bị phần trình bày mới.
+## Phạm vi và yêu cầu giữa kỳ
+Phạm vi Java 21+, mạng LAN IPv4, node ngang hàng, giao diện quản trị localhost. Excel yêu cầu tên đề tài, lý do, thành viên, phân công, timeline, phác thảo, chức năng, công nghệ/kỹ thuật, giao thức web, HTTPS và luồng dữ liệu. Ghi âm nhấn mạnh giải thích cơ chế và vị trí áp dụng giao thức. AI có thể hỗ trợ phác giao diện, không có yêu cầu tích hợp AI vào sản phẩm. Lịch và đóng góp cá nhân còn cần nhóm xác nhận.
 
-**Triển khai tiếp trên máy hiện tại:** đã có HTTPS/TLS, mTLS tùy chọn và hủy/xóa phiên; 137 assertion đạt. Hướng dẫn và phạm vi xác nhận trong [TRIEN_KHAI_TIEP.md](TRIEN_KHAI_TIEP.md). PPTX/HTML V2 chưa cập nhật phần mới này.
+## Chức năng hệ thống
+Công bố tệp, tìm node UDP/nhập URL, danh mục gộp ID, tải song song, tạm dừng/tiếp tục, failover/WAITING, khôi phục sau restart, chia sẻ khối hợp lệ, auto-seed, dọn chunk có hash, ngừng chia sẻ, hủy/xóa phiên. Chính sách gồm rarest-first/round-robin và cap download tổng. HTTPS/mTLS là tùy chọn đã có mã và kiểm thử.
 
-**Cập nhật 13/12/2026:** đã bổ sung UDP discovery, chia sẻ khối đang tải, tự trở thành nguồn khi hoàn tất, dọn chunk có kiểm tra và sửa giới hạn phiên khi resume. Xem [chi tiết mã bổ sung](BO_SUNG_MANG_PHAN_TAN.md). Slide V2 trong `docs/slides/` phản ánh các chức năng này; bộ slide ban đầu được giữ làm phiên bản trước.
+## Công nghệ và mô hình TCP IP
+Java dùng HttpServer/HttpsServer, HttpURLConnection, DatagramSocket, SSLContext, virtual threads và tệp cục bộ. Frontend HTML/CSS/JavaScript offline. Maven giữ khả năng mở NetBeans/VS Code. Tầng ứng dụng có HTTP và LANFILE, TLS tùy chọn. Tầng vận chuyển có TCP cho byte tệp và UDP cho discovery. IP/Ethernet/Wi-Fi thuộc các tầng dưới do hệ thống mạng xử lý.
 
-## 1. Đề tài, thành viên và mục tiêu
+## Cơ sở lý thuyết và vị trí code
+TCP cung cấp luồng byte trong kết nối. Bắt tay, ACK, truyền lại và cửa sổ do OS thực hiện. Wire đặt connect/read timeout, ứng dụng còn cần hash/checkpoint qua nhiều kết nối. UDP discovery gửi nonce, nhận URL có cổng/instance. HTTP định nghĩa request/response, method, header, status. HTTPS bảo vệ HTTP bằng TLS, chứng thư và trust/hostname. mTLS thêm chứng thư client.
+Đọc [kiến thức mạng](KIEN_THUC_LAP_TRINH_MANG.md) và [đối chiếu code](DOI_CHIEU_GIAO_THUC_VA_CODE.md) cho cơ chế, đầu vào/đầu ra, nhánh lỗi và ví dụ đầy đủ.
 
-**Xây dựng hệ thống truyền tệp phân tán đa nguồn trong mạng LAN có khả năng phục hồi khi mất kết nối.**
+## Kiến trúc và sơ đồ
+Mỗi node có server peer, client tải, downloader, discovery và storage. Không có tracker trung tâm. UI chỉ quản trị tại localhost. Node R hỏi A/B và cũng phục vụ phần đã xác minh cho node khác.
+[Sơ đồ hệ thống](SO_DO_HE_THONG.md) có 13 sơ đồ kiến trúc, triển khai, phân tầng, TCP/UDP/TLS, trạng thái và luồng dữ liệu.
 
-Đề tài và thành viên được đọc từ `C:\Users\ADMIN\Downloads\detaidoanlaptrinhmang.xlsx`, `Trang tính1!B2:C5`. Nhóm gồm **Trần Văn Toàn, Dương Gia Huy, Nguyễn Chí Tú, Nguyễn Dương Trường Vũ**. Cột D1 yêu cầu chuẩn bị slide giữa kỳ; các đầu mục được đối chiếu tại cuối báo cáo.
+## Giao thức trao đổi và manifest
+GET /peer/index trả ID theo dòng. /peer/catalog trả JSON. /peer/manifest trả LANFILE/1 gồm ID, tên Base64 UTF-8, size, chunkSize và hash từng khối. /peer/availability trả JSON hoặc bitmap. /peer/chunk trả byte với X-Chunk-SHA256. API quản trị dùng token/loopback/Host và form.
+[Danh sách đầy đủ endpoint](KIEN_THUC_LAP_TRINH_MANG.md) đối chiếu trực tiếp LanNode.handle/handlePeer. Không gửi đường dẫn đĩa nội bộ tới peer.
 
-Hệ thống cho phép máy nhận lấy các khối của cùng một tệp từ nhiều máy trong LAN. Khi nguồn ngắt kết nối, máy nhận giữ các khối hợp lệ và tìm nguồn khác. Khi toàn bộ nguồn mất, phiên tải chờ nguồn trở lại. Khi mở lại ứng dụng, máy nhận kiểm tra dữ liệu đã lưu rồi tải tiếp phần thiếu.
+## Thuật toán đa nguồn và luồng dữ liệu
+Tìm URL qua UDP/nhập thủ công, hỏi danh mục và manifest, chọn thiếu khối. ChunkPlanner hỏi availability, rarest-first ưu tiên ít bản sao đã biết rồi xoay nguồn ứng viên. DownloadJob chạy tối đa 4 worker mỗi đợt, nhận byte, kiểm size/hash và ghi nguyên tử. Đủ khối thì ghép và hash toàn tệp. Nguồn legacy có fallback và vẫn phải kiểm hash.
 
-## 2. Lý do chọn đề tài
+## Phục hồi và toàn vẹn
+Một nguồn lỗi thì thử ứng viên tiếp theo. Không tiến triển thì WAITING và thử lại sau 2 giây. Khối hợp lệ vẫn giữ. Mở lại receiver cùng data thì hash lại chunk, loại hỏng, chờ Tiếp tục. TCP không lưu tiến độ ứng dụng sau process chết. Một khối 1 MiB có thể qua nhiều segment/IP packet. SHA-256 kiểm nội dung theo manifest, không mã hóa hoặc xác thực người gửi.
 
-Truyền một nguồn phụ thuộc vào kết nối của máy gửi. Một ứng dụng chỉ truyền một luồng liên tục có thể phải gửi lại từ đầu sau khi bị ngắt. Trong LAN, cùng một tệp có thể có nhiều bản sao trên các máy khác nhau. Nhóm khai thác các bản sao này để chia việc cung cấp dữ liệu và giảm phụ thuộc vào một nguồn.
+## Thiết kế giao diện và quan sát
+UI có cấu hình nguồn, công bố tệp, danh mục và phiên tải. Dashboard mới hiện bind/IP/cổng, HTTP/HTTPS, TLS/mTLS, tổng byte hợp lệ và tốc độ trung bình phiên. Sơ đồ node dựa trên yêu cầu thực tế gần nhất, lưới tối đa 256 ô có tooltip khoảng khối, bảng byte/lỗi theo nguồn và log lọc từ khóa.
+Byte/lỗi theo nguồn, retry/failover và thời gian được lưu tích lũy qua checkpoint. Có counters theo tiến trình riêng. Nguồn gốc từng khối và trạng thái yêu cầu vẫn theo tiến trình hiện tại. Lịch sử cũ hoặc thiếu checkpoint được ghi historyCoverage. Khôi phục từ đĩa có màu riêng. Chưa có tốc độ tức thời từng nguồn hoặc heartbeat liên tục. Không giả lập packet TCP trên UI.
 
-Đề tài áp dụng kiến thức giao thức mạng, HTTP/TCP, xử lý đồng thời, định danh nội dung và lưu trạng thái. Mục tiêu giữa kỳ là giải thích được thiết kế và có bản demo kiểm chứng cơ chế. Tốc độ tăng bao nhiêu là vấn đề cần đo, không phải kết quả mặc định của việc thêm nguồn.
+![Giao diện thử nghiệm loopback](images/ui-network-demo.png)
 
-## 3. Chức năng và công nghệ đã có
+Hình 1. Giao diện thật từ phiên thử nghiệm cùng máy, HTTP, có giới hạn tải.
 
-| Thành phần | Triển khai hiện tại |
-|---|---|
-| Node nguồn | Công bố tệp, sinh manifest, trả danh mục và chunk qua HTTP |
-| Node nhận | Hỏi các nguồn đã cấu hình, gộp tệp theo SHA-256 và tải các khối còn thiếu |
-| Đa nguồn | Tối đa 4 khối song song mỗi phiên, chọn nguồn theo vòng tròn |
-| Xác minh | Độ dài + SHA-256 mỗi khối, sau cùng SHA-256 toàn tệp |
-| Phục hồi | Lưu chunk đúng trên đĩa, thử nguồn khác, chờ nguồn trở lại, phục hồi qua lần chạy |
-| Điều khiển | UI web localhost, tiến độ, nguồn đã dùng, log, tạm dừng và tiếp tục |
-| Nền tảng | Java 21+, HttpServer, HTTP client JDK, virtual threads, HTML/CSS/JavaScript |
-| Lưu trữ | Tệp manifest, danh sách nguồn và các chunk; không cần database |
-| IDE | Một project Maven dùng chung trong NetBeans và VS Code |
+## Triển khai và giải thích source
+[GIAI_THICH_SOURCE_CODE.md](GIAI_THICH_SOURCE_CODE.md) giải thích các lớp và luồng xử lý. [DOI_CHIEU_GIAO_THUC_VA_CODE.md](DOI_CHIEU_GIAO_THUC_VA_CODE.md) có số dòng. Comment bổ sung tập trung vào dữ liệu quan sát, phạm vi và giới hạn DOM.
+Giữ Maven release 21, nbactions.xml và launch.json Main. Benchmark là entry riêng cần source-a/source-b/id. Chạy song song hai IDE dùng cổng/data riêng, ví dụ NetBeans 8080 và VS Code 8084.
 
-Mỗi node vừa có server vừa có bộ nhận. Không có tracker trung tâm. Nguồn có thể giữ toàn tệp hoặc chỉ các khối đã xác minh. Máy nhận tự chia sẻ các phần hợp lệ cho node khác. Có UDP IPv4 discovery và nhập URL thủ công.
+## Lưu thống kê và tính nhất quán
+Bản mới giữ downloadedBytes, thời gian active, khối theo nguồn và thêm sourceBytes/sourceFailures, retry/failover, bitmap attempted và recoveryCount. Format nền vẫn đọc phiên cũ, telemetryVersion=2 cho phần bổ sung. Dữ liệu cũ thiếu trường được ghi legacy-partial, dữ liệu thống kê hỏng không làm mất chunk đã xác minh. Snapshot khối/byte/nguồn được cập nhật cùng monitor. Không cộng lại byte khi chỉ khôi phục/resume khối còn đúng.
 
-## 4. Kiến trúc, phác thảo giao diện và AI
+Chunk và checkpoint chưa có transaction/fsync chung. Khi phát hiện byte lịch sử nhỏ hơn byte dữ liệu đã xác minh, historyCoverage là checkpoint-gap. Không tự đoán nguồn để lấp thiếu. Các số tổng hợp có thể thiếu phần sau checkpoint khi tiến trình chết đột ngột.
 
-```mermaid
-flowchart LR
-    A[Nguồn A: cùng tệp X] -->|HTTP: khối 0, 2, 4| R[Node nhận]
-    B[Nguồn B: cùng tệp X] -->|HTTP: khối 1, 3, 5| R
-    U[UI tại localhost] -->|Token điều khiển| R
-    R --> C[Hash từng khối và lưu trên đĩa]
-    C --> M[Ghép theo chỉ số]
-    M --> H[Hash toàn tệp]
-    H --> F[Tệp hoàn tất]
-```
+## Kết quả kiểm thử
+Mốc trước nghiệm thu đạt 282 assertion trong 6 suite. Sau nghiệm thu đạt 342 assertion trong 7 suite, gồm 60 assertion hồi quy cho lưu thống kê, đọc dữ liệu cũ/hỏng, retry sau restart, khóa ghi Windows và phản hồi status khi manifest chậm. Assertion là điều kiện kiểm tra, không phải số test case. Các suite dùng socket HTTP/UDP và HTTPS/mTLS trên cùng máy, có fault injection.
+Kiểm thử timeout benchmark cố ý có một trial FAIL để xác nhận ghi lỗi trung thực, toàn suite DeploymentTest vẫn PASS.
 
-UI đã triển khai gồm vùng cấu hình nguồn/công bố tệp bên trái, danh mục/tải/tiến độ và nhật ký bên phải. Slide 7 có phác thảo UI; slide 6 có kiến trúc. Xem thiết kế chi tiết và sơ đồ trạng thái trong `THIET_KE.md`.
+## Thực nghiệm và bằng chứng
+Có công cụ Benchmark đo A/B/A+B nhiều lượt, receiver/thư mục riêng, hash độc lập và median có điều kiện. Kết quả loopback không đại diện LAN vật lý. Số liệu nghiệm thu mới được ghi ở NGHIEM_THU_DO_AN_GIUA_KY.md và KET_QUA_BENCHMARK_NGHIEM_THU.json. Chưa có PCAP tại máy này. [Hướng dẫn Wireshark](HUONG_DAN_WIRESHARK.md) chuẩn bị filter và ảnh cần chụp.
 
-Excel ghi nguyên văn **“phát thảo AI”**. Ý định cụ thể của cụm này chưa được xác nhận. Nhóm đã chuẩn bị cả phác thảo giao diện/kiến trúc và phần AI hỗ trợ phát triển. AI hỗ trợ bản nháp thiết kế, mã, slide và ca kiểm thử. Khi chạy, ứng dụng truyền tệp trong LAN không gọi mô hình AI hoặc gửi tệp ra dịch vụ AI. Nhóm cần đọc hiểu và xác nhận mã, kết quả đo, phân công trước khi báo cáo.
+## Phân công và timeline đề xuất
+Theo [KE_HOACH_NHOM.md](KE_HOACH_NHOM.md), Toàn kiến trúc/HTTP, Huy manifest/hash, Tú downloader/phục hồi, Vũ UI/tài liệu/demo, có review chéo. Đây là đề xuất, cần thay bằng đóng góp thực tế.
+Timeline tương đối 6 tuần gồm phân tích, truyền một nguồn, đa nguồn, phục hồi/báo cáo, LAN đo đạc và hoàn thiện. Chưa ấn định ngày từ âm thanh.
 
-## 5. Giao thức, kỹ thuật và luồng dữ liệu
+## Hạn chế và hướng phát triển
+Chưa xác nhận LAN nhiều máy, chưa capture Wireshark, không có cam kết fsync chống mất điện. Broadcast giới hạn subnet, cap chỉ download chunk. Tối đa 16 nguồn/4 phiên/4 worker, tệp 100 GiB, ổ đĩa cần thêm chỗ cho chunk và tệp ghép. Mốc cuối kỳ ưu tiên đo thực tế, tối ưu theo nút thắt, chính sách tài nguyên, nguồn gốc từng khối và heartbeat. WAN cần thiết kế NAT/trust/quyền truy cập riêng.
 
-### Chia khối
+## Kết luận
+Bản giữa kỳ có nền truyền đa nguồn và phục hồi để giải thích kiến thức mạng bằng code và demo. Nội dung báo cáo tập trung cơ chế TCP/UDP/HTTP/TLS, luồng khối và sự khác biệt giữa độ tin cậy kết nối với checkpoint ứng dụng. Nhóm cần luyện trả lời và thử LAN vật lý trước buổi báo cáo.
 
-Khối có kích thước 1 MiB = 1.048.576 byte. Tệp kích thước S có `ceil(S / 1048576)` khối. Khối i bắt đầu ở `i × 1048576`. Khối cuối chỉ chứa byte thực còn lại. Tệp rỗng có 0 khối. ID là SHA-256 toàn tệp; tên giống nhau không đủ để gộp nguồn.
+## Tài liệu tham khảo
+Xem liên kết RFC và Java trong KIEN_THUC_LAP_TRINH_MANG.md, Excel đề tài, DOI_CHIEU_GHI_AM_GIUA_KY_2026-12-15.md và source project.
 
-### Luồng xử lý một lượt tải
+## Nghiệm thu và hướng dẫn LAN
 
-1. Máy nhận gọi `/peer/index` rồi `/peer/manifest?id=...` tại các nguồn.
-2. Gộp các bản sao cùng ID và hiển thị số nguồn cho người dùng.
-3. Người dùng chọn tải; bộ lập lịch chọn tối đa 4 khối còn thiếu.
-4. Mỗi worker gọi `/peer/chunk`, kiểm tra độ dài và SHA-256.
-5. Ghi chunk hợp lệ qua file tạm và đổi tên. Khối sai hoặc yêu cầu lỗi thử nguồn khác.
-6. Nếu không nguồn nào trả dữ liệu đúng, giữ tiến độ và chờ thử lại.
-7. Khi đủ khối, ghép theo chỉ số, kiểm tra hash toàn tệp rồi mới báo COMPLETED.
+Đã chạy E2E tiến trình thật với UDP, mất nguồn, WAITING, mở lại nguồn, restart receiver, hash toàn tệp và chia sẻ lại. Đây là loopback, chưa có ba máy vật lý hoặc PCAP. Xem [biên bản nghiệm thu](NGHIEM_THU_DO_AN_GIUA_KY.md), [ba máy Windows](HUONG_DAN_LAN_BA_MAY_WINDOWS.md), [15 câu hỏi trọng tâm](15_CAU_HOI_QUAN_TRONG_NHAT.md).
 
-### Ví dụ request/response
-
-Đây là ví dụ minh họa định dạng; thay `<ID>` bằng SHA-256 thật trong UI:
-
-```http
-GET /peer/chunk?id=<ID>&index=0 HTTP/1.1
-Host: 192.168.1.10:8080
-
-HTTP/1.1 200 OK
-Content-Type: application/octet-stream
-Content-Length: 1048576
-X-Chunk-SHA256: <SHA-256-khoi-0>
-
-<1048576 byte nhi phan>
-```
-
-GET yêu cầu byte của khối, HTTP response trả metadata và body. Nếu không chia sẻ tệp, trả 404. Nếu chỉ số sai, trả 400. Nếu chunk nguồn không còn khớp hash lúc công bố, trả 409; lỗi đọc như tệp bị cắt ngắn có thể trả 500. Máy nhận chỉ chấp nhận HTTP 200 có đúng độ dài/hash.
-
-Demo dùng HTTP/1.1 trên TCP/IP. TCP đảm bảo thứ tự byte trong một kết nối, còn HTTP tổ chức thông điệp request/response. Checkpoint chunk trên đĩa giúp phục hồi giữa nhiều kết nối/lần chạy. Tham khảo: [MDN — HTTP overview](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview).
-
-### Phục hồi
-
-Mất một nguồn: thử nguồn kế tiếp cho khối đó. Mất tất cả: WAITING, sau 2 giây bắt đầu vòng thử tiếp theo. Thời gian phát hiện nguồn lỗi còn phụ thuộc timeout 2 giây kết nối, 6 giây đọc và số nguồn. Khi nguồn trở lại, phiên đang chạy tự tiếp tục. Sau khi khởi động lại máy nhận, hash lại các chunk, bỏ chunk hỏng và chờ người dùng nhấn Tiếp tục.
-
-## 6. HTTPS: cơ chế cần trình bày
-
-HTTPS là HTTP được bảo vệ bằng TLS. Nội dung giữa kỳ cần giải thích bắt tay, chứng thư, xác thực máy chủ và dữ liệu được bảo vệ thế nào. TLS 1.3 có thể minh họa một lần bắt tay đầy đủ, không dùng PSK, như sau:
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as Server
-    C->>S: ClientHello và key share
-    S->>C: ServerHello và key share
-    Note over C,S: Suy ra khóa bắt tay
-    S->>C: EncryptedExtensions, Certificate, CertificateVerify, Finished
-    C->>C: Kiểm tra chuỗi chứng thư, hostname và bằng chứng khóa
-    C->>S: Finished
-    C->>S: HTTP request được TLS bảo vệ
-    S->>C: HTTP response được TLS bảo vệ
-```
-
-Sơ đồ giản lược bỏ các nhánh xác thực client/tái sử dụng phiên. Nguồn: [RFC 8446, mục 2 — TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html#section-2).
-
-**Trạng thái thực tế:** mặc định dùng HTTP, đã có chế độ HTTPS/TLS với chứng thư PKCS12/truststore và mTLS tùy chọn. Kiểm thử đã xác nhận truyền tệp HTTPS đúng hash, từ chối chứng thư không tin cậy/sai hostname và từ chối client thiếu/sai chứng thư khi bật mTLS. Xem TRIEN_KHAI_TIEP.md để chạy; SHA-256 vẫn không thay thế xác thực TLS.
-
-## 7. Phân công, timeline và cách trình bày
-
-`KE_HOACH_NHOM.md` có phân công đề xuất cho đúng bốn thành viên và timeline tương đối 6 tuần. Tuần 4 được đề xuất làm mốc giữa kỳ, chưa phải lịch chính thức. Excel không cung cấp ngày báo cáo, vai trò đã thống nhất hoặc lịch sử đóng góp, nên các thông tin này chưa thể xác nhận thay nhóm.
-
-Thứ tự trình bày đề xuất: vấn đề và mục tiêu; thành viên/kế hoạch; kiến trúc và UI; chunk/giao thức/luồng; phục hồi và demo; HTTPS; kiểm thử/giới hạn; hỏi đáp. Slide 1–18 đã theo tiến trình này. Kịch bản 10–12 phút và câu hỏi có trong `KICH_BAN_DEMO.md`.
-
-Sheet 2 ghi nội dung 50%, trình bày/trả lời 30%, làm việc nhóm 20%. Mỗi người nên giải thích được phần mình phụ trách và cơ chế tổng thể, sử dụng minh chứng log/hash thay cho các nhận xét chung.
-
-## 8. Demo và minh chứng đã chuẩn bị
-
-### Demo trực tiếp bằng một lệnh
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File demo.ps1
-```
-
-Script tạo tệp mẫu 64 MiB, hai bản sao trên nguồn A/B, chạy 3 JVM riêng ở 8081/8082/8083, cấu hình nguồn cho máy nhận. Mở URL node R hiển thị trong terminal, tìm tệp và bắt đầu tải. Terminal cho phép **A/B** tắt hoặc mở lại từng nguồn, **R** tắt/mở lại máy nhận, **Q** dừng cả demo. Cùng session dùng lại đúng thư mục dữ liệu để phục hồi. File và log giữ trong `demo-data/<session>/`.
-
-Sau khi mở lại R, **tải lại trang trình duyệt (F5)** để nhận token mới, rồi nhấn **Tiếp tục** nếu phiên còn dở. Token điều khiển thay đổi theo lần khởi động.
-
-Có thể tăng kích thước để nhìn rõ tiến độ: `demo.ps1 -SizeMiB 256`. Nếu dùng 3 cổng khác: `-FirstPort 8091`. Script demo bind loopback trên cùng máy. Chạy nhiều máy LAN theo README với IP thật.
-
-### Kiểm tra và sinh bảng đo
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File midterm-check.ps1
-```
-
-Lệnh chạy 203 kiểm tra phục hồi hiện có, sau đó đo một nguồn và hai nguồn với cùng nội dung. Báo cáo sinh tại `MINH_CHUNG_THUC_NGHIEM.md`, CSV đi kèm, trạng thái gốc trong `target/midterm-evidence-*/`. Đây là đo **loopback cùng máy**, mỗi trường hợp một lần, không coi là tốc độ LAN thật hay kết luận đa nguồn luôn nhanh hơn.
-
-Kiểm tra riêng script demo không cần thao tác UI:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File demo.ps1 -SmokeTest -SizeMiB 4
-```
-
-Lệnh xác nhận 3 tiến trình JVM, cả hai nguồn cung cấp khối và hash đầu/cuối khớp, sau đó dừng các tiến trình do chính script tạo.
-
-## 9. Đối chiếu mức hoàn thành giữa kỳ
-
-| Yêu cầu D1 | Đầu ra | Trạng thái |
-|---|---|---|
-| Tên, lý do, thành viên | Slide 1/2/4, mục 1/2 báo cáo | Đã có theo Excel |
-| Phân công | Slide 4, KE_HOACH_NHOM.md | Có bản đề xuất; cần nhóm xác nhận đóng góp thật |
-| Timeline | Slide 5, kế hoạch 6 tuần | Có lịch tương đối; chưa có ngày báo cáo chính thức |
-| “phát thảo AI” | Slide 6/7/17, kiến trúc/UI/vai trò AI | Đã chuẩn bị cả hai cách hiểu; thuật ngữ gốc còn mơ hồ |
-| Chức năng/công nghệ/kỹ thuật | Slide 8/9/10/13, mã Java | Đã triển khai và kiểm tra |
-| Giao thức/web protocol | Slide 11/12, ví dụ HTTP và luồng | Đã có |
-| HTTPS, cơ chế hoạt động | Slide 14, mục 6 báo cáo | Đã giải thích và triển khai TLS/mTLS tùy chọn; PPTX V2 cần bổ sung |
-| Luồng dữ liệu | Slide 6/12, THIET_KE.md | Đã có quy trình và sơ đồ |
-| Hỗ trợ trình bày | Slide 15/16/18, demo.ps1, kịch bản/hỏi đáp | Đã chuẩn bị công cụ và tài liệu |
-
-**Việc còn cần xác nhận ngoài môi trường hiện tại:** chạy trên ít nhất 3 máy LAN thật, thao tác UI trực tiếp, mở slide bằng PowerPoint desktop, ngày trình bày và phân công chính thức. Không đánh dấu các việc đó hoàn thành bằng kết quả loopback hoặc dữ liệu giả. UDP discovery, chia sẻ chunk tải dở và dọn khối tạm theo yêu cầu đã được bổ sung. TLS/mTLS và hủy/xóa phiên đã được triển khai và kiểm thử trên cùng máy; cần bổ sung vào phần trình bày mới.
+Giới hạn tài nguyên bổ sung gồm tối đa16 phản hồi peer đang xử lý, quá tải trả503. Đây là quyết định triển khai, không phải yêu cầu giảng viên hay bảo đảm chống mọi kiểu DoS.

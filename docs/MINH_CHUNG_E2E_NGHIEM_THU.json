@@ -1,0 +1,85 @@
+{
+  "passed": true,
+  "scope": "loopback; actual JVM processes and headless Edge",
+  "events": [
+    {
+      "at": "2026-12-15T01:55:48.786Z",
+      "step": "01-no-source"
+    },
+    {
+      "at": "2026-12-15T01:55:50.631Z",
+      "step": "02-one-source"
+    },
+    {
+      "at": "2026-12-15T01:55:53.453Z",
+      "step": "03-two-sources"
+    },
+    {
+      "at": "2026-12-15T01:55:57.377Z",
+      "step": "04-downloading"
+    },
+    {
+      "at": "2026-12-15T01:55:57.389Z",
+      "step": "stop-source-a"
+    },
+    {
+      "at": "2026-12-15T01:55:58.971Z",
+      "step": "05-one-source-down"
+    },
+    {
+      "at": "2026-12-15T01:55:58.984Z",
+      "step": "stop-source-b"
+    },
+    {
+      "at": "2026-12-15T01:56:00.661Z",
+      "step": "06-waiting"
+    },
+    {
+      "at": "2026-12-15T01:56:04.993Z",
+      "step": "07-recovered-paused"
+    },
+    {
+      "at": "2026-12-15T01:56:06.823Z",
+      "step": "08-completed"
+    },
+    {
+      "at": "2026-12-15T01:56:08.423Z",
+      "step": "09-responsive-980"
+    },
+    {
+      "at": "2026-12-15T01:56:09.996Z",
+      "step": "09-responsive-390"
+    },
+    {
+      "at": "2026-12-15T01:56:11.622Z",
+      "step": "10-input-error"
+    },
+    {
+      "at": "2026-12-15T01:56:17.228Z",
+      "step": "11-receiver-disconnected"
+    }
+  ],
+  "fileBytes": 25165841,
+  "sha256": "e901779fa65b20f85fb3934253769ec40b0ec7ff3f871169753af7a2d8f74673",
+  "contributors": {
+    "http://127.0.0.1:53447": 2,
+    "http://127.0.0.1:53448": 23
+  },
+  "javaErrors": [],
+  "checkpoint": {
+    "checkpointBefore": {
+      "received": 9437184,
+      "downloadedBytes": 9437184,
+      "retryRequests": 12,
+      "failoverAttempts": 8,
+      "historyCoverage": "complete"
+    },
+    "checkpointAfter": {
+      "received": 9437184,
+      "downloadedBytes": 9437184,
+      "retryRequests": 12,
+      "failoverAttempts": 8,
+      "historyCoverage": "complete"
+    }
+  }
+}

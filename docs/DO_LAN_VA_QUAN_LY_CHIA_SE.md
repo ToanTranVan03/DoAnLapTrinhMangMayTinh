@@ -1,3 +1,5 @@
+> Cập nhật hiện hành 15/12/2026. Bộ mới đạt 282 assertion, dashboard mạng và slide V3 đã có. Các số kiểm tra trong nội dung dưới ghi theo giai đoạn lịch sử. Xem [tổng kết hiện hành](TONG_KET_HOAN_THIEN_GIUA_KY.md).
+
 # Đo nhiều lượt và quản lý chia sẻ — 13/12/2026
 
 Mã mới bổ sung công cụ so sánh A, B và A+B bằng các node nhận độc lập, cùng điều khiển bật/ngừng chia sẻ theo từng tệp. VS Code/NetBeans vẫn chạy lớp Main như trước.

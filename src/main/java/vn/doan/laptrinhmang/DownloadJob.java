@@ -17,6 +17,17 @@ final class DownloadJob {
     private long createdAt = System.currentTimeMillis(), completedAt, totalDownloadedBytes, activeMillis, activeStartedAt, failedRequests;
     private volatile int knownAvailabilitySources;
     private final boolean[] done;
+    // Quan sát chỉ ghi nhận yêu cầu ứng dụng, không suy đoán gói TCP.
+    private final Map<Integer, String> inFlight = new HashMap<>(), chunkOrigins = new HashMap<>();
+    private final BitSet recovered = new BitSet(), failed = new BitSet();
+    private final BitSet attempted = new BitSet();
+    private final Map<String, Long> sourceBytes = new TreeMap<>(), sourceFailures = new TreeMap<>();
+    private final Map<String, String> sourceState = new TreeMap<>();
+    private final Map<String, Long> sourceObservedAt = new TreeMap<>();
+    private final Map<String, Long> processSourceBytes = new TreeMap<>(), processSourceFailures = new TreeMap<>();
+    private long processRetryRequests, processFailoverAttempts, recoveryCount;
+    private String historyCoverage = "complete";
+    private long retryRequests, failoverAttempts;
     private final AtomicBoolean running = new AtomicBoolean();
     private final ConcurrentHashMap<String, AtomicInteger> sourceBlocks = new ConcurrentHashMap<>();
     private final Deque<String> events = new ArrayDeque<>();
@@ -44,12 +55,16 @@ final class DownloadJob {
         output = downloads.resolve(manifest.id().substring(0, 12) + "-" + safeName);
         done = new boolean[manifest.hashes().size()];
         Wire.atomicWrite(directory.resolve("manifest.txt"), manifest.encode().getBytes(StandardCharsets.UTF_8));
-        savePeers(); validateSaved(); restoreStatistics();
+        savePeers(); validateSaved();
+        for (int i = 0; i < done.length; i++) if (done[i]) recovered.set(i);
+        restoreStatistics();
         cancelled = Files.exists(directory.resolve("cancelled"));
         if (Files.isRegularFile(output) && Files.size(output) == manifest.size()
                 && Manifest.hashFile(output).equals(manifest.id())) {
-            Arrays.fill(done, true); state = "COMPLETED"; message = "Tệp hoàn chỉnh, SHA-256 hợp lệ";
+            Arrays.fill(done, true); recovered.set(0, done.length); state = "COMPLETED"; message = "Tệp hoàn chỉnh, SHA-256 hợp lệ";
         }
+        if (totalDownloadedBytes < received() && historyCoverage.equals("complete")) historyCoverage = "checkpoint-gap";
+        if (count() > 0) { recoveryCount++; log("[RECOVERY] Đã xác minh lại " + count() + " khối khi mở phiên"); }
         if (cancelled) { state = "CANCELLED"; message = "Phiên đã hủy; xóa phiên để tải lại từ đầu"; }
     }
     private void savePeers() throws IOException {
@@ -60,13 +75,20 @@ final class DownloadJob {
         peers = List.copyOf(value); savePeers();
     }
     private Path block(int index) { return directory.resolve(index + ".chunk"); }
-    private synchronized void validateSaved() throws IOException {
+    /** Không tin trạng thái cũ trên đĩa, kiểm lại độ dài và hash trước khi công nhận khối phục hồi. */
+    private void validateSaved() throws IOException {
         for (int i = 0; i < done.length; i++) {
             Path file = block(i);
-            done[i] = false;
+            synchronized (this) { done[i] = false; }
+            boolean valid = false;
             if (Files.isRegularFile(file)) {
-                done[i] = Files.size(file) == manifest.length(i) && Manifest.hashFile(file).equals(manifest.hashes().get(i));
-                if (!done[i]) Files.delete(file);
+                valid = Files.size(file) == manifest.length(i) && Manifest.hashFile(file).equals(manifest.hashes().get(i));
+                if (!valid) Files.delete(file);
+            }
+            // Hash/I/O nằm ngoài monitor để trang trạng thái vẫn đọc được tiến độ kiểm tra.
+            synchronized (this) {
+                done[i] = valid;
+                if (!valid) { recovered.clear(i); chunkOrigins.remove(i); }
             }
         }
     }
@@ -103,12 +125,11 @@ final class DownloadJob {
                     || Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS))
                 throw new IOException("Unexpected transfer entry; nothing removed: " + name);
         }
-        removed = true;
         // No worker remains; peer reads and peer-list writes use the same monitor.
         // Keep the manifest until data deletion succeeds, so an I/O error remains recoverable.
         for (Path file : files) if (!file.getFileName().toString().equals("manifest.txt")) Files.deleteIfExists(file);
         Files.deleteIfExists(directory.resolve("manifest.txt"));
-        Files.delete(directory);
+        Files.delete(directory); removed = true;
         return Map.of("removed", true, "outputPreserved", Files.isRegularFile(output));
     }
     synchronized List<Integer> available() {
@@ -152,7 +173,7 @@ final class DownloadJob {
         long n = 0; for (int i = 0; i < done.length; i++) if (done[i]) n += manifest.length(i); return n;
     }
     private synchronized void log(String value) {
-        events.addFirst(java.time.LocalTime.now().withNano(0) + " " + value);
+        events.addFirst(java.time.Instant.now() + " " + value);
         while (events.size() > 25) events.removeLast();
     }
     private void run() {
@@ -188,6 +209,7 @@ final class DownloadJob {
                 if (!scheduledMode.equals(policy.scheduler()) || !plannedPeers.equals(peers)) continue;
                 if (count() == before) {
                     state = "WAITING"; message = "Nguồn chưa sẵn sàng. Tự thử lại sau 2 giây; giữ nguyên khối đã tải.";
+                    log("[WAITING] Không còn khối tải được trong lượt này; thử lại sau 2 giây");
                     Thread.sleep(2000);
                 } else { state = "DOWNLOADING"; message = "Đang tải các khối còn thiếu"; }
             }
@@ -207,22 +229,42 @@ final class DownloadJob {
         }
     }
     private boolean fetch(int index, List<String> sources) throws IOException, InterruptedException {
+        try { return fetchObserved(index, sources); }
+        finally { synchronized (this) { inFlight.remove(index); } }
+    }
+    private boolean fetchObserved(int index, List<String> sources) throws IOException, InterruptedException {
+        boolean previousFailed = false;
         for (String peer : sources) {
             if (pause || cancelled) return false;
             byte[] bytes;
+            synchronized (this) {
+                if (attempted.get(index)) { retryRequests++; processRetryRequests++; }
+                attempted.set(index);
+                if (previousFailed) { failoverAttempts++; processFailoverAttempts++; }
+                inFlight.put(index, peer);
+            }
+            log("[REQUEST] Khối " + index + " từ " + peer);
             try {
                 bytes = client.get(peer + "/peer/chunk?id=" + manifest.id() + "&index=" + index, manifest.chunkSize(), () -> pause || cancelled);
                 if (bytes.length != manifest.length(index) || !Manifest.hash(bytes).equals(manifest.hashes().get(index)))
                     throw new IOException("Khối sai kích thước hoặc SHA-256");
             } catch (IOException | IllegalArgumentException e) {
-                synchronized (this) { failedRequests++; }
+                synchronized (this) {
+                    failedRequests++; failed.set(index); inFlight.remove(index);
+                    sourceFailures.merge(peer, 1L, Long::sum); processSourceFailures.merge(peer, 1L, Long::sum);
+                    sourceState.put(peer, "FAILED"); sourceObservedAt.put(peer, System.currentTimeMillis());
+                }
+                previousFailed = true;
                 log("Khối " + index + ": " + peer + " lỗi (" + e.getMessage() + "), thử nguồn kế tiếp"); continue;
             }
             if (cancelled || pause) return false;
             Wire.atomicWrite(block(index), bytes);
-            synchronized (this) { done[index] = true; sessionBytes += bytes.length; totalDownloadedBytes += bytes.length; }
+            synchronized (this) { done[index] = true; failed.clear(index); recovered.clear(index); chunkOrigins.put(index, peer);
+                sourceBytes.merge(peer, (long)bytes.length, Long::sum); processSourceBytes.merge(peer, (long)bytes.length, Long::sum);
+                sourceState.put(peer, "RESPONDED"); sourceObservedAt.put(peer, System.currentTimeMillis());
+                sourceBlocks.computeIfAbsent(peer, ignored -> new AtomicInteger()).incrementAndGet();
+                sessionBytes += bytes.length; totalDownloadedBytes += bytes.length; }
             state = "DOWNLOADING"; message = "Đang tải các khối còn thiếu";
-            sourceBlocks.computeIfAbsent(peer, ignored -> new AtomicInteger()).incrementAndGet();
             log("Khối " + index + " đã xác minh từ " + peer); return true;
         }
         return false;
@@ -278,7 +320,31 @@ final class DownloadJob {
             createdAt = restoredCreated; completedAt = restoredCompleted; totalDownloadedBytes = restoredBytes;
             activeMillis = restoredTime; failedRequests = restoredFailures; uploadedBlocks.set(restoredUploads);
             sourceBlocks.putAll(restoredSources); events.addAll(restoredEvents);
-        } catch (Exception e) { System.err.println("Skip saved statistics (chunks are retained): " + e.getMessage()); }
+            restoreTelemetry(p);
+        } catch (Exception e) { historyCoverage = "reset-after-invalid"; System.err.println("Skip saved statistics (chunks are retained): " + e.getMessage()); }
+    }
+    // Đọc telemetry riêng để cấu hình cũ/hỏng không làm mất chunk đã xác minh.
+    private void restoreTelemetry(Properties p) {
+        if (!"2".equals(p.getProperty("telemetryVersion"))) { historyCoverage = "legacy-partial"; return; }
+        try {
+            long retries = number(p, "retryRequests", 0), failovers = number(p, "failoverAttempts", 0);
+            long recoveries = number(p, "recoveryCount", 0);
+            var tried = BitSet.valueOf(Base64.getDecoder().decode(p.getProperty("attempted", "")));
+            if (tried.length() > done.length) throw new IOException("Attempt bitmap exceeds manifest");
+            var bytes = new TreeMap<String, Long>(); var failures = new TreeMap<String, Long>();
+            for (String key : p.stringPropertyNames()) {
+                String prefix = key.startsWith("sourceBytes.") ? "sourceBytes." : key.startsWith("sourceFailures.") ? "sourceFailures." : null;
+                if (prefix == null) continue;
+                String peer = Wire.peer(new String(Base64.getUrlDecoder().decode(key.substring(prefix.length())), StandardCharsets.UTF_8));
+                (prefix.equals("sourceBytes.") ? bytes : failures).put(peer, number(p, key, 0));
+            }
+            long sum = 0; for (long value : bytes.values()) sum = Math.addExact(sum, value);
+            if (sum > totalDownloadedBytes) throw new IOException("Source byte totals exceed accepted bytes");
+            String coverage = p.getProperty("historyCoverage", "complete");
+            if (!Set.of("complete", "legacy-partial", "reset-after-invalid", "checkpoint-gap").contains(coverage)) throw new IOException("Invalid history coverage");
+            retryRequests = retries; failoverAttempts = failovers; recoveryCount = recoveries;
+            attempted.or(tried); sourceBytes.putAll(bytes); sourceFailures.putAll(failures); historyCoverage = coverage;
+        } catch (Exception e) { historyCoverage = "reset-after-invalid"; }
     }
     synchronized void checkpoint() throws IOException {
         if (removed) return;
@@ -287,6 +353,12 @@ final class DownloadJob {
         p.setProperty("downloadedBytes", Long.toString(totalDownloadedBytes)); p.setProperty("activeMillis", Long.toString(elapsedMillis()));
         p.setProperty("failedRequests", Long.toString(failedRequests)); p.setProperty("uploadedChunks", Integer.toString(uploadedBlocks.get()));
         sourceBlocks.forEach((peer, n) -> p.setProperty("source." + Base64.getUrlEncoder().withoutPadding().encodeToString(peer.getBytes(StandardCharsets.UTF_8)), Integer.toString(n.get())));
+        p.setProperty("telemetryVersion", "2"); p.setProperty("historyCoverage", historyCoverage);
+        p.setProperty("retryRequests", Long.toString(retryRequests)); p.setProperty("failoverAttempts", Long.toString(failoverAttempts));
+        p.setProperty("recoveryCount", Long.toString(recoveryCount));
+        p.setProperty("attempted", Base64.getEncoder().encodeToString(attempted.toByteArray()));
+        sourceBytes.forEach((peer, n) -> p.setProperty("sourceBytes." + Base64.getUrlEncoder().withoutPadding().encodeToString(peer.getBytes(StandardCharsets.UTF_8)), n.toString()));
+        sourceFailures.forEach((peer, n) -> p.setProperty("sourceFailures." + Base64.getUrlEncoder().withoutPadding().encodeToString(peer.getBytes(StandardCharsets.UTF_8)), n.toString()));
         int i = 0; for (String event : events) p.setProperty("event." + i++, event);
         var out = new ByteArrayOutputStream(); p.store(out, "LAN transfer statistics");
         Wire.atomicWrite(directory.resolve("statistics.properties"), out.toByteArray());
@@ -305,6 +377,38 @@ final class DownloadJob {
         result.put("averageBytesPerSecond", elapsedMillis() == 0 ? 0 : (long)(totalDownloadedBytes * 1000.0 / elapsedMillis()));
         result.put("failedRequests", failedRequests); result.put("scheduler", policy.scheduler());
         result.put("knownAvailabilitySources", knownAvailabilitySources);
+        result.put("observationScope", "Counters cumulative since telemetry-v2; request states current-process");
+        result.put("historyCoverage", historyCoverage); result.put("recoveryCount", recoveryCount);
+        result.put("processRetryRequests", processRetryRequests); result.put("processFailoverAttempts", processFailoverAttempts);
+        result.put("retryRequests", retryRequests); result.put("failoverAttempts", failoverAttempts);
+        result.put("chunkBins", chunkBins());
+        var observed = new TreeSet<String>(peers); observed.addAll(sourceBytes.keySet()); observed.addAll(sourceFailures.keySet()); observed.addAll(sourceBlocks.keySet());
+        result.put("sourceDetails", observed.stream().map(peer -> Map.of(
+                "peer", peer, "bytes", sourceBytes.getOrDefault(peer, 0L),
+                "failures", sourceFailures.getOrDefault(peer, 0L),
+                "state", inFlight.containsValue(peer) ? "REQUESTING" : sourceState.getOrDefault(peer, "UNKNOWN"),
+                "scope", "cumulative-since-telemetry-v2", "stateScope", "current-process",
+                "processBytes", processSourceBytes.getOrDefault(peer, 0L), "processFailures", processSourceFailures.getOrDefault(peer, 0L),
+                "observedAt", sourceObservedAt.getOrDefault(peer, 0L))).toList());
         return result;
     }
+    /** Gộp tối đa 256 ô để tệp lớn không tạo hàng chục nghìn phần tử DOM. */
+    private List<Map<String, Object>> chunkBins() {
+        var bins = new ArrayList<Map<String, Object>>();
+        int step = Math.max(1, (done.length + 255) / 256);
+        for (int from = 0; from < done.length; from += step) {
+            int to = Math.min(done.length, from + step), verified = 0, active = 0, errors = 0, restored = 0;
+            var origins = new TreeSet<String>();
+            for (int i = from; i < to; i++) {
+                if (done[i]) { verified++; if (chunkOrigins.containsKey(i)) origins.add(chunkOrigins.get(i)); }
+                if (inFlight.containsKey(i)) { active++; origins.add(inFlight.get(i)); }
+                if (failed.get(i) && !done[i]) errors++;
+                if (recovered.get(i) && done[i]) restored++;
+            }
+            bins.add(Map.of("from", from, "to", to - 1, "total", to - from, "verified", verified,
+                    "active", active, "failed", errors, "restored", restored, "requestSources", origins));
+        }
+        return bins;
+    }
+
 }

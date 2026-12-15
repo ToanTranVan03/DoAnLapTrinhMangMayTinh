@@ -20,13 +20,23 @@ public final class NetworkExtensionTest {
         var match = Pattern.compile("\"running\":true").matcher(status(node));
         int count = 0; while (match.find()) count++; return count;
     }
+    // TCP port 0 không bảo đảm cùng số cổng UDP còn trống trên máy chạy test.
+    private static LanNode discoveryNode(Path root) throws Exception {
+        String last = "";
+        for (int attempt = 0; attempt < 8; attempt++) {
+            var node = new LanNode("127.0.0.1", 0, root);
+            node.start(); last = status(node);
+            if (last.contains("UDP discovery ready")) return node;
+            node.close();
+        }
+        throw new AssertionError("Could not allocate a TCP/UDP discovery node: " + last);
+    }
     public static void main(String[] args) throws Exception {
         Path root = Files.createTempDirectory(Path.of("target").toAbsolutePath(), "network-extension-");
         System.out.println("Network extension data: " + root);
-        try (var a = new LanNode("127.0.0.1", 0, root.resolve("discovery-a"));
-             var b = new LanNode("127.0.0.1", 0, root.resolve("discovery-b"));
-             var receiver = new LanNode("127.0.0.1", 0, root.resolve("discovery-r"))) {
-            a.start(); b.start(); receiver.start();
+        try (var a = discoveryNode(root.resolve("discovery-a"));
+             var b = discoveryNode(root.resolve("discovery-b"));
+             var receiver = discoveryNode(root.resolve("discovery-r"))) {
             check(status(a).contains("UDP discovery ready"), "UDP listener bound");
             var portList = a.port() + "," + b.port() + "," + receiver.port();
             var found = request(receiver, "/api/discover-peers", Map.of("ports", portList), true);

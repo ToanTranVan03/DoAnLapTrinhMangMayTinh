@@ -1,3 +1,5 @@
+> Cập nhật hiện hành 15/12/2026. Bộ mới đạt 282 assertion, dashboard mạng và slide V3 đã có. Các số kiểm tra trong nội dung dưới ghi theo giai đoạn lịch sử. Xem [tổng kết hiện hành](TONG_KET_HOAN_THIEN_GIUA_KY.md).
+
 # Minh chứng truyền tệp cho báo cáo giữa kỳ
 
 Thời điểm chạy: 2026-12-13T00:44:03.830750500+07:00[Asia/Ho_Chi_Minh].

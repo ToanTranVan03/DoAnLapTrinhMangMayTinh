@@ -134,7 +134,7 @@ Tài liệu tham khảo đã đối chiếu: [MDN – Overview of HTTP](https://
 
 Giao diện chia hai vùng: bên trái cấu hình nguồn và công bố tệp, bên phải danh mục và tiến độ. Luồng thao tác là lưu nguồn, tìm tệp, bắt đầu tải, xem số khối/từng nguồn, tạm dừng/tiếp tục. Nhật ký cho thấy lỗi và nguồn thay thế.
 
-Cụm “phát thảo AI” trong Excel chưa đủ rõ để xác định có phải lỗi gõ “UI” hay yêu cầu AI hỗ trợ. Tài liệu chuẩn bị cả phác thảo UI/kiến trúc và vai trò AI. AI chỉ hỗ trợ quá trình phát triển, không nằm trong luồng byte truyền LAN.
+Theo đối chiếu phần đầu ghi âm, AI có thể hỗ trợ phác giao diện khi chưa có sản phẩm hoàn chỉnh. AI hỗ trợ quá trình phát triển và không nằm trong luồng truyền tệp. Không suy ra yêu cầu đổi kiến trúc hoặc ngày báo cáo từ đoạn âm thanh chưa rõ.
 
 ## Giới hạn và phát triển tiếp
 
@@ -146,3 +146,7 @@ Cụm “phát thảo AI” trong Excel chưa đủ rõ để xác định có p
 Benchmark.java chạy A/B/A+B lặp lại với thư mục và node nhận riêng từng lượt, đo thời gian đến COMPLETED/checkpoint, hash lại độc lập và ghi JSON/CSV. Chỉ tính median so sánh khi có đóng góp thực từ đúng các nguồn; không suy số máy vật lý từ URL. benchmark-lan.ps1 là lệnh tiện dùng cho nhóm.
 
 SharingPreferences.java lưu lựa chọn theo ID và đường dẫn tệp gốc trong sharing.properties. Danh mục và endpoint peer loại tệp đã tắt, kể cả khi có job auto-seed cùng ID. Nội dung ở đường dẫn bị tắt thay đổi không tự làm bật chia sẻ sau khởi động. Công bố lại cùng đường dẫn thay metadata cũ, giữ nguyên tệp. Xem DO_LAN_VA_QUAN_LY_CHIA_SE.md.
+
+## Quan sát mạng bổ sung ngày 15/12/2026
+
+/api/status có network chứa bind/IPv4/events. Mỗi job có chunkBins tối đa 256, sourceDetails, retryRequests và failoverAttempts. Dữ liệu mới theo tiến trình, không phải packet TCP. SourceDetails là kết quả yêu cầu gần nhất, chưa có heartbeat. Xem KIEN_THUC_LAP_TRINH_MANG.md và báo cáo V3.

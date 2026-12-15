@@ -1,6 +1,6 @@
 # Đối chiếu yêu cầu từ Excel
 
-Nguồn đã đọc: `C:\Users\ADMIN\Downloads\detaidoanlaptrinhmang.xlsx`, cả hai sheet. Không chỉnh sửa file nguồn.
+Nguồn đã đọc: `detaidoanlaptrinhmang.xlsx`, cả hai sheet. Không chỉnh sửa file nguồn.
 
 ## Thông tin xác định được
 
@@ -45,3 +45,7 @@ Các nội dung thiết kế, thông số 1 MiB/4 worker, phân công và lịch
 ## Đối chiếu bổ sung từ ghi âm 15/12/2026
 
 Phần đầu nhấn mạnh giải thích công nghệ/giao thức, cơ chế và vị trí áp dụng vào đồ án; không chỉ liệt kê tính năng. Nội dung tóm tắt, mốc thời gian và các câu chưa rõ ở [bảng đối chiếu ghi âm](DOI_CHIEU_GHI_AM_GIUA_KY_2026-12-15.md). Không dùng các đoạn ngày/tháng nhận dạng chưa chắc để đặt lịch báo cáo.
+
+## Bộ hồ sơ hiện hành
+
+Báo cáo và slide V3 đối chiếu cơ chế/code, dashboard và bộ 282 assertion. Xem [tổng kết](TONG_KET_HOAN_THIEN_GIUA_KY.md), [kiến thức mạng](KIEN_THUC_LAP_TRINH_MANG.md), [sơ đồ](SO_DO_HE_THONG.md), [phản biện](CAU_HOI_PHAN_BIEN.md). Phân công/timeline giữ trạng thái đề xuất.

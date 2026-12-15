@@ -12,6 +12,7 @@ final class BandwidthLimiter {
         this.bytesPerSecond = bytesPerSecond;
         tokens = 0; lastNanos = System.nanoTime(); notifyAll();
     }
+    /** Dùng chung token giữa các worker, chờ ngắn để cập nhật chính sách và hủy có thể có hiệu lực. */
     void acquire(int bytes, BooleanSupplier stopped) throws InterruptedException {
         int remaining = bytes;
         while (remaining > 0) {

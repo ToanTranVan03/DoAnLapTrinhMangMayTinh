@@ -48,6 +48,7 @@ final class PeerDiscovery implements AutoCloseable {
         }
         return List.copyOf(ports);
     }
+    /** Tìm tốt nhất có thể qua UDP IPv4. Nonce chỉ ghép lượt tìm, không xác thực peer. */
     static List<String> find(List<Integer> ports, int ownPort) throws IOException {
         var targets = new LinkedHashSet<InetAddress>();
         var local = new HashSet<InetAddress>();

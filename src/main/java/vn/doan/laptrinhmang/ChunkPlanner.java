@@ -13,6 +13,7 @@ final class ChunkPlanner {
     static ChunkPlanner fallback(List<String> peers) {
         return new ChunkPlanner(peers.stream().map(p -> new Source(p, null)).toList());
     }
+    /** Hỏi snapshot song song. Nguồn legacy vẫn được thử nhưng mọi chunk nhận phải kiểm hash. */
     static ChunkPlanner refresh(List<String> peers, Manifest manifest, Wire.Client client,
                                 ExecutorService tasks, BooleanSupplier stopped) throws InterruptedException {
         var queries = new ArrayList<Callable<Source>>();

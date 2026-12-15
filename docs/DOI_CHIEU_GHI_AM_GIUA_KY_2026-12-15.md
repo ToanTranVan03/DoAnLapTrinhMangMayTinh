@@ -2,7 +2,7 @@
 
 ## Phạm vi và độ tin cậy
 
-Nguồn: `C:/Users/ADMIN/Downloads/Thoại 043.m4a`, dài khoảng **15 phút 48 giây**. Đã tạo bản nhận dạng tự động trên toàn bộ file; phần đầu được xử lý lại bằng cách chia đoạn khác và kiểm tra chéo khoảng 00:00–02:05 bằng mô hình đầy đủ hơn. Đây là bản tổng hợp ý nghĩa có mốc thời gian, **không phải biên bản chép nguyên văn đã được người nghe xác nhận từng chữ**.
+Nguồn: `Thoại 043.m4a`, dài khoảng **15 phút 48 giây**. Đã tạo bản nhận dạng tự động trên toàn bộ file; phần đầu được xử lý lại bằng cách chia đoạn khác và kiểm tra chéo khoảng 00:00–02:05 bằng mô hình đầy đủ hơn. Đây là bản tổng hợp ý nghĩa có mốc thời gian, **không phải biên bản chép nguyên văn đã được người nghe xác nhận từng chữ**.
 
 Bản nhận dạng toàn file có nhiều chỗ nhiễu, lặp và nhận sai từ. Những câu tự động sinh không phù hợp ngữ cảnh đã bị loại khỏi kết luận. Phần sau có các trao đổi khó xác định người nói và một số ngày/tháng không rõ; không dùng chúng để tự chốt lịch hay thêm yêu cầu bắt buộc.
 

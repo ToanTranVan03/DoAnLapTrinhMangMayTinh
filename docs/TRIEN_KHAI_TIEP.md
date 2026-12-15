@@ -1,3 +1,5 @@
+> Cập nhật hiện hành 15/12/2026. Bộ mới đạt 282 assertion, dashboard mạng và slide V3 đã có. Các số kiểm tra trong nội dung dưới ghi theo giai đoạn lịch sử. Xem [tổng kết hiện hành](TONG_KET_HOAN_THIEN_GIUA_KY.md).
+
 # Trạng thái triển khai ngày 13/12/2026
 
 **Trạng thái mới nhất:** benchmark nhiều lượt và quản lý chia sẻ đã bổ sung; 262 assertion trong năm bộ kiểm thử. Xem [DO_LAN_VA_QUAN_LY_CHIA_SE.md](DO_LAN_VA_QUAN_LY_CHIA_SE.md). Nội dung bên dưới là các mốc triển khai trước đó.

@@ -1,0 +1,255 @@
+{
+  "pass": true,
+  "bytes": 134217728,
+  "sha256": "731940eba48c2baf7da330c2e28698fc5a5b4c26774aa8e5d1dc60e020e34e3c",
+  "pageErrors": [],
+  "events": [
+    {
+      "at": "2026-12-15T02:12:34.725Z",
+      "event": "Stopped A"
+    },
+    {
+      "at": "2026-12-15T02:12:36.426Z",
+      "event": "Stopped B"
+    }
+  ],
+  "scope": "128 MiB actual transfer on one Windows computer; HTTP fixed ports8081/8082/8083",
+  "https": {
+    "pass": true,
+    "status": 200,
+    "authorized": true,
+    "protocol": "TLSv1.3",
+    "url": "https://localhost:8443/",
+    "scope": "Local self-signed demo. Independent HTTPS client validates certificate and hostname. Isolated screenshot browser uses exact SPKI exception only. No OS trust changes; no mTLS claim."
+  },
+  "screenshots": [
+    {
+      "file": "docs/images/demo/01-tong-quan-node-r-1366.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:06.065Z"
+    },
+    {
+      "file": "docs/images/demo/02-dashboard-mang.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:07.731Z"
+    },
+    {
+      "file": "docs/images/demo/03-cong-bo-tep-node-a.png",
+      "url": "http://localhost:8081/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:09.759Z"
+    },
+    {
+      "file": "docs/images/demo/03a-tep-da-cong-bo.png",
+      "url": "http://localhost:8081/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:11.434Z"
+    },
+    {
+      "file": "docs/images/demo/03b-cong-bo-tep-node-b.png",
+      "url": "http://localhost:8082/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:13.469Z"
+    },
+    {
+      "file": "docs/images/demo/04-tim-node-udp.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:16.494Z"
+    },
+    {
+      "file": "docs/images/demo/04a-ket-qua-udp.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:18.158Z"
+    },
+    {
+      "file": "docs/images/demo/05-danh-sach-nguon.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:20.419Z"
+    },
+    {
+      "file": "docs/images/demo/06-danh-sach-tep.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:22.101Z"
+    },
+    {
+      "file": "docs/images/demo/07-dang-tai-hai-nguon.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:26.259Z"
+    },
+    {
+      "file": "docs/images/demo/08-truc-quan-chunk.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:27.958Z"
+    },
+    {
+      "file": "docs/images/demo/09-dong-gop-tung-nguon.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:29.625Z"
+    },
+    {
+      "file": "docs/images/demo/10-nhat-ky-mang.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:31.297Z"
+    },
+    {
+      "file": "docs/images/demo/01b-tong-quan-1920.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "at": "2026-12-15T02:12:33.012Z"
+    },
+    {
+      "file": "docs/images/demo/07b-dang-tai-1920.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "at": "2026-12-15T02:12:34.700Z"
+    },
+    {
+      "file": "docs/images/demo/11-mat-nguon-a-chuyen-b.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:36.411Z"
+    },
+    {
+      "file": "docs/images/demo/12-mat-hai-nguon-waiting.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:39.207Z"
+    },
+    {
+      "file": "docs/images/demo/13-nguon-b-hoat-dong-lai.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:45.207Z"
+    },
+    {
+      "file": "docs/images/demo/14-restart-may-nhan-phuc-hoi.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:12:47.728Z"
+    },
+    {
+      "file": "docs/images/demo/15-hoan-thanh-sha256.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:13:00.100Z"
+    },
+    {
+      "file": "docs/images/demo/16-chia-se-lai-tu-r.png",
+      "url": "http://localhost:8081/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:13:03.732Z"
+    },
+    {
+      "file": "docs/images/demo/16b-node-r-da-phuc-vu-lai.png",
+      "url": "http://localhost:8083/",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "at": "2026-12-15T02:13:05.460Z"
+    }
+  ],
+  "waiting": {
+    "state": "WAITING",
+    "received": 25165824,
+    "downloadedBytes": 25165824,
+    "sources": {
+      "http://127.0.0.1:8081": 10,
+      "http://127.0.0.1:8082": 14
+    },
+    "recoveryCount": 0
+  },
+  "recovered": {
+    "state": "PAUSED",
+    "received": 33554432,
+    "downloadedBytes": 33554432,
+    "sources": {
+      "http://127.0.0.1:8081": 10,
+      "http://127.0.0.1:8082": 22
+    },
+    "recoveryCount": 1
+  },
+  "completed": {
+    "state": "COMPLETED",
+    "received": 134217728,
+    "downloadedBytes": 134217728,
+    "sources": {
+      "http://127.0.0.1:8081": 10,
+      "http://127.0.0.1:8082": 118
+    },
+    "recoveryCount": 1
+  }
+}

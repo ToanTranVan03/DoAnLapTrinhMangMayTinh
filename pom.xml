@@ -83,6 +83,21 @@
                             <skip>${skipTests}</skip>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>observability-tests</id><phase>test</phase><goals><goal>exec</goal></goals>
+                        <configuration>
+                            <executable>${java.home}/bin/java</executable>
+                            <commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.ObservabilityTest</commandlineArgs>
+                            <classpathScope>test</classpathScope><skip>${skipTests}</skip>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>acceptance-regression-tests</id><phase>test</phase><goals><goal>exec</goal></goals>
+                        <configuration><executable>${java.home}/bin/java</executable>
+                            <commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.AcceptanceRegressionTest</commandlineArgs>
+                            <classpathScope>test</classpathScope><skip>${skipTests}</skip>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

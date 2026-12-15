@@ -1,143 +1,298 @@
-# DoAnLapTrinhMang — LAN Transfer
+# Hệ thống truyền tệp phân tán đa nguồn trong mạng LAN
 
-**Trạng thái 13/12/2026:** đã có tải đa nguồn/phục hồi, HTTPS/mTLS, ưu tiên khối hiếm, giới hạn download tổng, lịch sử, bật/ngừng chia sẻ và benchmark nhiều lượt A/B/A+B. Bộ kiểm thử hiện gồm **262 assertion**. Xem [đo LAN và quản lý chia sẻ](docs/DO_LAN_VA_QUAN_LY_CHIA_SE.md), [điều chỉnh tải/xuất minh chứng](docs/TOI_UU_VA_MINH_CHUNG.md) và [cấu hình HTTPS](docs/TRIEN_KHAI_TIEP.md). Slide V2 là bản trước các phần mới này.
+Đồ án Lập trình mạng máy tính — **Nhóm 1**. Ứng dụng Java cho phép nhiều máy cùng cung cấp một tệp, tải theo khối, kiểm tra SHA-256 và phục hồi khi mất kết nối.
 
-**Nhóm 1: Xây dựng hệ thống truyền tệp phân tán đa nguồn trong mạng LAN có khả năng phục hồi khi mất kết nối.**
+**Phiên bản hiện hành:** báo cáo Word V3, PowerPoint V3 **22 slide**, **13 sơ đồ SVG**, **45 câu phản biện** và **15 câu trọng tâm**. Kết quả kiểm thử được ghi trong [biên bản nghiệm thu](docs/NGHIEM_THU_DO_AN_GIUA_KY.md) và [kiểm tra sản phẩm](docs/KET_QUA_KIEM_TRA_SAN_PHAM_VA_DEMO.md).
 
-**Bản cập nhật 13/12:** tìm node qua UDP IPv4, chia sẻ khối khi đang tải, tự làm nguồn khi hoàn tất, dọn khối tạm có kiểm tra hash và giới hạn 4 phiên cả khi tiếp tục. Xem [chi tiết phần mã bổ sung](docs/BO_SUNG_MANG_PHAN_TAN.md).
+## Thành viên
 
-Thành viên theo Excel: Trần Văn Toàn, Dương Gia Huy, Nguyễn Chí Tú, Nguyễn Dương Trường Vũ.
+| Thành viên | Nhóm |
+|---|---|
+| Trần Văn Toàn | 1 |
+| Dương Gia Huy | 1 |
+| Nguyễn Chí Tú | 1 |
+| Nguyễn Dương Trường Vũ | 1 |
 
-## Mở bằng NetBeans và VS Code
+Phân công và timeline trong [kế hoạch nhóm](docs/KE_HOACH_NHOM.md) là đề xuất cần nhóm xác nhận, không phải bằng chứng đóng góp cá nhân.
 
-**Cùng một thư mục, cùng một project Maven.** NetBeans: File → Open Project → chọn `D:\DoAnLapTrinhMang`, rồi F6. VS Code: Open Folder cùng thư mục, rồi F5. Cả hai chạy `vn.doan.laptrinhmang.Main`, dùng Java 21+ và chung thư mục `data/`. Dừng phiên ở IDE này trước khi chạy IDE kia để không trùng cổng 8080.
+## Mục tiêu và phạm vi
 
-Xem [hướng dẫn mở project ở cả hai IDE](docs/MO_BANG_NETBEANS_VSCODE.md). `nbactions.xml` cấu hình Run/Debug cho NetBeans; `.vscode/launch.json` cấu hình chạy cho VS Code. Các chức năng và slide vẫn giữ nguyên.
+- Tận dụng nhiều nguồn có cùng nội dung để truyền tệp trong LAN.
+- Giữ các khối đã xác minh khi nguồn mất kết nối; tiếp tục sau khi nguồn hoạt động lại.
+- Giải thích và minh chứng vai trò TCP, UDP, HTTP, HTTPS/TLS trong mã nguồn.
+- Cung cấp giao diện quan sát tiến độ, đóng góp nguồn và nhật ký để báo cáo giữa kỳ.
 
-## Chạy nhanh trong VS Code
+Đã chạy kiểm thử tự động và demo ba tiến trình trên **cùng máy Windows (loopback)**. **Chưa nghiệm thu LAN nhiều máy, chưa có capture Wireshark thực tế**. Không dùng số đo loopback để kết luận hiệu năng LAN.
 
-Cần **JDK 21 trở lên**. Script tìm JDK qua `JAVA_HOME`, đường dẫn `javac` hoặc thư mục `C:\Program Files\Java`; lệnh chạy JAR cần `java` trong PATH. Không cần thư viện Java ngoài, Maven, cơ sở dữ liệu hay Internet để build và chạy.
+## Kiến trúc hệ thống
 
-Mở Terminal PowerShell tại thư mục project:
+Mỗi node vừa là nguồn vừa là máy nhận. Không có tracker trung tâm. Các nguồn có cùng ID SHA-256 được gộp; máy nhận tải những khối còn thiếu và có thể chia sẻ khối hợp lệ cho node khác.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-java -jar target/lan-transfer.jar
-```
+~~~mermaid
+flowchart LR
+    A["Node A — nguồn tệp"] -->|"HTTP hoặc HTTPS: manifest / availability / chunk"| R["Node R — nhận, xác minh, checkpoint"]
+    B["Node B — cùng ID SHA-256"] -->|"HTTP hoặc HTTPS: khối dữ liệu"| R
+    A -. "UDP discovery IPv4" .-> R
+    B -. "UDP discovery IPv4" .-> R
+    R -->|"Chia sẻ lại khối hoặc tệp hoàn tất"| P["Node nhận tiếp theo"]
+    U["Trình duyệt tại máy chạy node"] -->|"API quản trị qua loopback"| R
+~~~
 
-Mở **http://localhost:8080** trên chính máy vừa chạy. `ExecutionPolicy Bypass` ở lệnh trên chỉ áp dụng cho tiến trình build, không thay đổi cấu hình hệ thống. Có thể dùng **Terminal → Run Build Task** trong VS Code. F5 chạy cấu hình Java khi đã cài Java Extension Pack.
+Xem [13 sơ đồ hệ thống](docs/SO_DO_HE_THONG.md), [bản SVG](docs/diagrams/README.md) và [đối chiếu giao thức với code](docs/DOI_CHIEU_GIAO_THUC_VA_CODE.md).
 
-Trước khi build lại, dừng các node đang chạy bằng Ctrl+C. Windows có thể khóa JAR khi Java đang sử dụng. Chỉ chạy một lượt build trong cùng project tại một thời điểm.
+## Công nghệ và giao thức mạng
 
-Các tham số:
+| Thành phần | Vai trò |
+|---|---|
+| Java 21+, Maven | Mã nguồn, đóng gói và chạy kiểm thử |
+| JDK HttpServer / HttpsServer | HTTP/HTTPS server của từng node |
+| HttpURLConnection / HttpsURLConnection | Client lấy danh mục, manifest và khối |
+| TCP | Luồng byte tin cậy cho HTTP/HTTPS; hệ điều hành xử lý handshake và truyền lại |
+| UDP IPv4 / DatagramSocket | Tìm node qua broadcast và loopback, ghép phản hồi bằng nonce |
+| TLS / mTLS, PKCS12 | Mã hóa, xác minh chứng thư máy chủ; tùy chọn chứng thư khách |
+| SHA-256 | Định danh nội dung, xác minh từng khối và toàn tệp |
+| HTML, CSS, JavaScript | Giao diện chạy trong trình duyệt, không cần npm |
+| PowerShell | Build, demo, benchmark và cấu hình TLS trên Windows |
 
-```powershell
-java -jar target/lan-transfer.jar --port 8081 --data demo-data/source-a --bind 0.0.0.0
-```
-
-- `--port`: cổng HTTP, mặc định 8080.
-- `--data`: thư mục dữ liệu riêng cho mỗi node, mặc định `data`.
-- `--bind`: địa chỉ lắng nghe, mặc định `0.0.0.0` cho LAN. Dùng `127.0.0.1` khi chỉ demo một máy.
-- Dừng node bằng Ctrl+C. Mỗi node chỉ chạy một tiến trình trên cùng thư mục dữ liệu.
-
-## Demo ba node trên một máy
-
-Cách chuẩn bị nhanh, gồm tệp mẫu và cấu hình nguồn:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1
-```
-
-Mở URL node R được in ra; trong terminal bấm A/B để tắt hoặc mở lại nguồn, R để tắt/mở lại máy nhận, Q để dừng demo. Xem [báo cáo tổng hợp giữa kỳ](docs/BAO_CAO_GIUA_KY.md) để trình bày cơ chế và đối chiếu yêu cầu. Nếu muốn tự mở từng terminal, làm theo các bước dưới đây.
-
-Mở ba terminal, chạy lần lượt:
-
-```powershell
-java -jar target/lan-transfer.jar --port 8081 --data demo-data/source-a
-java -jar target/lan-transfer.jar --port 8082 --data demo-data/source-b
-java -jar target/lan-transfer.jar --port 8083 --data demo-data/receiver
-```
-
-1. Mở `http://localhost:8081` và `http://localhost:8082`. Công bố cùng một tệp bằng đường dẫn tuyệt đối. Có thể dùng hai bản sao ở hai vị trí khác nhau, miễn nội dung giống nhau.
-2. Mở `http://localhost:8083`, nhập hai nguồn, mỗi nguồn một dòng:
-
-   ```text
-   http://127.0.0.1:8081
-   http://127.0.0.1:8082
-   ```
-
-3. Nhấn **Lưu nguồn → Tìm tệp → Tải tệp**. Xem số khối do từng nguồn cung cấp và nhật ký.
-4. Tệp đã xác minh nằm trong `demo-data/receiver/downloads/`. Tên có tiền tố 12 ký tự SHA-256 để phân biệt tệp trùng tên.
-
-Loopback rất nhanh. Để quan sát việc ngắt nguồn bằng tay, dùng tệp lớn vừa dung lượng đĩa. Bộ kiểm thử tự động có nguồn chậm giả lập để kiểm tra gián đoạn ổn định.
-
-## Chạy trên các máy trong LAN
-
-Copy project hoặc JAR sang từng máy có JDK 21+. Hai máy nguồn công bố **cùng nội dung tệp**. Máy nhận nhập địa chỉ thật, ví dụ `http://192.168.1.10:8080` và `http://192.168.1.11:8080`. Dùng `ipconfig` để xem IPv4 của máy nguồn. Nếu Windows hỏi quyền Firewall, cho phép Java trên mạng Private đang dùng; không cần tắt Firewall. Các máy cần liên lạc được cùng mạng, không bật client isolation.
-
-Giao diện điều khiển chỉ mở tại `localhost` của từng máy. Các endpoint `/peer/*` phục vụ dữ liệu cho LAN. Nhấn **Tìm tệp** để cập nhật danh sách; có thể nhấn **Tìm node** để khám phá qua UDP IPv4 trên các cổng đã chọn, hoặc nhập IP thủ công.
+Ứng dụng **không tự lập trình TCP handshake**. Khối 1 MiB là đơn vị của ứng dụng, không phải một gói TCP.
 
 ## Chức năng đã triển khai
 
-- Một node vừa cung cấp tệp vừa tải tệp, không cần tracker trung tâm.
-- Khối đã xác minh tự được chia sẻ, kể cả khi chưa đủ tệp hoặc đang tạm dừng tải. Tệp hoàn tất tự làm nguồn.
-- Tìm node qua UDP IPv4 theo các cổng đã chọn, hoặc nhập URL thủ công.
-- Nút Dọn khối tạm kiểm tra lại hash tệp hoàn tất trước khi xóa chunk; node vẫn chia sẻ từ tệp hoàn tất.
-- Danh mục, manifest định danh bằng SHA-256 toàn tệp, tên Unicode, kích thước, SHA-256 từng khối 1 MiB.
-- Gộp các nguồn có cùng ID, tải tối đa 4 khối song song mỗi phiên. Mặc định ưu tiên khối ít bản sao, luân phiên giữa các nguồn đang có khối; có chế độ theo thứ tự để so sánh.
-- Timeout kết nối 2 giây, timeout đọc 6 giây. Nguồn lỗi hoặc khối sai sẽ chuyển sang nguồn kế tiếp.
-- Khi tất cả nguồn lỗi, giữ các khối đúng và thử lại sau 2 giây. Khi nguồn trở lại, tự tải tiếp.
-- Tạm dừng, tiếp tục. Sau khi tắt/mở lại node, khôi phục phiên ở trạng thái tạm dừng và kiểm tra lại các khối trên đĩa.
-- Ghép và kiểm tra SHA-256 toàn tệp trước khi công bố hoàn tất. Hỗ trợ cả tệp rỗng và khối cuối ngắn.
-- Nhật ký, đóng góp nguồn, tổng byte và thời gian hoạt động được lưu qua lần khởi động; UI hiển thị cả tốc độ lần chạy hiện tại và tốc độ trung bình đã lưu.
-- API quản trị chỉ loopback, kiểm tra Host và token theo lần chạy. Peer không nhận đường dẫn tệp tùy ý.
+- Công bố tệp, gộp nhiều nguồn theo SHA-256, tìm tệp và tìm node bằng **UDP Discovery**.
+- Tải đa nguồn, tối đa 4 worker mỗi phiên; khối 1 MiB, khối cuối có thể ngắn hơn.
+- Lịch rarest-first và round-robin; giới hạn tổng băng thông tải của node.
+- **Checkpoint, Resume, Failover**; trạng thái WAITING khi thiếu nguồn; kiểm tra lại khối trên đĩa sau restart.
+- Tạm dừng, tiếp tục, hủy, xóa phiên; giữ tệp nguồn và tệp đầu ra theo quy tắc bảo vệ.
+- Chia sẻ khối đang có, tự làm nguồn sau hoàn tất, dọn khối tạm sau khi kiểm tra tệp cuối.
+- **Dashboard mạng**, thông tin cổng/bind/IP, HTTP/TLS và quan sát yêu cầu nguồn.
+- **Chunk Visualization**, bảng byte/lỗi/đóng góp từng nguồn, lọc nhật ký.
+- Lưu thống kê tích lũy qua restart; tách biệt số liệu tiến trình hiện tại và lịch sử.
+- HTTPS và tùy chọn mTLS, kiểm tra trust/hostname, không tự hạ xuống HTTP.
+- Quản trị giới hạn ở loopback, kiểm tra Host và token theo lần chạy.
 
-## Kiểm thử
+## Giao diện thực tế
 
-Để chạy kiểm thử và sinh minh chứng đo một nguồn/hai nguồn:
+Các ảnh dưới đây chụp từ ứng dụng Java đang chạy, không phải mockup. Phiên demo dùng tệp 128 MiB, ba tiến trình trên cùng máy. [Toàn bộ 23 ảnh và phạm vi chụp](docs/images/demo/README.md).
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\midterm-check.ps1
-```
+**Tổng quan node R**
 
-Bảng đo nằm ở `docs/MINH_CHUNG_THUC_NGHIEM.md` và CSV cùng tên. Số liệu là loopback cùng máy, không phải benchmark LAN thật. Dừng các node dùng JAR trước khi lệnh này build lại.
+![Giao diện tổng quan node R](docs/images/demo/01-tong-quan-node-r-1366.png)
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
-```
+**Dashboard thông tin mạng**
 
-Kiểm thử chạy các HTTP server thật trên cổng loopback tạm: tải hai nguồn, hỏng dữ liệu, mất toàn bộ nguồn, phục hồi, khởi động lại, sửa khối lưu bị hỏng, tệp rỗng, tên Unicode, giới hạn chỉ số khối và bảo vệ API. Dữ liệu kiểm thử nằm trong `target/integration-*`, không đụng đến tệp của người dùng. Đây là kiểm thử cùng máy; cần chạy thêm trên LAN thật trước buổi báo cáo.
+![Dashboard mạng](docs/images/demo/02-dashboard-mang.png)
 
-## Tài liệu giữa kỳ
+**Tệp tìm được từ hai nguồn**
 
-- `docs/BAO_CAO_GIUA_KY.md`: báo cáo tổng hợp, các mục D1 và phần còn cần xác nhận.
-- `docs/BO_SUNG_MANG_PHAN_TAN.md`: giao thức discovery và chức năng chia sẻ phần tệp, auto-seed, dọn chunk.
-- `docs/MINH_CHUNG_THUC_NGHIEM.md`: kết quả đo thực tế khi chạy `midterm-check.ps1`.
-- `docs/PHIEU_KIEM_THU_LAN.md`: mẫu ghi kết quả khi chạy trên các máy LAN thật.
+![Danh mục tệp](docs/images/demo/06-danh-sach-tep.png)
 
-- `docs/YEU_CAU_GIUA_KY.md`: đối chiếu từng ý trong Excel và phạm vi.
-- `docs/THIET_KE.md`: kiến trúc, giao thức, thuật toán, HTTPS và giới hạn.
-- `docs/KICH_BAN_DEMO.md`: các bước báo cáo, câu hỏi và trả lời gợi ý.
-- `docs/KE_HOACH_NHOM.md`: phân công, timeline đề xuất để nhóm điều chỉnh.
-- `docs/KET_QUA_KIEM_THU.md`: kết quả kiểm thử và phạm vi đã/chưa xác nhận.
-- `docs/slides/`: bộ slide trình bày giữa kỳ.
+**Lưới khối đang truyền**
 
-## Cấu trúc mã
+![Trực quan hóa chunk](docs/images/demo/08-truc-quan-chunk.png)
 
-```text
-src/main/java/vn/doan/laptrinhmang/
-  Main.java          Điểm vào, tham số dòng lệnh
-  LanNode.java       HTTP server, công bố tệp, khám phá qua IP, API
-  Manifest.java      Metadata và SHA-256
-  DownloadJob.java   Tải đa nguồn, lưu khối, phục hồi và ghép tệp
-  Wire.java          HTTP client, JSON, ghi nguyên tử
-  PeerDiscovery.java UDP IPv4 tìm node theo cổng
-src/main/resources/web/index.html   Giao diện không phụ thuộc CDN
-src/test/java/.../IntegrationTest.java
-```
+**Đóng góp thực tế của từng nguồn**
 
-`pom.xml` giữ cấu trúc Maven cho VS Code. Máy hiện tại có JDK; script `build.ps1` là cách build được dùng để kiểm chứng, không cần tải Maven/plugin.
+![Đóng góp hai nguồn](docs/images/demo/09-dong-gop-tung-nguon.png)
+
+**Mất cả hai nguồn và chờ phục hồi**
+
+![WAITING khi mất nguồn](docs/images/demo/12-mat-hai-nguon-waiting.png)
+
+**Khôi phục sau restart máy nhận**
+
+![Checkpoint sau restart](docs/images/demo/14-restart-may-nhan-phuc-hoi.png)
+
+Ảnh HTTPS nằm trong thư viện demo. Chứng chỉ demo tự ký; trình duyệt chụp dùng hồ sơ tạm với ngoại lệ đúng SPKI của chứng chỉ, đồng thời một client độc lập đã xác minh trust và hostname. Ảnh không chứng minh Windows đã tin cậy chứng chỉ hoặc mTLS đã được bật.
+
+## Cấu trúc thư mục
+
+~~~text
+.
+├── src/main/java/vn/doan/laptrinhmang/  # 13 lớp Java
+├── src/main/resources/web/             # Giao diện trình duyệt
+├── src/test/java/                      # 7 chương trình kiểm thử
+├── .vscode/                            # Cấu hình VS Code
+├── docs/                               # Báo cáo và hướng dẫn
+│   ├── diagrams/                       # 13 sơ đồ SVG
+│   ├── images/demo/                    # 23 ảnh ứng dụng thật
+│   └── slides/                         # PPTX/HTML V3 và bản cũ
+├── pom.xml
+├── nbactions.xml
+├── build.ps1
+├── run.ps1
+├── demo-control.ps1
+├── demo.ps1
+├── benchmark-lan.ps1
+└── setup-tls.ps1
+~~~
+
+Các thư mục runtime như target/, data/, data-*/, demo-data/, .build/, .tls/ và benchmark-results/ được Git bỏ qua. Không cần mang dữ liệu demo hay JAR từ máy cũ sang để build.
+
+## Yêu cầu môi trường
+
+- **JDK đầy đủ 21 trở lên**, có java, javac, jar; dùng JDK 21 để tái lập phiên kiểm tra.
+- Windows PowerShell để dùng các script .ps1; trình duyệt hiện đại.
+- NetBeans hỗ trợ Maven hoặc VS Code với **Extension Pack for Java** nếu chạy bằng IDE.
+- Maven khi dùng quy trình Maven; lần đầu có thể cần Internet để tải plugin.
+- Không có phụ thuộc thư viện Java ngoài JDK. Quy trình build.ps1 không cần Maven hay npm.
+
+Clone repository rồi mở terminal tại thư mục chứa pom.xml:
+
+~~~powershell
+git clone https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh.git
+cd DoAnLapTrinhMangMayTinh
+~~~
+
+## Chạy bằng NetBeans
+
+1. File → Open Project → chọn thư mục chứa pom.xml.
+2. Cấu hình JDK 21+ nếu IDE yêu cầu.
+3. Run Project / **F6**, lớp chạy **vn.doan.laptrinhmang.Main**.
+4. Mở http://localhost:8080 trên chính máy chạy node.
+
+nbactions.xml có cấu hình Run/Debug. Không chạy Benchmark.java như ứng dụng chính: chương trình benchmark cần tham số nguồn và ID tệp.
+
+## Chạy bằng VS Code
+
+1. File → Open Folder → chọn repository.
+2. Cài Extension Pack for Java, chờ Java import project.
+3. Run and Debug → chọn **LAN Transfer :8080** → **F5**.
+4. Nếu NetBeans đã giữ 8080, dùng **LAN Transfer :8084 (song song NetBeans)** với kho data-vscode riêng.
+
+Cùng một thư mục mã nguồn có thể mở ở cả hai IDE. Mỗi tiến trình cần cổng và kho dữ liệu riêng. Lỗi Address already in use nghĩa là cổng đã có tiến trình khác, không phải lỗi biên dịch.
+
+## Chạy bằng PowerShell
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+java -jar target/lan-transfer.jar --port 8080 --bind 127.0.0.1 --data data
+~~~
+
+Mở http://127.0.0.1:8080. Dừng bằng Ctrl+C. Bypass chỉ áp dụng cho tiến trình PowerShell được gọi, không thay đổi chính sách toàn hệ thống.
+
+| Tham số | Ý nghĩa |
+|---|---|
+| --port | Cổng HTTP/HTTPS, mặc định 8080 |
+| --data | Kho riêng của node, mặc định data |
+| --bind | Địa chỉ lắng nghe; mặc định 0.0.0.0, dùng 127.0.0.1 khi demo cùng máy |
+
+Dừng node trước khi clean build vì Windows có thể khóa JAR. Không để hai tiến trình dùng chung một kho dữ liệu.
+
+## Demo ba node trên cùng máy
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo-control.ps1 -Action Start
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo-control.ps1 -Action Status
+~~~
+
+| Node | URL | Vai trò |
+|---|---|---|
+| A | http://127.0.0.1:8081 | Nguồn thứ nhất |
+| B | http://127.0.0.1:8082 | Nguồn thứ hai |
+| R | http://127.0.0.1:8083 | Máy nhận |
+
+Lần đầu script tạo tệp ngẫu nhiên 128 MiB, hai bản sao cùng nội dung trong demo-data/product-live, công bố A/B, lưu hai nguồn cho R và đặt 1024 KiB/s, round-robin. R chưa tự tải: mở R → **Tìm tệp → Tải tệp**.
+
+~~~powershell
+# Thực hiện khi còn thiếu khối:
+powershell -ExecutionPolicy Bypass -File .\demo-control.ps1 -Action StopA
+powershell -ExecutionPolicy Bypass -File .\demo-control.ps1 -Action StopB
+powershell -ExecutionPolicy Bypass -File .\demo-control.ps1 -Action StartB
+# Tạm dừng trên UI trước khi minh họa restart:
+powershell -ExecutionPolicy Bypass -File .\demo-control.ps1 -Action RestartR
+# Dừng cả ba node:
+powershell -ExecutionPolicy Bypass -File .\demo-control.ps1 -Action Stop
+~~~
+
+Start lại giữ nguyên dữ liệu. Xem [18 bước demo, lời thuyết trình và xử lý lỗi](docs/HUONG_DAN_DEMO_TUNG_BUOC.md). Script chỉ dừng tiến trình có PID, thời điểm tạo và đường dẫn khớp phiên đã quản lý.
+
+## Chạy trên LAN nhiều máy
+
+1. Chuẩn bị hai máy nguồn và một máy nhận, cùng mạng, JDK 21+.
+2. Trên mỗi máy chạy node với --bind 0.0.0.0 và kho dữ liệu riêng.
+3. Cho phép đúng cổng TCP/UDP trên mạng Private khi cần; không tắt toàn bộ firewall.
+4. Hai nguồn công bố cùng nội dung tệp. Máy nhận dùng Tìm node hoặc nhập URL IP nguồn, mỗi URL một dòng.
+5. Bảng quản trị mở bằng localhost trên chính từng máy; peer API mới phục vụ LAN.
+6. Đo lại hash, failover và tốc độ theo [hướng dẫn ba máy Windows](docs/HUONG_DAN_LAN_BA_MAY_WINDOWS.md), ghi [phiếu kiểm thử](docs/PHIEU_KIEM_THU_LAN.md).
+
+Đây là hướng dẫn triển khai; **chưa có kết quả nghiệm thu LAN vật lý** trong repository.
+
+## HTTPS và mTLS
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\setup-tls.ps1 -NodeName demo
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Port 8443 -Data data-https -TlsKeyStore .tls/demo/node.p12 -TlsTrustStore .tls/demo/trusted.p12
+~~~
+
+Script hỏi mật khẩu ẩn hoặc đọc LAN_TLS_PASSWORD trong môi trường terminal. Không ghi mật khẩu vào code, command history hay repository. Chỉ trao đổi chứng thư công khai node.cer; không chia sẻ node.p12.
+
+- Mở https://localhost:8443. Chứng chỉ tự ký cần được kiểm tra fingerprint và cấu hình tin cậy phù hợp.
+- Nhiều máy cần SAN đúng IP/DNS, kho khóa riêng từng node và truststore chứa chứng thư peer đã xác minh.
+- Thêm **-MutualTls** cho run.ps1 khi cần xác thực chứng thư khách. Trình duyệt cũng cần chứng thư khách phù hợp.
+- Client Java giữ kiểm tra trust và hostname; node HTTPS không nhận danh sách nguồn HTTP.
+
+Xem [cấu hình TLS/mTLS và vòng đời phiên](docs/TRIEN_KHAI_TIEP.md). Các ca trust sai, hostname sai và thiếu/sai chứng thư khách được kiểm thử tự động trên loopback; triển khai chứng thư trên các máy thật vẫn cần xác minh.
+
+## Kiểm thử và benchmark
+
+~~~powershell
+# Clean build và kiểm thử Maven:
+mvn clean package
+# Hoặc build JDK trực tiếp và chạy đủ 7 chương trình:
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test
+~~~
+
+| Bộ kiểm thử | Assertion |
+|---|---:|
+| IntegrationTest | 35 |
+| NetworkExtensionTest | 55 |
+| SecurityLifecycleTest | 47 |
+| TransferOptimizationTest | 66 |
+| DeploymentTest | 59 |
+| ObservabilityTest | 20 |
+| AcceptanceRegressionTest | 60 |
+| **Tổng** | **342** |
+
+Assertion không tương đương 342 ca kiểm thử độc lập. Một trial benchmark cố ý lỗi trong DeploymentTest được dùng để kiểm tra báo cáo thất bại; kết luận suite và exit code mới xác định lượt kiểm thử đạt.
+
+Benchmark riêng, sau khi A/B công bố cùng tệp:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\benchmark-lan.ps1 -SourceA http://127.0.0.1:8081 -SourceB http://127.0.0.1:8082 -FileId <SHA256_TEP> -Runs 3
+~~~
+
+Thay <SHA256_TEP> bằng ID thật từ giao diện. Công cụ chạy A/B/A+B, receiver riêng mỗi trial, kiểm tra hash độc lập và xuất JSON/CSV. [Kết quả nghiệm thu](docs/KET_QUA_BENCHMARK_NGHIEM_THU.json) có 9/9 lượt đạt trên loopback với mẫu 3 MiB + 17 byte. Đây không phải kết quả hiệu năng LAN và không chứng minh đa nguồn luôn nhanh hơn.
+
+Demo UI 128 MiB kiểm chứng mất nguồn, phục hồi và chia sẻ lại: [minh chứng](docs/MINH_CHUNG_DEMO_SAN_PHAM.json).
+
+## Tài liệu báo cáo hiện hành
+
+| Nội dung | Tài liệu |
+|---|---|
+| Mục lục đầy đủ và phiên bản | [docs/README.md](docs/README.md) |
+| Báo cáo giữa kỳ | [Word V3](docs/BAO_CAO_GIUA_KY_V3.docx), [Markdown](docs/BAO_CAO_GIUA_KY.md) |
+| Bộ trình bày 22 slide | [PowerPoint V3](docs/slides/BAO_CAO_GIUA_KY_V3.pptx), [HTML offline](docs/slides/BAO_CAO_GIUA_KY_V3.html) |
+| Thuyết trình | [Kịch bản V3](docs/slides/KICH_BAN_THUYET_TRINH_V3.md) |
+| Demo | [Hướng dẫn từng bước](docs/HUONG_DAN_DEMO_TUNG_BUOC.md) |
+| LAN ba máy | [Windows LAN](docs/HUONG_DAN_LAN_BA_MAY_WINDOWS.md) |
+| Capture gói tin | [Wireshark](docs/HUONG_DAN_WIRESHARK.md) |
+| Kiến thức mạng | [TCP, UDP, HTTP, TLS và phục hồi](docs/KIEN_THUC_LAP_TRINH_MANG.md) |
+| Giải thích mã | [Source code](docs/GIAI_THICH_SOURCE_CODE.md), [giao thức và vị trí code](docs/DOI_CHIEU_GIAO_THUC_VA_CODE.md) |
+| Phản biện | [45 câu](docs/CAU_HOI_PHAN_BIEN.md), [15 câu trọng tâm](docs/15_CAU_HOI_QUAN_TRONG_NHAT.md) |
+| Nghiệm thu | [Biên bản](docs/NGHIEM_THU_DO_AN_GIUA_KY.md), [kiểm tra trực tiếp](docs/KET_QUA_KIEM_TRA_SAN_PHAM_VA_DEMO.md) |
+| Minh họa | [Ảnh thật](docs/images/demo/README.md), [13 sơ đồ SVG](docs/diagrams/README.md) |
+
+Giữ các bản V1/V2 và V3 trước nghiệm thu làm lịch sử; dùng V3 ở đường dẫn hiện hành phía trên. Tệp HTML cần tải cùng thư mục ảnh và giữ cấu trúc tương đối để xem offline.
 
 ## Giới hạn hiện tại
 
-HTTP mặc định truyền rõ. Có thể bật HTTPS/TLS và mTLS tùy chọn bằng cấu hình chứng thư/truststore, xem `docs/TRIEN_KHAI_TIEP.md`. SHA-256 giúp phát hiện dữ liệu không khớp manifest, không xác minh danh tính người gửi. Chỉ chia sẻ tệp phù hợp trên LAN tin cậy. Khối và bản ghép chiếm thêm dung lượng: nên còn ít nhất 2 lần kích thước tệp ở máy nhận, cộng các tệp hoàn tất cũ. Tệp nguồn phải ổn định khi chia sẻ. Giới hạn 100 GiB/tệp, 16 nguồn cấu hình, danh mục khám phá tối đa 500 ID/nguồn. Đã chia sẻ khối tải dở và có nút dọn khối tạm sau khi kiểm tra tệp hoàn tất. Đã có hủy/xóa phiên, giữ tệp hoàn tất; chưa đo tốc độ trên LAN thực. Tránh sửa trực tiếp dữ liệu `transfers/` khi ứng dụng đang chạy.
+- Chưa nghiệm thu LAN nhiều máy, firewall/broadcast thực, capture Wireshark, máy chiếu và reboot/mất điện.
+- Word V3 đã kiểm tra cấu trúc và ảnh nhúng; chưa kiểm tra từng trang bằng Word/LibreOffice. PowerPoint V3 đã render và kiểm tra bố cục, chưa chạy trình chiếu desktop Office.
+- UDP discovery không xác thực; dùng TLS để xác minh kết nối dữ liệu khi cần.
+- Số liệu nguồn phản ánh yêu cầu gần nhất, không phải heartbeat hay bảo đảm nguồn đang online.
+- Tốc độ UI là trung bình phiên; thống kê/chunk chưa có transaction/fsync chung nên crash có thể mất phần đuôi lịch sử. historyCoverage đánh dấu giới hạn dữ liệu cũ.
+- Chưa có phân quyền từng tệp, CA/thu hồi chứng thư, NAT traversal hay tracker Internet.
+
+## Hướng phát triển
+
+Kiểm thử LAN ba máy và capture TCP/UDP trước; sau đó đo nhiều kích thước tệp, đánh giá lịch tải và nghẽn cổ chai. Các hướng tiếp theo gồm quản lý quota, giới hạn upload, heartbeat nguồn, lưu nguồn gốc khối bền vững và quản lý chứng thư. Không xem các hướng này là chức năng đã hoàn thành.

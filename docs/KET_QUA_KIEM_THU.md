@@ -1,3 +1,7 @@
+> Bản nghiệm thu mới đạt 342 assertion, có thống kê tích lũy và Word V3 kiểm tra cấu trúc. Các kết quả 282/329 bên dưới là mốc trước. Xem [nghiệm thu hiện hành](NGHIEM_THU_DO_AN_GIUA_KY.md).
+
+> Cập nhật hiện hành 15/12/2026. Bộ mới đạt 282 assertion, dashboard mạng và slide V3 đã có. Các số kiểm tra trong nội dung dưới ghi theo giai đoạn lịch sử. Xem [tổng kết hiện hành](TONG_KET_HOAN_THIEN_GIUA_KY.md).
+
 # Kết quả kiểm thử bản giữa kỳ
 
 ## Đợt benchmark và quản lý chia sẻ — 13/12/2026

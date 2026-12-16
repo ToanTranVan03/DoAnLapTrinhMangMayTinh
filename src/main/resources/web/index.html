@@ -1292,6 +1292,18 @@
     .node-mark { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:6px;
       background:var(--node-color,#334155); color:white; font-weight:750; font-size:14px }
     #online:has(.node-mark) { padding:4px 10px 4px 5px }
+    .file-choice {
+      display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+      padding:20px; margin:18px 0; background:var(--bg);
+      border:1px dashed var(--line); border-radius:14px;
+    }
+    #pickFile { background:var(--card); color:var(--acc); border:1px solid var(--acc); gap:9px }
+    #pickFile:hover { background:var(--pale) }
+    .picked { flex:1 1 220px; min-width:0; display:grid; gap:5px; overflow-wrap:anywhere }
+    .picked strong { font-size:16px; color:var(--fg) }
+    .picked small, #pickNote { color:var(--sub); font-size:14px }
+    #shareForm .actions { align-items:center; gap:14px; flex-wrap:wrap }
+    #shareForm button:disabled { opacity:.62; cursor:not-allowed }
   </style>
   <aside>
     <div class="brand"><i data-i="logo"></i><span>LAN Transfer<small>NHÓM 6</small></span></div>
@@ -1349,11 +1361,23 @@
           </section>
           <section data-pages="3">
             <h2>Chia sẻ tệp</h2>
-            <p>Nhập đường dẫn tuyệt đối trên máy chạy node. Tệp giữ nguyên vị trí.</p>
+            <p>Chọn tệp trên máy này. Tệp gốc được giữ nguyên tại vị trí hiện tại.</p>
             <form id="shareForm">
-              <label for="path">Đường dẫn tệp</label
-              ><input id="path" placeholder="D:\TaiLieu\video.mp4" required />
-              <div class="actions"><button>Công bố tệp</button></div>
+              <div class="file-choice">
+                <button type="button" id="pickFile" class="secondary">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19h16l3-8H6z"/></svg>
+                  <span>Chọn tệp</span>
+                </button>
+                <div class="picked" aria-live="polite">
+                  <strong id="pickedName">Chưa chọn tệp</strong>
+                  <small id="pickedMeta">Hỗ trợ mọi định dạng, tối đa 100 GiB.</small>
+                </div>
+              </div>
+              <label for="path">Đường dẫn tệp trên máy này</label>
+              <input id="path" placeholder="Chọn tệp ở trên hoặc nhập đường dẫn tuyệt đối" required autocomplete="off" />
+              <div class="actions"><button class="primary" id="publishFile" disabled>Công bố tệp</button>
+                <small id="pickNote" role="status">Chỉ chia sẻ sau khi bạn bấm Công bố tệp.</small>
+              </div>
             </form>
             <div id="shared"></div>
             <small class="muted">Để có nhiều nguồn, chia sẻ cùng nội dung tệp trên ít nhất hai node.</small>
@@ -1546,13 +1570,44 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         notice("Đã xuất trạng thái, thống kê và nhật ký hiện có.");
       });
+    const pathInput = $("#path"), pickerButton = $("#pickFile"), publishButton = $("#publishFile");
+    function showChoice(file) {
+      const manual = pathInput.value.trim().length > 0;
+      const ext = file?.name.match(/\.([^.]+)$/)?.[1];
+      text("#pickedName", file?.name || (manual ? "Đường dẫn nhập tay" : "Chưa chọn tệp"));
+      text("#pickedMeta", file ? size(file.size) + " · " + (ext ? ext.toUpperCase() : "Không có phần mở rộng")
+        : manual ? "Kiểm tra đường dẫn trước khi công bố." : "Hỗ trợ mọi định dạng, tối đa 100 GiB.");
+      text("#pickFile span", manual ? "Chọn lại" : "Chọn tệp");
+      text("#pickNote", "Chỉ chia sẻ sau khi bạn bấm Công bố tệp.");
+      publishButton.disabled = !manual;
+    }
+    pathInput.oninput = () => showChoice(null);
+    async function shareAction(fn) {
+      if (pickerButton.disabled) return;
+      pickerButton.disabled = publishButton.disabled = pathInput.disabled = true;
+      try { await fn(); }
+      catch (e) { text("#pickNote", e.message); notice(e.message, true); }
+      finally {
+        pickerButton.disabled = pathInput.disabled = false;
+        publishButton.disabled = !pathInput.value.trim();
+      }
+    }
+    pickerButton.onclick = () => shareAction(async () => {
+      text("#pickNote", "Đang chờ bạn chọn tệp trên máy chạy node…");
+      const file = await api("pick-file", {});
+      if (file.cancelled) { text("#pickNote", "Đã hủy chọn. Chưa công bố tệp mới."); return; }
+      pathInput.value = file.path;
+      showChoice(file);
+    });
     $("#shareForm").onsubmit = (e) => {
       e.preventDefault();
-      action(e.submitter, async () => {
-        notice("Đang tính SHA-256, vui lòng chờ…");
-        const f = await api("share", { path: $("#path").value });
+      if (!pathInput.value.trim()) return;
+      shareAction(async () => {
+        text("#pickNote", "Đang tính SHA-256, vui lòng chờ…");
+        const f = await api("share", { path: pathInput.value });
         notice("Đã công bố " + f.name);
-        $("#path").value = "";
+        pathInput.value = "";
+        showChoice(null);
         await refresh();
       });
     };

@@ -25,6 +25,7 @@ public final class LanNode implements AutoCloseable {
     private final Map<String, DownloadJob> jobs = new ConcurrentHashMap<>();
     private volatile List<String> peers = List.of();
     private final SharingPreferences sharing;
+    private final LocalFilePicker picker = new LocalFilePicker();
     private final String token = UUID.randomUUID().toString();
     private volatile boolean closed;
     private final Deque<String> networkEvents = new ArrayDeque<>();
@@ -234,6 +235,16 @@ public final class LanNode implements AutoCloseable {
             Object result;
             switch (path) {
                 case "/api/settings" -> result = policy.update(Integer.parseInt(required(form, "downloadLimitKiB")), required(form, "scheduler"));
+                case "/api/pick-file" -> {
+                    var headers = exchange.getRequestHeaders();
+                    String expected = scheme() + "://" + headers.getFirst("Host");
+                    if (!List.of(expected).equals(headers.get("Origin"))
+                            || !"same-origin".equals(headers.getFirst("Sec-Fetch-Site"))) {
+                        send(exchange, 403, "application/json", Wire.json(Map.of("error", "Hãy dùng trang quản trị trên máy này.")));
+                        return;
+                    }
+                    result = picker.choose();
+                }
                 case "/api/share" -> result = addShare(Path.of(required(form, "path")), true).json();
                 case "/api/peers" -> { setPeers(form.getOrDefault("peers", "")); result = Map.of("ok", true); }
                 case "/api/sharing" -> {
@@ -429,6 +440,7 @@ public final class LanNode implements AutoCloseable {
         ex.sendResponseHeaders(status, body.length); ex.getResponseBody().write(body);
     }
     @Override public void close() {
+        picker.close();
         synchronized (this) { if (closed) return; closed = true; }
         jobs.values().forEach(DownloadJob::pause); server.stop(0); tasks.shutdownNow();
         if (discovery != null) discovery.close();

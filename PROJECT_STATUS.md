@@ -1,5 +1,7 @@
 # Trạng thái đồ án LAN Transfer
 
+> 16/12/2026 · [Chọn tệp và kết quả LAN](docs/progress/PROMPT_41_5_GITHUB.md) · 411/411 điều kiện kiểm thử CLI. [Kịch bản 38 slide](docs/bao-ve/KICH_BAN_V13.md) · [92 câu phản biện](docs/bao-ve/PHAN_BIEN.md).
+
 > **15/12/2026 · [Kiểm tra bản clone và giao diện](docs/progress/PROMPT_39_README_GITHUB.md).** [README](README.md) dùng 8 ảnh cùng phiên 128 MiB trên loopback. R phục hồi 24 khối và nhận thêm 104 khối. Tổng nguồn A 10, B 118. Hai script điều khiển và thu minh chứng đã tương thích với cú pháp Web hiện tại.
 
 

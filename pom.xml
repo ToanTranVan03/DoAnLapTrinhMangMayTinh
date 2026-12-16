@@ -131,6 +131,13 @@
                             <classpathScope>test</classpathScope><skip>${skipTests}</skip>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>file-picker-tests</id><phase>test</phase><goals><goal>exec</goal></goals>
+                        <configuration><executable>${java.home}/bin/java</executable>
+                            <commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.FilePickerTest</commandlineArgs>
+                            <classpathScope>test</classpathScope><skip>${skipTests}</skip>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

@@ -2,7 +2,9 @@
 
 **Xây dựng hệ thống truyền tệp phân tán đa nguồn trong mạng LAN có khả năng phục hồi khi mất kết nối.**
 
-Hai máy nguồn A và B cùng chia sẻ một tệp. Máy nhận R tải song song từng khối, kiểm tra SHA-256 và lưu tiến độ. Nếu cả hai nguồn ngừng phản hồi, R giữ các khối hợp lệ. Sau khi khởi động lại, R đọc checkpoint và chỉ tải phần còn thiếu.
+Hai nguồn A và B cùng chia sẻ một tệp. Máy nhận R tải song song từng khối, kiểm tra SHA-256 và lưu tiến độ. Nếu cả hai nguồn ngừng phản hồi, R giữ các khối hợp lệ. Sau khi khởi động lại, R đọc checkpoint và chỉ tải phần còn thiếu.
+
+[Kịch bản 38 slide](docs/bao-ve/KICH_BAN_V13.md) · [92 câu phản biện](docs/bao-ve/PHAN_BIEN.md) · [Kết quả LAN và kiểm thử](docs/progress/PROMPT_41_5_GITHUB.md)
 
 [Chạy nhanh](#chay-nhanh) · [Xem quá trình phục hồi](#phuc-hoi) · [Hướng dẫn F6](docs/HUONG_DAN_NETBEANS_F6.md) · [Kết quả kiểm tra](docs/progress/PROMPT_39_README_GITHUB.md)
 
@@ -32,7 +34,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
 powershell -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1 -SmokeTest -FirstPort 18581 -SizeMiB 8
 ~~~
 
-Lệnh đầu tạo `target/lan-transfer.jar` và chạy bảy nhóm kiểm thử. Lệnh sau cần ba cổng trống liên tiếp. Script tự tạo mẫu, chạy ba JVM, tải từ hai nguồn, đối chiếu SHA-256, khởi động lại nguồn và máy nhận rồi dừng các JVM thử. Khi thành công, đầu ra có dòng `PASS: three JVMs`.
+Lệnh đầu tạo `target/lan-transfer.jar` và chạy tám nhóm kiểm thử. Lệnh sau cần ba cổng trống liên tiếp. Script tự tạo mẫu, chạy ba JVM, tải từ hai nguồn, đối chiếu SHA-256, khởi động lại nguồn và máy nhận rồi dừng các JVM thử. Khi thành công, đầu ra có dòng `PASS: three JVMs`.
 
 ### Chạy bằng NetBeans F6
 
@@ -55,7 +57,7 @@ Lệnh đầu tạo `target/lan-transfer.jar` và chạy bảy nhóm kiểm th�
 
 **Trên giao diện Web**
 
-1. Kiểm tra A và B cùng chia sẻ một mã tệp. Nếu chưa thấy, chọn **Công bố tệp** trên từng nguồn và nhập đường dẫn tuyệt đối đến `shared/sample-128MiB.bin` trong kho tương ứng.
+1. Kiểm tra A và B cùng chia sẻ một mã tệp. Nếu chưa thấy, trên từng nguồn vào **Chia sẻ tệp → Chọn tệp**, kiểm tra tên và dung lượng rồi bấm **Công bố tệp**. Cũng có thể nhập đường dẫn tuyệt đối đến `shared/sample-128MiB.bin` trong kho tương ứng.
 2. Mở R, chọn **Tìm node** rồi **Tìm tệp**. Nếu UDP bị chặn, lưu hai nguồn `http://127.0.0.1:8081` và `http://127.0.0.1:8082` thủ công. Chọn tệp có hai nguồn, giới hạn tốc độ để kịp quan sát, bắt đầu tải và mở **Trình diễn**.
 
 Không chạy đồng thời cấu hình F6 và `demo-control.ps1` trên cùng cổng. [Xem cách xử lý lỗi F6](docs/HUONG_DAN_NETBEANS_F6.md).
@@ -107,7 +109,7 @@ Tỷ lệ thể hiện kế hoạch phân công. [Phân công chi tiết](docs/P
 - Giải thích và minh chứng vai trò TCP, UDP, HTTP, HTTPS/TLS trong mã nguồn.
 - Cung cấp giao diện quan sát tiến độ, đóng góp nguồn và nhật ký để báo cáo giữa kỳ.
 
-Đã chạy kiểm thử tự động và demo ba tiến trình trên **cùng máy Windows (loopback)**. Đã thu [UDP, TCP và HTTP](docs/wireshark/BAO_CAO_THUC_NGHIEM.md) và [TLS, mTLS](docs/progress/PROMPT_15_CAPTURE_TLS.md) trên loopback. **Chưa nghiệm thu LAN nhiều máy**. Không dùng số đo loopback để kết luận hiệu năng LAN.
+Đã chạy kiểm thử tự động và demo ba tiến trình trên **cùng máy Windows (loopback)**. Đã thu [UDP, TCP và HTTP](docs/wireshark/BAO_CAO_THUC_NGHIEM.md) và [TLS, mTLS](docs/progress/PROMPT_15_CAPTURE_TLS.md) trên loopback. Portable V1 đã truyền và phục hồi trên hai laptop. Không dùng số đo loopback để kết luận hiệu năng LAN.
 
 ## Kiến trúc hệ thống
 
@@ -161,7 +163,7 @@ Xem [13 sơ đồ hệ thống](docs/SO_DO_HE_THONG.md), [bản SVG](docs/diagra
 .
 ├── src/main/java/vn/doan/laptrinhmang/  # Mã Java
 ├── src/main/resources/web/             # Giao diện trình duyệt
-├── src/test/java/                      # 7 chương trình kiểm thử
+├── src/test/java/                      # 8 chương trình kiểm thử
 ├── .vscode/                            # Cấu hình VS Code
 ├── docs/                               # Báo cáo và hướng dẫn
 │   ├── diagrams/                       # 13 sơ đồ SVG
@@ -250,7 +252,7 @@ Start lại giữ nguyên dữ liệu. Xem [18 bước demo, lời thuyết trì
 5. Bảng quản trị mở bằng localhost trên chính từng máy; peer API mới phục vụ LAN.
 6. Đo lại hash, failover và tốc độ theo [hướng dẫn ba máy Windows](docs/HUONG_DAN_LAN_BA_MAY_WINDOWS.md), ghi [phiếu kiểm thử](docs/PHIEU_KIEM_THU_LAN.md).
 
-Đây là hướng dẫn triển khai; **chưa có kết quả nghiệm thu LAN vật lý** trong repository.
+[Phiên LAN V1](docs/progress/PROMPT_41_5_GITHUB.md) đã hoàn tất trên hai laptop với hai nguồn cùng máy. V2 mới được kiểm tra trên một laptop.
 
 ## HTTPS và mTLS
 
@@ -273,7 +275,7 @@ Xem [cấu hình TLS/mTLS và vòng đời phiên](docs/TRIEN_KHAI_TIEP.md). Cá
 ~~~powershell
 # Clean build và kiểm thử Maven:
 mvn clean package
-# Hoặc build JDK trực tiếp và chạy đủ 7 chương trình:
+# Hoặc build JDK trực tiếp và chạy đủ 8 chương trình:
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test
 ~~~
 
@@ -286,9 +288,10 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test
 | DeploymentTest | 59 |
 | ObservabilityTest | 20 |
 | AcceptanceRegressionTest | 70 |
-| **Tổng** | **352** |
+| FilePickerTest | 59 |
+| **Tổng** | **411** |
 
-Assertion không tương đương 352 ca kiểm thử độc lập. Một trial benchmark cố ý lỗi trong DeploymentTest được dùng để kiểm tra báo cáo thất bại; kết luận suite và exit code mới xác định lượt kiểm thử đạt.
+Assertion không tương đương 411 ca kiểm thử độc lập. Một trial benchmark cố ý lỗi trong DeploymentTest được dùng để kiểm tra báo cáo thất bại; kết luận suite và exit code mới xác định lượt kiểm thử đạt.
 
 Benchmark riêng, sau khi A/B công bố cùng tệp:
 
@@ -317,7 +320,7 @@ Kết quả nằm trong `evidence/`. Giữ bản xuất tại máy vì có thể
 
 ## Giới hạn hiện tại
 
-- Chưa nghiệm thu LAN nhiều máy, firewall/broadcast thực, máy chiếu và reboot/mất điện.
+- Chưa kiểm chứng ba máy vật lý độc lập, V2 qua LAN, firewall/broadcast thực, máy chiếu và reboot/mất điện.
 
 - UDP discovery không xác thực; dùng TLS để xác minh kết nối dữ liệu khi cần.
 - Số liệu nguồn phản ánh yêu cầu gần nhất, không phải heartbeat hay bảo đảm nguồn đang online.

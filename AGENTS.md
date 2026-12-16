@@ -6,3 +6,4 @@
 - Chỉ lưu tổng hợp kỹ thuật. Không lưu hội thoại riêng, thông tin cá nhân thừa, khóa, mật khẩu, token, kho chứng thư, bản ghi âm, capture thô, dữ liệu thử hoặc build vào Git. Kiểm tra diff và tệp đã stage trước khi công khai.
 - Không tự động push. Chỉ push khi người dùng yêu cầu hoặc cho phép trong lần làm việc tương ứng. Không force push. Xác minh hash remote sau khi push.
 - Tóm tắt trong chat bằng tiếng Việt, tối đa khoảng 15 dòng. Nêu kết quả, hạn chế, link repository, commit và PROJECT_STATUS.md nếu đã push, cùng bước tiếp theo. Đặt chi tiết trong tài liệu.
+- Viết tiêu đề và phần mô tả commit bằng tiếng Việt có dấu, ngắn gọn, nêu rõ thay đổi chính. Giữ nguyên tên tệp và định danh kỹ thuật khi cần.

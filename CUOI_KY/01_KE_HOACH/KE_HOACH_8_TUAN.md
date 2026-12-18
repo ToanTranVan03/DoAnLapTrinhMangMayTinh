@@ -94,3 +94,10 @@ Storyboard tuần 2: mở trên ba node cùng mạng, cho gói truy vấn mang n
 **Kịch bản thử giọng khoảng 30 giây**
 
 “Khi mở danh bạ, máy nhận gửi một yêu cầu tìm thiết bị trong mạng LAN. Mỗi nguồn trả lời bằng một mã dành riêng cho lượt tìm này. Trên màn hình, hai nguồn có thể cùng địa chỉ IP nhưng vẫn được phân biệt nhờ định danh riêng. Nếu một nguồn im lặng, thời điểm quan sát cuối giúp người dùng biết thông tin đã cũ. Khi nguồn khởi động lại, máy nhận có thể nhận ra thiết bị quen thuộc và ghi nhận phiên chạy mới.”
+
+
+## Điều kiện bảo toàn giao thức từ CK03.2 đến CK08
+
+Mỗi giai đoạn CK04–CK08 phải giữ UDP Discovery, TCP và bắt tay ba bước, HTTP Request/Response, HTTPS/TLS 1.3/mTLS, SHA-256, Manifest/Availability Bitmap, Round-robin/Rarest-first, đa luồng, Checkpoint/Retry/Failover/Recovery và khả năng phân tích Wireshark. Không xóa chức năng giữa kỳ vì có chức năng mới.
+
+Duy trì hai chế độ độc lập: (1) HTTP học tập trong môi trường cô lập, dữ liệu mẫu và kho riêng; (2) ghép nối rồi truyền tệp bằng HTTPS/mTLS, không tự hạ cấp HTTP. J-PAKE chỉ xác thực ghép nối ban đầu, không thay giao thức truyền tệp. Mọi kết luận thực nghiệm phải có minh chứng thật; phân biệt loopback với LAN vật lý. Xem [kiến trúc](../02_KIEN_TRUC/KIEN_TRUC_DE_XUAT.md).

@@ -69,3 +69,26 @@ Thumbs.db
 /CUOI_KY/CK03/evidence/
 /CUOI_KY/CK03/*SHA256*
 /CUOI_KY/CK03/*BACKUP*
+
+/CUOI_KY/CK03_2/evidence/
+
+/CUOI_KY/CK04/evidence/
+*.db
+*.db-wal
+*.db-shm
+
+/CUOI_KY/CK05/evidence/
+
+# Development checkpoint: generated caches and local evidence
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite3
+/runtime/
+/CUOI_KY/CK05_1/evidence/
+
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm

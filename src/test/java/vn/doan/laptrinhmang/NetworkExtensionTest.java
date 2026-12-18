@@ -23,8 +23,16 @@ public final class NetworkExtensionTest {
     // TCP port 0 không bảo đảm cùng số cổng UDP còn trống trên máy chạy test.
     private static LanNode discoveryNode(Path root) throws Exception {
         String last = "";
-        for (int attempt = 0; attempt < 8; attempt++) {
-            var node = new LanNode("127.0.0.1", 0, root);
+        for (int attempt = 0; attempt < 32; attempt++) {
+            // Avoid Windows dynamic/excluded ranges and verify both transports.
+            int candidate=20000+java.util.concurrent.ThreadLocalRandom.current().nextInt(24000);
+            try(var tcp=new ServerSocket();var udp=new DatagramSocket(null)){
+                var address=new InetSocketAddress("127.0.0.1",candidate);
+                tcp.bind(address);udp.bind(address);
+            }catch(BindException busy){last="candidate "+candidate+": "+busy.getMessage();continue;}
+            LanNode node;
+            try{node=new LanNode("127.0.0.1",candidate,root);}
+            catch(BindException race){last="candidate "+candidate+": "+race.getMessage();continue;}
             node.start(); last = status(node);
             if (last.contains("UDP discovery ready")) return node;
             node.close();
@@ -139,17 +147,17 @@ public final class NetworkExtensionTest {
                  var receiver = new LanNode("127.0.0.1", 0, root.resolve("cap-receiver"))) {
                 receiver.start(); peers(receiver, bad.url());
                 for (int i = 0; i < 4; i++) download(receiver, files.get(i));
-                check(active(receiver) == 4, "Four jobs admitted");
-                check(request(receiver, "/api/download", Map.of("id", files.get(4).id()), true).statusCode() == 400, "Reject fifth active job");
-                post(receiver, "/api/pause", Map.of("id", files.getFirst().id()));
-                await(() -> active(receiver) == 3, 20, "one job stops");
-                download(receiver, files.get(4));
-                check(request(receiver, "/api/resume", Map.of("id", files.getFirst().id()), true).statusCode() == 400, "Resume cannot bypass four-job limit");
-                check(request(receiver, "/api/download", Map.of("id", files.getFirst().id()), true).statusCode() == 400, "Repeated download cannot bypass limit");
-                post(receiver, "/api/pause", Map.of("id", files.get(4).id()));
-                await(() -> active(receiver) == 3, 20, "release a slot");
-                post(receiver, "/api/resume", Map.of("id", files.getFirst().id()));
-                check(active(receiver) == 4, "Resume allowed after a slot is released");
+                check(request(receiver,"/api/queue",null,true).body().contains("\"total\":4"), "Four jobs queued");
+                check(request(receiver, "/api/download", Map.of("id", files.get(4).id()), true).statusCode() == 200, "Fifth file queued instead of rejected (CK04)");
+                post(receiver,"/api/pause",Map.of("id",files.getFirst().id()));
+                await(()->status(receiver).contains("\"state\":\"PAUSED\""),20,"explicit queue pause");
+                check(request(receiver,"/api/queue",null,true).body().contains("\"total\":5"),"Pause preserves all queue entries");
+                check(request(receiver, "/api/resume", Map.of("id", files.getFirst().id()), true).statusCode() == 200, "Resume queues within bounded concurrency");
+                check(request(receiver, "/api/download", Map.of("id", files.getFirst().id()), true).statusCode() == 200, "Repeated download remains idempotent");
+                check(request(receiver,"/api/queue",null,true).body().contains("\"total\":5"),"Repeated download does not duplicate queue");
+                post(receiver,"/api/queue/settings",Map.of("maxConcurrent","4"));
+                check(active(receiver)<=4,"Queue bounds active work to four files");
+
             }
         }
         System.out.println("PASS: concurrent job admission remains bounded through resume");

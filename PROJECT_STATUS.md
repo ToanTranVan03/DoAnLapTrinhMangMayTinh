@@ -1,5 +1,7 @@
 # Trạng thái đồ án LAN Transfer
 
+> CK05 mới nhất — 18/12/2026: Java **583/583**, benchmark **150/150**, UI **22/22**. [Báo cáo](CUOI_KY/CK05/BAO_CAO_CK05.md). F6 GUI/LAN vật lý còn chờ nghiệm thu; chưa commit/push.
+
 > 18/12/2026 · [CK01 khởi động cuối kỳ](docs/progress/PROMPT_CK01_KHOI_DONG.md) · Baseline 411/411, khôi phục 81 tệp thành công.
 
 > 16/12/2026 · [Video mô phỏng LAN V1](docs/progress/PROMPT_42_VIDEO_MO_PHONG.md) · 14 cảnh có giọng nam và phụ đề, lưu tại máy.
@@ -269,3 +271,32 @@ Worktree Final cũ đã gỡ bằng Git không force sau khi bảo toàn đủ n
 ## Lưu phiên bản CK01–CK03 · 18/12/2026
 
 Một project/worktree tại D:\DoAnLapTrinhMang, feature/final-project. Rà soát đạt 450 assertion Java, ba ca tích hợp CK02 và thực nghiệm CK03 ba JVM mTLS/Chrome. 453 là cách cộng hai loại đơn vị kiểm tra cũ. Nội dung công khai theo allowlist; dữ liệu riêng giữ cục bộ. Main và tag giữa kỳ giữ nguyên. [Báo cáo và danh sách tệp](docs/progress/PROMPT_CK03_RASOAT_GITHUB.md).
+
+## Yêu cầu giao thức xuyên suốt cuối kỳ · CK03.2
+
+CK04–CK08 phải bảo toàn UDP Discovery, TCP/bắt tay ba bước, HTTP Request/Response, HTTPS/TLS 1.3/mTLS, SHA-256, Manifest/Availability Bitmap, round-robin/rarest-first, đa luồng và checkpoint/retry/failover/recovery cùng khả năng phân tích Wireshark. J-PAKE chỉ xác thực ghép nối ban đầu. Duy trì HTTP học tập trên môi trường thử cô lập với dữ liệu mẫu và chế độ bảo mật bắt buộc HTTPS/mTLS, không tự hạ cấp HTTP. Mỗi kết quả thực nghiệm phải có minh chứng thật.
+
+
+## CK03.2 hoàn tất triển khai và kiểm thử loopback — 18/12/2026
+
+477 assertions Java + 3 tích hợp CK02 + 51 kiểm tra Portable PASS. J-PAKE chuẩn, danh tính riêng tự tạo, quota/lock/replay bền vững, thu hồi hai chiều/offline và kiểm pin/quyền backend; secure mode không downgrade. Tệp 128 MiB 128/128, phục hồi 20, nguồn A6/B122, SHA-256 khớp. Capture thực có UDP/HTTP/TCP/TLS1.3. Một ZIP Temurin21 sạch được kiểm CRC/SHA và chạy từ đường dẫn có dấu. Chưa xác minh LAN vật lý/F6 GUI; không commit/push, không CK04.
+
+Bảo toàn đầy đủ các giao thức/chức năng giữa kỳ cho CK04–CK08; HTTP học tập cô lập tách khỏi HTTPS/mTLS bảo mật. Xem [báo cáo CK03.2](CUOI_KY/CK03_2/BAO_CAO_CK03_2.md), [kiến trúc](CUOI_KY/CK03_2/KIEN_TRUC_VA_BAO_MAT.md), [kế hoạch](CUOI_KY/01_KE_HOACH/KE_HOACH_8_TUAN.md).
+
+
+## CK04 — Hàng đợi, SQLite và lịch sử — 18/12/2026
+
+Đã triển khai TransferStore/TransferQueue/TransferApi, migration v1–v3, queue 1–4 tệp, priority/aging, WAITING nhường slot, pause/cancel/recovery bền vững, xử lý tên an toàn và history/CSV/JSON. Giữ checkpoint/SHA-256 và quyền CK03.2, không hạ cấp HTTP.
+
+Maven package cuối 526 assertions Java PASS (477+49); CK02 tích hợp 3; core 66; UI 9; mTLS/runtime 8; 51 tương thích CK03.2 tại các bước tích hợp. SQL sau clear: 64 COMPLETED, 1 CANCELLED chủ đích; 64 hash độc lập khớp. Đã sửa race snapshot/history khi clear. [Phạm vi từng lượt và số liệu](CUOI_KY/CK04/KET_QUA_KIEM_THU.md).
+
+F6 GUI/LAN vật lý vẫn tạm hoãn, chưa nghiệm thu. Không commit/push, không sửa main/tag/FINAL_V4/ZIP giữa kỳ, không đóng Portable hoặc Office/ZIP CK04. Dọn fixture/runtime thử, D khoảng 11.44 GiB trống. [Báo cáo](CUOI_KY/CK04/BAO_CAO_CK04.md) · [Kế hoạch V2](CUOI_KY/01_KE_HOACH/KE_HOACH_8_TUAN_V2.md). Chưa CK05; nền tảng source sẵn sàng để tiếp tục khi được yêu cầu.
+
+
+<!-- CK05 CURRENT -->
+## CK05 — 18/12/2026
+Đã tích hợp Adaptive/EWMA, source pool và limiter streaming, hiệu năng/history UI; Maven583 assertions, CK02 ba nhóm, core66, UI22, mTLS8, tương thích51, TLS nguồn trở lại5; benchmark150/150 trên đúng JAR cuối. [Báo cáo](CUOI_KY/CK05/BAO_CAO_CK05.md) · [Tiến độ](docs/progress/PROMPT_CK05_ADAPTIVE_BENCHMARK.md). F6 GUI/LAN vật lý tạm hoãn; CK06 chưa triển khai. Không commit/push; D còn11.32GiB.
+
+
+## CK05.1 — kiểm tra lưu mốc, 18/12/2026
+Clean build583 assertions PASS; smoke15/15 trên3 JVM mTLS, SQLite/queue/history, Adaptive/restart/SHA-256 và revoke. Không sửa Java/HTML, không benchmark150 mới. JAR clean build và fingerprint class khác artifact CK05, HTML trùng byte; phạm vi số đo cũ giữ theo hash cũ. Đã chuẩn bị source/test/script/launcher/docs cho checkpoint trên feature/final-project; main/tag giữa kỳ giữ nguyên, CK06 chưa triển khai. [Báo cáo](CUOI_KY/CK05_1/BAO_CAO_CK05_1.md).

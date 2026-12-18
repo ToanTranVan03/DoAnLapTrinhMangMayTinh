@@ -7,3 +7,11 @@
 - Không tự động push. Chỉ push khi người dùng yêu cầu hoặc cho phép trong lần làm việc tương ứng. Không force push. Xác minh hash remote sau khi push.
 - Tóm tắt trong chat bằng tiếng Việt, tối đa khoảng 15 dòng. Nêu kết quả, hạn chế, link repository, commit và PROJECT_STATUS.md nếu đã push, cùng bước tiếp theo. Đặt chi tiết trong tài liệu.
 - Viết tiêu đề và phần mô tả commit bằng tiếng Việt có dấu, ngắn gọn, nêu rõ thay đổi chính. Giữ nguyên tên tệp và định danh kỹ thuật khi cần.
+
+## Phát triển cuối kỳ sau hợp nhất
+
+Dùng duy nhất D:\DoAnLapTrinhMang trên nhánh feature/final-project cho CK03–CK08. Hồ sơ cuối kỳ lưu trong CUOI_KY. Thư mục Final cũ chỉ giữ để đối chiếu. Mọi triển khai tiếp theo thực hiện tại project gốc.
+
+## Tiết kiệm dung lượng
+
+Chỉ dùng project gốc, ưu tiên Git và backup phần thay đổi. Không sao lưu toàn project mỗi prompt. Dọn dữ liệu kiểm thử sau hoàn tất, hạn chế nhân bản tệp lớn, chỉ tạo ZIP/Portable khi thực sự cần. Giữ minh chứng kỹ thuật cần thiết trước khi dọn.

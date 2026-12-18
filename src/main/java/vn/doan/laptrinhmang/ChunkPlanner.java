@@ -16,12 +16,16 @@ final class ChunkPlanner {
     /** Hỏi snapshot song song. Nguồn legacy vẫn được thử nhưng mọi chunk nhận phải kiểm hash. */
     static ChunkPlanner refresh(List<String> peers, Manifest manifest, Wire.Client client,
                                 ExecutorService tasks, BooleanSupplier stopped) throws InterruptedException {
+        return refreshObserved(peers,manifest,client,tasks,stopped,null);
+    }
+    private static ChunkPlanner refreshObserved(List<String> peers,Manifest manifest,Wire.Client client,ExecutorService tasks,BooleanSupplier stopped,SourcePool pool)throws InterruptedException{
         var queries = new ArrayList<Callable<Source>>();
         for (String peer : peers) queries.add(() -> {
             try {
                 byte[] bytes = client.get(peer + "/peer/availability?id=" + manifest.id() + "&format=bitmap", 33000, stopped);
                 return new Source(peer, Availability.decode(new String(bytes, StandardCharsets.UTF_8), manifest));
             } catch (java.io.IOException | IllegalArgumentException e) {
+                if(pool!=null)pool.metadataFailure(peer,e);
                 // Legacy peers may not expose this format. Still verify any chunk they return.
                 return new Source(peer, null);
             }
@@ -35,6 +39,10 @@ final class ChunkPlanner {
             }
         }
         return new ChunkPlanner(result);
+    }
+    List<String> knownHolders(int index){return sources.stream().filter(s->s.available!=null&&s.available.has(index)).map(Source::url).toList();}
+    static ChunkPlanner refresh(List<String> peers,Manifest m,Wire.Client c,ExecutorService tasks,BooleanSupplier stopped,SourcePool pool)throws InterruptedException{
+        return refreshObserved(peers,m,c,tasks,stopped,pool);
     }
     int knownSources() { return (int)sources.stream().filter(s -> s.available != null).count(); }
     private int copies(int index) { return (int)sources.stream().filter(s -> s.available != null && s.available.has(index)).count(); }

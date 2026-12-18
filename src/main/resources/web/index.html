@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
-    LAN Transfer · Nhóm 6
+    LAN Transfer Pro · Nhóm 6
   </title>
   <!--NODE_ICON--><link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
@@ -1309,6 +1309,8 @@
     #pairPanel{margin:0;border-left:1px solid var(--line);padding:0 0 0 20px;overflow-wrap:anywhere}
     #pairRequests article,#trustedList article {padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
     .pairCode{font-size:28px;letter-spacing:7px;font-variant-numeric:tabular-nums}
+    .pairWarning{color:#c85b12;font-weight:700}body.dark .pairWarning{color:#ffbc75}
+    #revokeDialog{max-width:440px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:24px}
     #pairDialog{max-width:440px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);padding:24px}
     #pairDialog::backdrop{background:#09162ca0}
     #deviceList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;margin-top:14px}
@@ -1316,9 +1318,24 @@
     #directory h2:not(:first-child){margin-top:24px} #directory details{margin:10px 0}
     #directory [data-state]{border-left:5px solid #14b8a6;padding-left:8px}
     #directory [data-state=STALE]{border-color:#eca525} #directory [data-state=EXPIRED]{border-color:#c75065}
+      .layout:has(#queuePage:not([hidden])),.layout:has(#historyPage:not([hidden])){grid-template-columns:minmax(0,1fr)}
+    #nav button{font-size:13px;line-height:1.25;padding:11px 9px;min-height:42px;margin:2px 0}#nav button span{white-space:nowrap}aside{padding-top:22px;padding-bottom:18px}.foot{padding-top:12px;font-size:12px}
+    .queueTools{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:16px 0}.queueTools label{margin:0;min-width:105px}.queueTools input,.queueTools select{width:150px;margin:4px 0 0}
+    #metrics[hidden]{display:none!important}
+    .queueMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:16px 0}.queueMetrics>div{background:var(--bg);border:1px solid var(--line);padding:14px;border-radius:12px}.queueMetrics b{display:block;font-size:24px;margin-top:7px}
+    .queueCard{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;overflow-wrap:anywhere}.queueCard h3{margin:0 0 6px;font-size:16px}.queueCard .queueProgress{height:7px;border-radius:8px;background:var(--line);margin:12px 0;overflow:hidden}.queueProgress span{display:block;height:100%;background:var(--acc)}
+    .queueCard[data-state=WAITING],.queueCard[data-state=RECOVERY]{border-left:4px solid #e89e26}.queueCard[data-state=COMPLETED]{border-left:4px solid #10b981}.queueCard[data-state=FAILED]{border-left:4px solid #ed6476}.queueCard .queueTools{margin-bottom:0}.queueCard .queueTools select{width:125px}.queueCard small{color:var(--sub)}
+    #historyDialog{width:min(760px,90vw);max-height:85vh;overflow:auto;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:24px}#historyDialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,monospace}
+    @media(max-width:1400px){.queueMetrics b{font-size:21px}}
+      .layout:has(#performancePage:not([hidden])){grid-template-columns:minmax(0,1fr)}
+    .job[data-state=FAILED]>.track>i,.job[data-state=ERROR]>.track>i{background:#e45668}.job[data-state=FAILED] .big,.job[data-state=ERROR] .big{color:#d94d62}
+    #perfSpeedChart>svg{display:block;width:100%;height:150px}
+    .queueCard{padding:12px 15px;margin:9px 0}.queueCard .queueProgress{margin:9px 0}.queueCard .queueTools{margin:9px 0 0}.queueMore>summary{cursor:pointer;font-size:13px;color:var(--acc);padding:8px}.queueMore[open]{flex-basis:100%}.queueMore>.queueTools{padding:10px;background:var(--bg);border-radius:10px}.queueCard .fileProgressLabel{max-width:150px;text-align:right}.queueCard[data-state=FAILED] .queueProgress span{background:#e45668}.queueCard[data-state=PAUSED]{border-left:4px solid #8a98b3}.queueCard[data-state=CANCELLED]{border-left:4px solid #6b7280}.queueCard[data-state=QUEUED]{border-left:4px solid #558ce5}.fileGlyph{display:inline-flex;vertical-align:middle;color:var(--acc);margin-right:8px}
+    .perfCharts{display:grid;grid-template-columns:1fr 1fr;gap:18px}.perfCharts article{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}.perfTable{border-collapse:collapse;width:100%;font-size:13px}.perfTable th,.perfTable td{text-align:left;border-bottom:1px solid var(--line);padding:10px 7px;vertical-align:top}.tableWrap{max-width:100%;overflow:auto}.perfTable small{display:block;max-width:180px;overflow-wrap:anywhere}.perfTimeline{max-height:280px;overflow:auto}.perfTimeline article{font-size:13px;border-left:3px solid var(--acc);padding:8px 12px;margin:6px 0;background:var(--bg);overflow-wrap:anywhere}.historyFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.historyFields div{border:1px solid var(--line);padding:10px;border-radius:10px}.historyFields small{display:block;color:var(--sub);margin-bottom:5px}.perfBar{display:grid;grid-template-columns:minmax(100px,200px) 1fr 85px;gap:10px;align-items:center;margin:10px 0;font-size:13px;overflow-wrap:anywhere}.perfBar i{display:block;background:var(--acc);height:10px;border-radius:4px}.perfBar .track{background:var(--line);border-radius:4px}.perfCharts svg{max-width:100%;height:150px}.project .job .big{font-size:clamp(24px,3vw,50px)}
+    @media(max-width:1000px){.perfCharts{grid-template-columns:1fr}.perfTable{font-size:12px}}
   </style>
   <aside>
-    <div class="brand"><i data-i="logo"></i><span>LAN Transfer<small>NHÓM 6</small></span></div>
+    <div class="brand"><i data-i="logo"></i><span>LAN Transfer Pro<small>NHÓM 6</small></span></div>
     <button id="fold" title="Thu gọn hoặc mở rộng"><i data-i="menu"></i><span>Thu gọn</span></button>
     <small>KHÔNG GIAN LÀM VIỆC</small>
     <div id="nav" style="display: contents"></div>
@@ -1345,6 +1362,38 @@
       <div class="metrics" id="metrics"></div>
       <div class="layout">
         <div class="left">
+          <section data-pages="9" hidden id="performancePage">
+            <div class="row"><h2>Hiệu năng truyền tệp</h2><span class="tag" id="perfAlgorithm"></span></div>
+            <p>Số đo HTTP payload ở cửa sổ 5 giây. Goodput chỉ tính byte hợp lệ nhận qua mạng; không tính khối phục hồi từ đĩa. Độ trễ ứng dụng không phải RTT mạng.</p>
+            <div class="queueMetrics" id="perfMetrics"></div>
+            <div class="perfCharts"><article><h3>Throughput / Goodput theo thời gian</h3><div id="perfSpeedChart"></div></article><article><h3>Đóng góp byte hợp lệ theo nguồn</h3><div id="perfContribution"></div></article></div>
+            <div class="tableWrap"><table class="perfTable"><thead><tr><th>Thiết bị / địa chỉ</th><th>EWMA tải</th><th>Phản hồi ứng dụng</th><th>Tỷ lệ lỗi</th><th>Khối</th><th>Đóng góp</th><th>Score</th><th>Đang xử lý</th><th>Quan sát</th></tr></thead><tbody id="perfSources"></tbody></table></div>
+            <h3>Tỷ lệ lỗi theo nguồn</h3><div id="perfErrorChart"></div>
+            <h3>Giải thích quyết định</h3><p>Các yếu tố chuẩn hóa: tốc độ 35%, phản hồi 15%, thành công 20%, tải 15%, ổn định 5%, lỗi gần đây 10%. Heuristic, không phải AI hay thuật toán tối ưu tuyệt đối. Nguồn mới/nguồn trở lại được thăm dò; quyền luôn do mTLS và backend kiểm tra.</p><div id="perfDecisions" class="perfTimeline"></div>
+            <h3>So sánh benchmark đã chạy</h3><label>Nhập summary.json do công cụ benchmark xuất <input id="benchmarkImport" type="file" accept=".json"></label><p id="benchmarkContext">Chưa nhập kết quả benchmark, không có số liệu so sánh.</p><div id="benchmarkChart"></div>
+          </section>
+          <section data-pages="7" hidden id="queuePage">
+            <div class="row"><h2>Hàng đợi tải</h2><span class="tag">SQLite · checkpoint SHA-256</span></div>
+            <p>Tối đa 4 tác vụ lấy khối mỗi tệp. Tệp chờ nguồn nhường lượt cho các tệp khác.</p>
+            <div id="queueMetrics" class="queueMetrics"></div>
+            <div class="queueTools">
+              <label>Tệp đồng thời <select id="queueConcurrency"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+              <button data-queue-bulk="pause">Tạm dừng tất cả</button><button data-queue-bulk="resume">Tiếp tục các mục tạm dừng</button><button data-queue-bulk="clear">Bỏ mục hoàn tất</button>
+            </div><p id="queueDbError" class="pairWarning"></p><div id="queueItems"></div>
+          </section>
+          <section data-pages="8" hidden id="historyPage">
+            <div class="row"><h2>Lịch sử truyền tệp</h2><span class="tag">Dữ liệu thực trên node này</span></div>
+            <form id="historyFilter" class="queueTools">
+              <label>Tên tệp <input id="historyName" placeholder="Tìm theo tên"></label>
+              <label>Trạng thái <select id="historyState"><option value="">Tất cả</option><option>QUEUED</option><option>DOWNLOADING</option><option>WAITING</option><option>RECOVERY</option><option>PAUSED</option><option>VERIFYING</option><option>COMPLETED</option><option>FAILED</option><option>CANCELLED</option></select></label>
+              <label>Cập nhật từ <input id="historyFrom" type="date"></label><label>Đến hết ngày <input id="historyTo" type="date"></label>
+              <label>Nguồn/IP <input id="historyDevice" placeholder="Endpoint nguồn"></label>
+              <label>Sắp xếp <select id="historySort"><option value="updatedAt">Mới cập nhật</option><option value="startedAt">Bắt đầu</option><option value="name">Tên</option><option value="size">Dung lượng</option></select></label><button>Lọc</button>
+            </form>
+            <div class="actions"><button id="exportHistoryCsv">Xuất CSV</button><button id="exportHistoryJson">Xuất JSON</button></div>
+            <div id="historyItems"></div><div class="queueTools"><button id="historyPrev">Trang trước</button><span id="historyCount"></span><button id="historyNext">Trang sau</button></div>
+            <p>Ẩn lịch sử không xóa tệp. Nguồn hiển thị endpoint khi chưa có danh tính đã xác minh.</p>
+          </section>
           <section data-pages="6" hidden id="directory">
             <div class="directoryBody"><div class="directoryMain"><h2>Thiết bị của tôi</h2><p id="localDevice"></p>
             <div class="deviceTools"><label>Tên hiển thị <input id="deviceName" maxlength="96"></label> <button id="renameDevice">Lưu tên</button></div>
@@ -1356,7 +1405,7 @@
             <label>Trạng thái <select id="deviceFilter"><option value="">Tất cả</option><option>ONLINE</option><option>STALE</option><option>EXPIRED</option></select></label></div>
             <strong id="deviceCounts"></strong> <strong id="trustedCount"></strong><div id="deviceList"></div>
             </div><section id="pairPanel"><h2>Chi tiết thiết bị</h2><p id="deviceDetails">Chọn Xem chi tiết ở danh bạ.</p>
-              <h2 id="pairCount">Thiết bị tin cậy</h2><p id="pairNotice"></p>
+              <h2 id="pairCount">Thiết bị tin cậy</h2><p id="pairNotice"></p><p id="pairLockSummary" class="pairWarning"></p>
               <label><input id="trustedOnly" type="checkbox"> Chỉ chia sẻ cho thiết bị tin cậy</label>
               <div class="deviceTools"><label>Địa chỉ thiết bị HTTPS <input id="pairEndpoint" placeholder="https://IP:port"></label><button id="sendPair">Gửi yêu cầu ghép nối</button></div>
               <p>Đối chiếu mã 6 chữ số trên hai máy và kiểm tra dấu vân tay khóa. Thu hồi quyền trên từng máy nếu muốn hủy ghép nối hai chiều.</p>
@@ -1433,7 +1482,7 @@
             <form id="settingsForm">
               <label for="scheduler">Cách chọn khối</label
               ><select id="scheduler">
-                <option value="rarest-first">Ưu tiên khối hiếm</option>
+                <option value="adaptive">Adaptive · cân bằng theo số đo</option><option value="rarest-first">Ưu tiên khối hiếm</option>
                 <option value="round-robin">Theo thứ tự, luân phiên nguồn</option></select
               ><label for="downloadLimit">Tổng tốc độ tải tối đa (KiB/s)</label
               ><input id="downloadLimit" type="number" min="0" max="1048576" step="1" value="0" required />
@@ -1499,6 +1548,11 @@
       </div>
     </div>
   </main>
+  <dialog id="historyDialog"><h2>Chi tiết phiên truyền</h2><div id="historyStructured"></div><details><summary>Xem JSON kỹ thuật</summary><pre id="historyDetail"></pre></details><button id="closeHistoryDetail">Đóng</button></dialog>
+  <dialog id="revokeDialog"><h2>Thu hồi quyền ghép nối?</h2><p id="revokeName"></p>
+    <p>Quyền trên máy này bị chặn ngay. Ứng dụng sẽ gửi thu hồi đến đối tác và thử lại khi máy đó trực tuyến.</p>
+    <button id="confirmRevoke">Thu hồi quyền</button><button id="cancelRevoke">Hủy</button>
+  </dialog>
   <dialog id="pairDialog"><h2>Xác nhận ghép nối</h2><p id="pairDialogName"></p>
     <label>Nhập mã đang hiển thị trên máy gửi <input id="confirmCode" inputmode="numeric" maxlength="6" autocomplete="off"></label>
     <button id="acceptPair">Chấp nhận</button><button id="closePair">Đóng</button>
@@ -1511,6 +1565,7 @@
       polling = false;
     let latestStatus;
     const labels = {
+      QUEUED:"Chờ lượt", RECOVERY:"Phục hồi", FAILED:"Thất bại",
       PAUSED: "Tạm dừng",
       DOWNLOADING: "Đang tải",
       WAITING: "Chờ nguồn",
@@ -1675,7 +1730,7 @@
     }
     document.querySelectorAll("[data-i]").forEach((x) => (x.outerHTML = icon(x.dataset.i)));
 
-    const names = ["Tổng quan", "Truyền tệp", "Nguồn trong LAN", "Chia sẻ tệp", "Nhật ký mạng", "Cài đặt","Thiết bị trong LAN"];
+    const names = ["Tổng quan", "Truyền tệp", "Nguồn trong LAN", "Chia sẻ tệp", "Nhật ký mạng", "Cài đặt","Thiết bị trong LAN","Hàng đợi tải","Lịch sử truyền","Hiệu năng"];
     const body = document.body,
       demo = () => body.classList.contains("project");
     let page = 0,
@@ -1714,21 +1769,24 @@
           '" data-go="' +
           i +
           '">' +
-          icon(["home", "file", "network", "send", "log", "settings","network"][i]) +
+          icon(["home", "file", "network", "send", "log", "settings","network","file","log","network"][i]) +
           "<span>" +
           n +
           "</span></button>",
       )
       .join("");
-    let directoryTimer;
+    let directoryTimer;const observedDeviceNames=new Map();
     async function loadDirectory() {
       const [local, listing] = await Promise.all([api("device-info"), api("devices")]);
+      if(local.automatic && $("#devicePorts").value==="8081-8083")$("#devicePorts").value="18081-18083";
+      if(local.automatic && $("#discoveryPorts").value==="8080-8090")$("#discoveryPorts").value="18081-18083";
       text("#localDevice", local.name + " · " + local.ipv4.join(", ") + " · " + local.scheme.toUpperCase() + " · cổng " + local.port);
       $("#autoDevices").checked = listing.auto;
       text("#deviceCounts", listing.devices.filter(d=>d.status==="ONLINE").length+" vừa phản hồi · "+listing.devices.filter(d=>d.status==="EXPIRED").length+" hết hạn quan sát");
       const list=$("#deviceList"), open=new Set([...list.querySelectorAll("details[open]")].map(el=>el.dataset.id));
       list.replaceChildren();
       for(const d of listing.devices) {
+        observedDeviceNames.set(d.endpoint,d.name);
         if($("#deviceFilter").value && $("#deviceFilter").value!==d.status) continue;
         if(!(d.name+" "+d.endpoint).toLocaleLowerCase().includes($("#deviceQuery").value.toLocaleLowerCase())) continue;
         const card=document.createElement("article");
@@ -1741,7 +1799,11 @@
         details.append(summary,info);details.ontoggle=()=>{if(details.open)text("#deviceDetails",d.name+" · "+d.endpoint+" · "+d.status+" · "+info.textContent);};
         const add=document.createElement("button"); add.textContent="Thêm làm nguồn";
         add.onclick=()=>action(add,async()=>{if(d.status!=="ONLINE") await api("devices/verify",{endpoint:d.endpoint});const current=await api("status"); await api("peers",{peers:[...new Set([...current.peers,d.endpoint])].join("\n")}); notice("Đã thêm nguồn "+d.endpoint);});
-        card.append(heading,status,endpoint,details,add); list.append(card);
+        const pair=document.createElement("button");pair.textContent="Ghép nối";
+        pair.disabled=!(local.automatic||local.scheme==="https")||!d.endpoint.startsWith("https://");
+        if(pair.disabled)pair.title="Ghép nối sử dụng ở chế độ bảo mật HTTPS";
+        pair.onclick=()=>action(pair,async()=>{await api("pairing/request",{endpoint:d.endpoint});await loadPairing();});
+        card.append(heading,status,endpoint,details,pair,add); list.append(card);
       }
       if(!list.childElementCount) list.textContent="Chưa có thiết bị phù hợp.";
     }
@@ -1750,33 +1812,52 @@
     $("#autoDevices").onchange=e=>action(e.target,async()=>{await api("devices/auto",{enabled:e.target.checked,ports:$("#devicePorts").value});await loadDirectory();});
     $("#deviceQuery").oninput=$("#deviceFilter").onchange=()=>action(null,loadDirectory);
     const deviceNav=document.querySelector('#nav [data-go="6"]');
-    document.querySelector('#nav [data-go="2"]').after(deviceNav);
+    document.querySelector('#nav [data-go="2"]').before(deviceNav);
+    document.querySelector('#nav [data-go="1"]').after(document.querySelector('#nav [data-go="7"]'),document.querySelector('#nav [data-go="8"]'));
     // Navigation indexes identify pages, independent of visual order.
     async function loadPairing() {
       const state=await api("pairing");
-      $("#pairNotice").textContent=state.enabled ? "Ghép nối bằng chứng thư mTLS đã xác minh" : "Bật HTTPS và mTLS để ghép nối. Chia sẻ thông thường vẫn hoạt động.";
+      $("#pairNotice").textContent=state.automatic
+        ? "Đối chiếu mã J-PAKE. Tệp truyền qua HTTPS/mTLS sau khi xác thực."
+        : state.enabled ? "Ghép nối bằng chứng thư mTLS đã xác minh" : "Bật HTTPS và mTLS để ghép nối. Chế độ HTTP học tập dùng dữ liệu mẫu trong môi trường cô lập.";
       $("#trustedOnly").checked=state.restricted;
-      $("#trustedOnly").disabled=!state.enabled;
+      $("#trustedOnly").disabled=!state.enabled||!!state.automatic;
       $("#pairEndpoint").disabled=$("#sendPair").disabled=!state.enabled;
-      const list=$("#pairRequests");list.replaceChildren();
+      const locks=state.locks||[];
+      const lockSummary=$("#pairLockSummary");
+      if(locks.length)lockSummary.dataset.unlock=Math.max(...locks.map(x=>x.until));
+      else {delete lockSummary.dataset.unlock;lockSummary.textContent="";}
+      const list=$("#pairRequests"),priorScroll=list.scrollTop;list.replaceChildren();
       const incoming=state.requests.filter(r=>r.incoming&&r.state==="PENDING").length;
       deviceNav.title=incoming ? incoming+" yêu cầu ghép nối đang chờ" : "Thiết bị trong LAN";
       deviceNav.querySelector("span").textContent="Thiết bị trong LAN"+(incoming?" ("+incoming+")":"");
       text("#pairCount",incoming ? incoming+" yêu cầu ghép nối đang chờ" : "Thiết bị tin cậy");
-      for(const row of state.requests) {
+      for(const row of [...state.requests].reverse()) {
         const card=document.createElement("article"), title=document.createElement("h3"),info=document.createElement("p");
-        title.textContent=row.name+" · "+row.state;
+        const labels={PENDING:"Đang chờ",ACCEPTED:"Đã ghép nối",REJECTED:"Đã từ chối",EXPIRED:"Đã hết hạn",REVOKED:"Đã thu hồi"};
+        title.textContent=row.name+" · "+(labels[row.state]||row.state);
         info.textContent="ID "+row.device+" · Khóa "+row.fingerprint;
         card.append(title,info);
+        if(row.reason){const reason=document.createElement("p");reason.textContent=row.reason;card.append(reason);}
+        if(row.lockedUntil>Date.now()){
+          const locked=document.createElement("p");locked.className="pairWarning";locked.dataset.unlock=row.lockedUntil;
+          card.append(locked);
+        }
         if(row.state==="PENDING") {
-          const code=document.createElement("p");code.className="pairCode";code.textContent=row.code;card.append(code);
+          const code=document.createElement("p");
+          if(row.code){code.className="pairCode";code.textContent=row.code;}
+          else code.textContent="Nhập mã 6 số đang hiển thị trên máy gửi";
+          const countdown=document.createElement("p");countdown.dataset.deadline=row.expires;
+          const tries=document.createElement("p");tries.textContent="Còn "+(row.remainingAttempts??3)+" lần nhập mã";
+          card.append(code,countdown,tries);
           if(row.incoming) {
             const accept=document.createElement("button");accept.textContent="Đối chiếu và chấp nhận";
+            accept.disabled=row.lockedUntil>Date.now();
             accept.onclick=()=>{$("#pairDialog").dataset.id=row.id;text("#pairDialogName",row.name);$("#confirmCode").value="";$("#pairDialog").showModal();};
             const reject=document.createElement("button");reject.textContent="Từ chối";
             reject.onclick=()=>action(reject,async()=>{await api("pairing/decide",{id:row.id,accept:false});await loadPairing();});
             card.append(accept,reject);
-          } else {
+          } else if(!row.automatic) {
             const poll=document.createElement("button");poll.textContent="Kiểm tra phản hồi";
             poll.onclick=()=>action(poll,async()=>{await api("pairing/poll",{id:row.id});await loadPairing();});
             card.append(poll);
@@ -1784,15 +1865,31 @@
         }
         list.append(card);
       }
-      const trust=$("#trustedList");trust.replaceChildren();
+      list.scrollTop=priorScroll;
+      const trust=$("#trustedList"),priorTrustScroll=trust.scrollTop;trust.replaceChildren();
       text("#trustedCount",Object.keys(state.trusted).length+" thiết bị tin cậy");
       for(const [id,pin] of Object.entries(state.trusted)) {
         const item=document.createElement("article"),info=document.createElement("p"),revoke=document.createElement("button");
         info.textContent=id+" · Khóa "+pin;revoke.textContent="Hủy tin cậy";
-        revoke.onclick=()=>action(revoke,async()=>{await api("pairing/revoke",{device:id});await loadPairing();});
+        revoke.onclick=()=>{$("#revokeDialog").dataset.device=id;text("#revokeName",id);$("#revokeDialog").showModal();};
         item.append(info,revoke);trust.append(item);
       }
+      for(const revocation of state.revocations||[]){
+        const row=document.createElement("p");
+        row.className=revocation.state==="PENDING"?"pairWarning":"";
+        row.textContent=revocation.device+" · "+(revocation.state==="PENDING"?"Đã chặn tại máy này · Chờ đối tác kết nối để thu hồi hai chiều":"Đã thu hồi quyền");
+        trust.append(row);
+      }
+      trust.scrollTop=priorTrustScroll;
+      updatePairTimers();
     }
+    function updatePairTimers(){
+      document.querySelectorAll("[data-deadline]").forEach(el=>el.textContent="Mã hết hạn sau "+Math.max(0,Math.ceil((Number(el.dataset.deadline)-Date.now())/1000))+" giây");
+      document.querySelectorAll("[data-unlock]").forEach(el=>el.textContent="Tạm khóa · thử lại sau "+Math.max(0,Math.ceil((Number(el.dataset.unlock)-Date.now())/1000))+" giây");
+    }
+    setInterval(updatePairTimers,1000);
+    $("#confirmRevoke").onclick=e=>action(e.target,async()=>{await api("pairing/revoke",{device:$("#revokeDialog").dataset.device});$("#revokeDialog").close();await loadPairing();});
+    $("#cancelRevoke").onclick=()=>$("#revokeDialog").close();
     $("#sendPair").onclick=e=>action(e.target,async()=>{await api("pairing/request",{endpoint:$("#pairEndpoint").value});await loadPairing();});
     $("#trustedOnly").onchange=e=>action(e.target,async()=>{try{await api("pairing/policy",{restricted:e.target.checked});}finally{await loadPairing();}});
     $("#acceptPair").onclick=e=>action(e.target,async()=>{await api("pairing/decide",{id:$("#pairDialog").dataset.id,code:$("#confirmCode").value,accept:true});$("#pairDialog").close();await loadPairing();});
@@ -1800,8 +1897,11 @@
     setInterval(()=>action(null,loadPairing),4000);
     function go(n) {
       clearInterval(directoryTimer);
+      if(n===9)action(null,loadPerformance);
+      if(n===7)action(null,loadQueue);if(n===8)action(null,loadHistory);
       if(n===6){action(null,loadPairing);action(null,loadDirectory);directoryTimer=setInterval(()=>action(null,loadDirectory),3000);}
       page = n;
+      $("#metrics").hidden=n===7||n===8||n===9;
       text("h1", demo() ? "Trình diễn" : names[n]);
       document.querySelectorAll("#nav button").forEach((b, i) => b.classList.toggle("sel", Number(b.dataset.go) === n));
       document
@@ -1889,11 +1989,12 @@
             .map(
               (
                 f,
-              ) => `<article class="file"><div class="row"><div class="icon">${icon(/\.(png|jpg|gif|webp)$/i.test(f.name) ? "image" : "file")}</div><div class="grow"><h3>${esc(f.name)}</h3><small>${size(f.size)} · ${f.chunks} khối · ${f.sources.length} nguồn</small></div><button data-download="${esc(f.id)}">Tải tệp</button></div>
+              ) => `<article class="file"><div class="row"><div class="icon">${icon(/\.(png|jpg|gif|webp)$/i.test(f.name) ? "image" : "file")}</div><input type="checkbox" data-enqueue-select="${esc(f.id)}" aria-label="Chọn tệp"><div class="grow"><h3>${esc(f.name)}</h3><small>${size(f.size)} · ${f.chunks} khối · ${f.sources.length} nguồn</small></div><button data-download="${esc(f.id)}">Tải tệp</button><button data-saveas="${esc(f.id)}">Lưu tên khác</button></div>
  <div class="row"><small>SHA-256 · ${esc(f.id.slice(0, 12))}…</small><button data-copy="${esc(f.id)}">Sao chép SHA-256</button></div>
  <details><summary>Chi tiết</summary><div class="hash">${esc(f.id)}</div>${f.sources.map(esc).join("<br>")}</details></article>`,
             )
             .join("") || '<div class="empty">Không tìm thấy tệp. Kiểm tra địa chỉ và quyền chia sẻ.</div>';
+        if(result.files.length)$("#catalog").insertAdjacentHTML("afterbegin",'<div class="actions"><button id="enqueueSelected">Thêm các tệp đã chọn</button><button id="selectAllFiles">Chọn tất cả</button></div>');
         $("#health").innerHTML = result.health
           .map((p) => "<p>" + esc(p.peer) + " · " + (p.online ? p.files + " tệp" : esc(p.error)) + "</p>")
           .join("");
@@ -1913,8 +2014,8 @@
               : "Đã ngừng chia sẻ tệp; dữ liệu trên đĩa được giữ nguyên.",
           );
         } else if (b.dataset.download) {
-          await api("download", { id: b.dataset.download });
-          go(0);
+          await enqueueFile(b.dataset.download);
+          go(7);
           chosen = b.dataset.download;
           notice("Đã bắt đầu tải. Tiến độ được lưu theo từng khối.");
         } else {
@@ -1965,7 +2066,7 @@
     }
     function identifyNode(port) {
       const key = nodeName(port);
-      const title = nodeRole(port) + " · " + port + " | LAN Transfer · Nhóm 6";
+      const title = nodeRole(port) + " · " + port + " | LAN Transfer Pro · Nhóm 6";
       if (document.title !== title) document.title = title;
       const color = { A:"#1857ce", B:"#7338c5", R:"#007260" }[key];
       const mark = color ? '<span class="node-mark" style="--node-color:' + color + '">' + key + '</span>' : "";
@@ -2192,7 +2293,7 @@
       const idx = focus ? [...focus.parentElement.children].indexOf(focus) : -1;
       put(
         "#jobs",
-        `<article class="job"><div class="row file"><div class="icon">${icon("file")}</div><div class="grow"><h3>${esc(j.name)}</h3><p>${size(j.received)} / ${size(j.size)} · ${size(j.bytesPerSecond)}/s TB phiên</p></div><div class="big">${pct}%</div></div>
+        `<article class="job" data-state="${esc(j.state)}"><div class="row file"><div class="icon">${icon("file")}</div><div class="grow"><h3>${esc(j.name)}</h3><p>${size(j.received)} / ${size(j.size)} · ${size(j.bytesPerSecond)}/s TB phiên</p></div><div class="big">${esc(progressLabel(j,Number(pct)))}</div></div>
  <div class="track" role="progressbar" aria-label="Tiến độ" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
  <div class="row"><small>${j.completedChunks} / ${j.chunks} khối đã xác minh</small><small>${done ? "SHA-256 hợp lệ" : "Thiếu " + (j.chunks - j.completedChunks) + " khối"} · ${(j.activeMillis / 1000).toFixed(1)} s</small></div>
  <div class="actions">${j.state === "COMPLETED" ? '<div class="details">Lưu tại: ' + esc(j.output) + '</div><div class="actions"><button class="secondary" data-job="' + j.id + '" data-action="cleanup" title="Giữ tệp hoàn tất, chỉ xóa các khối tạm">Dọn khối tạm</button></div>' : `<div class="actions">${["CANCELLED", "CANCELLING"].includes(j.state) ? "" : `<button class="secondary" data-job="${j.id}" data-action="${j.running ? "pause" : "resume"}">${j.running ? "Tạm dừng" : "Tiếp tục"}</button>`}</div>`}${jobActions(j)}${j.canProvideChunks ? `<div class="actions">${sharingButton(j.id, j.sharingEnabled)}</div>` : ""}</div>
@@ -2286,7 +2387,7 @@
       put(
         "#config",
         [
-          ["Chọn khối", s.settings.scheduler === "rarest-first" ? "Rarest-first" : "Round-robin"],
+          ["Chọn khối", s.settings.scheduler === "adaptive" ? "Adaptive" : s.settings.scheduler === "rarest-first" ? "Rarest-first" : "Round-robin"],
           [
             "Giới hạn tổng",
             s.settings.downloadLimitKiB ? s.settings.downloadLimitKiB + " KiB/s" : "Không giới hạn",
@@ -2400,5 +2501,91 @@
     go(0);
     refresh();
     setInterval(refresh, 1200);
+
+    let historyPageNumber=1,historyTotal=0;
+    const timeText=x=>x?new Date(x).toLocaleString("vi-VN"):"Chưa có";
+    function fileKind(name){const ext=name.split(".").pop().toLowerCase();return ["mp4","mkv","avi","mov"].includes(ext)?"VIDEO":["png","jpg","jpeg","gif","webp"].includes(ext)?"ẢNH":ext==="pdf"?"PDF":["zip","7z","rar"].includes(ext)?"ZIP":["doc","docx","xls","xlsx","ppt","pptx"].includes(ext)?"TÀI LIỆU":"TỆP";}
+    async function enqueueFile(id,name){
+      const form={id};if(name)form.name=name;
+      try{const r=await api("queue/add",form);if(r.duplicate)notice("Nội dung đã có; không tạo phiên trùng.");return r;}
+      catch(err){
+        if(!String(err.message).includes("đã tồn tại"))throw err;
+        const next=prompt("Tệp đích đã tồn tại. Nhập tên khác, hoặc Hủy để bỏ qua:",name||"");
+        if(!next)return;
+        try{return await api("queue/add",{id,name:next,conflict:"rename"});}
+        catch(again){if(!String(again.message).includes("đã tồn tại")||!confirm("Thay thế tệp "+next+"? Chỉ xác nhận khi bạn muốn ghi đè."))throw again;return await api("queue/add",{id,name:next,conflict:"replace",confirm:true});}
+      }
+    }
+    function progressLabel(j,percent){if(j.state==="COMPLETED")return "100%";if(j.state==="FAILED"||j.state==="ERROR")return "Thất bại";if(percent>=100)return j.pipeline?.phase==="SAVING"?"Chưa lưu xong":"Đang xác minh";return percent.toFixed(1)+"%";}
+    function fileGlyph(name){const k=fileKind(name);return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM14 2v6h5"/>'+ (k==="VIDEO"?'<path d="m10 12 5 3-5 3z"/>':k==="ẢNH"?'<circle cx="10" cy="12" r="1"/><path d="m8 19 4-5 5 5"/>':k==="ZIP"?'<path d="M11 9h3m-3 3h3m-3 3h3m-3 3h3"/>':'<path d="M9 12h7M9 16h7"/>')+'</svg>';}
+    function compactQueue(){document.querySelectorAll("#queueItems .queueCard > .queueTools").forEach(tools=>{if(tools.querySelector(".queueMore"))return;const other=[...tools.children].slice(1);if(!other.length)return;const details=document.createElement("details");details.className="queueMore";const summary=document.createElement("summary");summary.textContent="Thao tác khác / tùy chọn";details.append(summary);const group=document.createElement("div");group.className="queueTools";other.forEach(x=>group.append(x));details.append(group);tools.append(details);});}
+    async function loadQueue(){
+      const q=await api("queue");text("#queueDbError",q.databaseError||"");
+      if(document.activeElement!==$("#queueConcurrency"))$("#queueConcurrency").value=q.maxConcurrent;
+      put("#queueMetrics",[["Tổng tệp",q.total],["Đang tải",q.active],["Chờ / tạm dừng",q.pending],["Hoàn tất",q.completed],["Tổng tốc độ",size(q.bytesPerSecond)+"/s"],["Còn lại",size(q.remainingBytes)]].map(([k,v])=>"<div><small>"+esc(k)+"</small><b>"+esc(v)+"</b></div>").join(""));
+      if($("#queueItems").contains(document.activeElement))return;
+      put("#queueItems",q.items.map(j=>{
+        const percent=j.size?Math.min(100,100*j.received/j.size):(j.state==="COMPLETED"?100:0);
+        const paused=["PAUSED","RECOVERY","FAILED"].includes(j.state),terminal=["COMPLETED","CANCELLED"].includes(j.state);
+        return '<article class="queueCard" data-state="'+esc(j.state)+'"><div class="row"><div class="grow"><small>'+fileKind(j.name)+'</small><h3><span class="fileGlyph">'+fileGlyph(j.name)+'</span>'+esc(j.name)+'</h3><small>'+size(j.received)+' / '+size(j.size)+' · '+j.completedChunks+'/'+j.chunks+' khối · '+Object.keys(j.sources).length+' nguồn</small></div><span class="tag">'+esc(labels[j.state]||j.state)+'</span><b class="fileProgressLabel">'+esc(progressLabel(j,percent))+'</b></div><div class="queueProgress"><span style="width:'+percent+'%"></span></div><small>Khối đã nhận: '+percent.toFixed(1)+'% · '+size(j.bytesPerSecond)+'/s · '+(j.etaSeconds>=0?'Ước tính '+j.etaSeconds+' giây':'Chưa đủ dữ liệu ước tính')+' · '+esc(j.message)+'</small><div class="queueTools" data-id="'+esc(j.id)+'">'+
+          (!terminal?'<button data-qact="'+(paused?'resume':'pause')+'">'+(paused?'Tiếp tục / thử lại':'Tạm dừng')+'</button><button data-qact="cancel">Hủy</button><button data-qact="top">Đưa lên đầu</button>':'<button data-qact="clear">Bỏ khỏi danh sách</button>')+
+          '<label>Ưu tiên <select data-qfield="priority"><option value="0" '+(j.priority===0?'selected':'')+'>Cao</option><option value="1" '+(j.priority===1?'selected':'')+'>Bình thường</option><option value="2" '+(j.priority===2?'selected':'')+'>Thấp</option></select></label><label>Tác vụ lấy khối <select data-qfield="workers">'+[1,2,3,4].map(x=>'<option '+(x===j.workers?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Giới hạn KiB/s <input type="number" min="0" max="1048576" data-qfield="limitKiB" value="'+j.limitKiB+'"></label><button data-qact="configure">Lưu</button></div></article>';
+      }).join("")||'<div class="empty">Chưa có tệp. Tìm nguồn hợp lệ và chọn một hoặc nhiều tệp để tải.</div>');
+      compactQueue();
+    }
+    function historyQuery(){const q=new URLSearchParams({page:historyPageNumber,limit:10,name:$("#historyName").value,state:$("#historyState").value,device:$("#historyDevice").value,sort:$("#historySort").value});if($("#historyFrom").value)q.set("from",new Date($("#historyFrom").value+"T00:00:00").getTime());if($("#historyTo").value)q.set("to",new Date($("#historyTo").value+"T23:59:59.999").getTime());return q;}
+    async function loadHistory(){
+      const h=await api("history?"+historyQuery());historyTotal=h.total;
+      text("#historyCount","Trang "+h.page+" · "+h.total+" phiên");$("#historyPrev").disabled=h.page<=1;$("#historyNext").disabled=h.page*10>=h.total;
+      put("#historyItems",h.items.map(j=>'<article class="queueCard" data-state="'+esc(j.state)+'"><div class="row"><div class="grow"><small>'+fileKind(j.name)+'</small><h3><span class="fileGlyph">'+fileGlyph(j.name)+'</span>'+esc(j.name)+'</h3><small>'+size(j.size)+' · '+esc(labels[j.state]||j.state)+' · '+j.sourceCount+' nguồn · SHA-256: '+(j.sha256Valid?'Đã xác minh':'Chưa hoàn tất')+'</small></div><b>'+size(j.averageBytesPerSecond)+'/s TB tiến độ</b></div><p class="details">Bắt đầu: '+esc(timeText(j.startedAt))+' · Kết thúc: '+esc(timeText(j.completedAt))+' · Hoạt động: '+(j.activeMillis/1000).toFixed(1)+' s<br>Retry '+j.retryRequests+' · Failover '+j.failoverAttempts+' · Phục hồi '+j.recoveredChunks+' khối</p><div class="actions" data-id="'+esc(j.id)+'"><button data-hact="detail">Chi tiết / nguồn</button><button data-hact="redownload">Tải lại / kiểm tra</button>'+(j.state==="COMPLETED"?'<button data-hact="open">Mở thư mục</button>':'')+'<button data-hact="delete">Ẩn lịch sử</button></div></article>').join("")||'<div class="empty">Không có lịch sử phù hợp bộ lọc.</div>');
+    }
+    $("#queueConcurrency").onchange=e=>action(e.target,async()=>{await api("queue/settings",{maxConcurrent:e.target.value});await loadQueue();});
+    $("#historyFilter").onsubmit=e=>{e.preventDefault();historyPageNumber=1;action(null,loadHistory);};
+    $("#historyPrev").onclick=()=>{historyPageNumber--;action(null,loadHistory);};$("#historyNext").onclick=()=>{historyPageNumber++;action(null,loadHistory);};
+    $("#closeHistoryDetail").onclick=()=>$("#historyDialog").close();
+    for(const [selector,format] of [["#exportHistoryCsv","csv"],["#exportHistoryJson","json"]])$(selector).onclick=e=>action(e.target,async()=>{
+      const response=await fetch("/api/history/export?"+historyQuery()+"&format="+format,{headers:{"X-Lan-Token":TOKEN}});
+      if(!response.ok)throw Error(await response.text());const href=URL.createObjectURL(await response.blob()),a=document.createElement("a");a.href=href;a.download="LAN-Transfer-history."+format;a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
+    });
+    document.addEventListener("click",e=>{
+      if(e.target.closest("#selectAllFiles"))document.querySelectorAll("[data-enqueue-select]").forEach(x=>x.checked=true);
+      if(e.target.closest("#enqueueSelected"))action(e.target,async()=>{const selected=[...document.querySelectorAll("[data-enqueue-select]:checked")];if(!selected.length)throw Error("Chọn ít nhất một tệp.");for(const x of selected)await enqueueFile(x.dataset.enqueueSelect);go(7);await loadQueue();});
+      const save=e.target.closest("[data-saveas]");if(save)action(save,async()=>{const name=prompt("Tên tệp trong thư mục downloads (không nhập đường dẫn):");if(name){await enqueueFile(save.dataset.saveas,name);go(7);}});
+      const bulk=e.target.closest("[data-queue-bulk]");
+      if(bulk)action(bulk,async()=>{await api("queue/bulk",{action:bulk.dataset.queueBulk});await loadQueue();});
+      const b=e.target.closest("[data-qact]");
+      if(b)action(b,async()=>{if(b.dataset.qact==="cancel"&&!confirm("Hủy tệp này và giữ các khối đã xác minh?"))return;const parent=b.closest("[data-id]"),f={id:parent.dataset.id,action:b.dataset.qact};parent.querySelectorAll("[data-qfield]").forEach(x=>f[x.dataset.qfield]=x.value);await api("queue/action",f);b.blur();await loadQueue();await refresh();});
+      const h=e.target.closest("[data-hact]");
+      if(h)action(h,async()=>{const id=h.closest("[data-id]").dataset.id,op=h.dataset.hact;if(op==="detail"){const d=await api("history/detail?id="+encodeURIComponent(id));renderHistoryDetail(d);text("#historyDetail",JSON.stringify(d,null,2));$("#historyDialog").showModal();}else{if(op==="delete"&&!confirm("Ẩn bản ghi? Tệp và checkpoint được giữ nguyên."))return;await api("history/"+op,{id});await loadHistory();}});
+    });
+    setInterval(()=>{if(page===9)action(null,loadPerformance);if(page===7)action(null,loadQueue);if(page===8&&!$("#historyDialog").open)action(null,loadHistory);},1500);
+
+    const noData="Chưa có dữ liệu",perfPoints=[];
+    function measured(v,unit=""){return typeof v==="number"&&Number.isFinite(v)?v.toFixed(1)+unit:noData;}
+    function bars(rows,key,label){const max=Math.max(1,...rows.map(r=>Number(r[key])||0));return rows.map(r=>'<div class="perfBar"><span>'+esc(r.peer||r.label)+'</span><div class="track"><i style="width:'+Math.max(0,100*(Number(r[key])||0)/max)+'%"></i></div><b>'+esc(label(r[key]))+'</b></div>').join("")||'<p>'+noData+'</p>';}
+    function renderHistoryDetail(d){
+      const j=d.session||{},p=d.performance||{},avg=j.activeMillis&&Array.isArray(p.sources)?p.sources.reduce((sum,r)=>sum+(r.validBytes||0),0)*1000/j.activeMillis:null;
+      const fields=[["Tệp",j.name||noData],["Loại",j.name?fileKind(j.name):noData],["Dung lượng",j.size==null?noData:size(j.size)],["Trạng thái",labels[j.state]||j.state||noData],["Bắt đầu",j.startedAt?timeText(j.startedAt):noData],["Kết thúc",j.completedAt?timeText(j.completedAt):noData],["Hoạt động",j.activeMillis==null?noData:(j.activeMillis/1000).toFixed(2)+" s"],["Goodput đã ghi nhận TB",avg==null?noData:size(avg)+"/s"],["Đỉnh payload (cửa sổ 1s)",p.peakBytesPerSecond==null?noData:size(p.peakBytesPerSecond)+"/s"],["Thuật toán đã dùng",p.algorithms?.length?p.algorithms.join(", "):noData],["Retry / Failover",j.retryRequests==null?noData:j.retryRequests+" / "+j.failoverAttempts],["Khối phục hồi",j.recoveredChunks??noData],["SHA-256",j.sha256Valid?"Đầu ra đã xác minh":"Chưa có đầu ra được xác minh"]];
+      const sources=d.sources||[],timeline=[...(p.decisions||[]),...(d.events||[])].sort((a,b)=>(b.time||0)-(a.time||0)).slice(0,128);
+      put("#historyStructured",'<div class="historyFields">'+fields.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join("")+'</div><h3>Nguồn đã quan sát</h3>'+sources.map(x=>'<article class="queueCard"><b>'+esc(x.endpoint)+'</b><p>'+x.blocks+' khối · '+size(x.bytes)+' · '+x.failures+' lỗi</p></article>').join("")+(sources.length?'':'<p>'+noData+'</p>')+'<h3>Dòng thời gian sự kiện</h3><div class="perfTimeline">'+timeline.map(x=>'<article><b>'+esc(x.kind||"EVENT")+'</b> · '+esc(x.time?timeText(x.time):noData)+'<br>'+esc(x.detail||x.reason||"")+(x.source?'<br>'+esc(x.source)+' · khối '+esc(x.chunk):'')+'</article>').join("")+'</div>');
+    }
+    async function loadPerformance(){
+      const data=await api("performance"),jobs=data.jobs,rows=new Map();let network=0,good=0,active=0,retry=0,failover=0,success=0,failure=0;
+      text("#perfAlgorithm",data.algorithm);
+      for(const j of jobs){const p=j.performance||{};network+=p.throughput||0;good+=p.goodput||0;retry+=j.processRetryRequests||0;failover+=j.processFailoverAttempts||0;
+        for(const r of p.sources||[]){const old=rows.get(r.peer);if(!old)rows.set(r.peer,{...r});else{for(const k of ["assigned","successfulRequests","failedRequests","validBytes","validChunks","networkBytes","activeTasks"])old[k]=(old[k]||0)+(r[k]||0);if(r.lastResponseAt>old.lastResponseAt){old.responseMs=r.responseMs;if(r.ewmaBytesPerSecond!=null)old.ewmaBytesPerSecond=r.ewmaBytesPerSecond;old.lastResponseAt=r.lastResponseAt;}if(old.ewmaBytesPerSecond==null&&r.ewmaBytesPerSecond!=null)old.ewmaBytesPerSecond=r.ewmaBytesPerSecond;old.adaptiveScore=r.adaptiveScore;old.state=r.state;}}
+      }
+      const currentSources=new Map((data.sources||[]).map(r=>[r.peer,r]));for(const r of rows.values()){const live=currentSources.get(r.peer);if(live){r.activeTasks=live.activeTasks;r.state=live.state;r.adaptiveScore=live.score;if(live.ewmaBytesPerSecond!=null)r.ewmaBytesPerSecond=live.ewmaBytesPerSecond;r.responseMs=live.responseMs;}}
+      const list=[...rows.values()],total=list.reduce((v,r)=>v+(r.validBytes||0),0);list.forEach(r=>{active+=r.activeTasks;success+=r.successfulRequests;failure+=r.failedRequests;r.share=total?100*r.validBytes/total:0;r.errorRate=r.successfulRequests+r.failedRequests?r.failedRequests/(r.successfulRequests+r.failedRequests):null;});
+      put("#perfMetrics",[["Throughput payload",size(network)+"/s"],["Goodput",size(good)+"/s"],["Nguồn phản hồi / đang tải",list.filter(r=>r.state==="RESPONDED"||r.state==="ACTIVE").length],["Tác vụ đang chạy",active],["Thành công",success+failure?(100*success/(success+failure)).toFixed(1)+"%":noData],["Retry / Failover",retry+" / "+failover],["Ước tính còn lại",good>0&&jobs.some(j=>j.running)?Math.ceil(jobs.filter(j=>j.running).reduce((sum,j)=>sum+Math.max(0,j.size-j.received),0)/good)+" s (các phiên đang chạy)":noData]].map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v)+'</b></div>').join(""));
+      put("#perfSources",list.map(r=>'<tr><td>'+esc(observedDeviceNames.get(r.peer)||'Chưa có tên quan sát')+'<small>'+esc(r.peer)+'</small></td><td>'+(r.ewmaBytesPerSecond==null?noData:size(r.ewmaBytesPerSecond)+"/s")+'</td><td>'+measured(r.responseMs," ms")+'</td><td>'+measured(r.errorRate==null?null:100*r.errorRate,"%")+'</td><td>'+r.validChunks+'</td><td>'+r.share.toFixed(1)+'%</td><td>'+(typeof r.adaptiveScore==='number'?r.adaptiveScore.toFixed(3):noData)+'</td><td>'+r.activeTasks+' / 2</td><td>'+esc(r.state)+'</td></tr>').join("")||'<tr><td colspan="9">'+noData+'</td></tr>');
+      put("#perfContribution",bars(list,"validBytes",v=>size(v)));put("#perfErrorChart",bars(list,"errorRate",v=>v==null?noData:(v*100).toFixed(1)+"%"));
+      perfPoints.push({t:Date.now(),n:network,g:good});if(perfPoints.length>60)perfPoints.shift();
+      const max=Math.max(1,...perfPoints.flatMap(x=>[x.n,x.g])),line=k=>perfPoints.map((x,i)=>((x.t-perfPoints[0].t)*500/Math.max(1,perfPoints.at(-1).t-perfPoints[0].t)).toFixed(1)+","+(140-130*x[k]/max).toFixed(1)).join(" ");
+      put("#perfSpeedChart",'<svg viewBox="0 0 510 150" role="img" aria-label="Throughput và goodput thực"><polyline fill="none" stroke="#508cf0" stroke-width="2" points="'+line("n")+'"/><polyline fill="none" stroke="#10b99e" stroke-width="2" points="'+line("g")+'"/></svg><small>Xanh dương: throughput · xanh ngọc: goodput · tối đa '+size(max)+'/s</small>');
+      const decisions=jobs.flatMap(j=>j.performance?.decisions||[]).sort((a,b)=>b.time-a.time).slice(0,60);
+      put("#perfDecisions",decisions.map(x=>'<article><b>'+esc(x.kind)+'</b> · '+esc(timeText(x.time))+' · khối '+esc(x.chunk)+'<br>'+esc(x.source)+'<br>'+esc(x.reason)+'</article>').join("")||'<p>'+noData+'</p>');
+    }
+    $("#benchmarkImport").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const d=JSON.parse(await file.text());if(!Array.isArray(d.summary))throw Error("Không có bảng summary thực nghiệm");text("#benchmarkContext",(d.scope||"Dữ liệu do người dùng nhập")+" · "+file.name);put("#benchmarkChart",bars(d.summary.map(r=>({label:r.scenario+" / "+r.algorithm,seconds:r.medianSeconds})),"seconds",v=>measured(v," s")));}catch(err){notice(err.message,true);}};
   </script>
 </html>

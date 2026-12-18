@@ -1,0 +1,6 @@
+{
+  "jarSha256": "e14e8c70822c8a3880bf2e306e02f074da24e44a3b8655b961afba29f87cbad5",
+  "javaClassesSha256": "530f98a00fccd54e6c3167c85ae5b810d5d4815f66c8583ed8cc7babeed39442",
+  "webIndexSha256": "211f6f5176c430f269fdfd0e3d8d412cebc8bd3bcf4cc795f5eb0cae383f6ab8",
+  "scope": "final JAR used by final 150-run matrix and final browser acceptance"
+}

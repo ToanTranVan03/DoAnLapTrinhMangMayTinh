@@ -8,6 +8,7 @@ import java.util.*;
 final class TransferPolicy {
     private record Settings(int limit, String scheduler) {}
     private volatile Settings settings = new Settings(0, "rarest-first");
+    final SourcePool sources=new SourcePool();
     final BandwidthLimiter limiter = new BandwidthLimiter();
     private final Path file;
     TransferPolicy() { file = null; }
@@ -23,7 +24,7 @@ final class TransferPolicy {
     }
     private static Settings validated(int limit, String scheduler) {
         if (limit < 0 || limit > 1048576) throw new IllegalArgumentException("Giới hạn phải từ 0 đến 1048576 KiB/s; 0 là không giới hạn");
-        if (!Set.of("rarest-first", "round-robin").contains(scheduler)) throw new IllegalArgumentException("Thuật toán phải là rarest-first hoặc round-robin");
+        if (!Set.of("rarest-first", "round-robin","adaptive").contains(scheduler)) throw new IllegalArgumentException("Thuật toán phải là rarest-first, round-robin hoặc adaptive");
         return new Settings(limit, scheduler);
     }
     synchronized Map<String, Object> update(int limit, String scheduler) throws IOException {

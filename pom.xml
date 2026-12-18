@@ -50,9 +50,19 @@
             </properties>
         </profile>
     </profiles>
+    <dependencies>
+        <dependency><groupId>org.xerial</groupId><artifactId>sqlite-jdbc</artifactId><version>3.55.0.0</version></dependency>
+        <dependency><groupId>org.bouncycastle</groupId><artifactId>bcprov-jdk18on</artifactId><version>1.87</version></dependency>
+    </dependencies>
     <build>
         <finalName>lan-transfer</finalName>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version>
+                <executions><execution><id>portable-dependencies</id><phase>package</phase><goals><goal>copy-dependencies</goal></goals>
+                <configuration><outputDirectory>${project.build.directory}/lib</outputDirectory><includeScope>runtime</includeScope></configuration>
+                </execution></executions>
+            </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
@@ -138,7 +148,27 @@
                             <classpathScope>test</classpathScope><skip>${skipTests}</skip>
                         </configuration>
                     </execution>
-                </executions>
+                    <execution><id>deviceregistrytest</id><phase>test</phase><goals><goal>exec</goal></goals>
+                        <configuration><executable>${java.home}/bin/java</executable>
+                            <commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.DeviceRegistryTest</commandlineArgs>
+                            <classpathScope>test</classpathScope><skip>${skipTests}</skip>
+                        </configuration>
+                    </execution>
+                    <execution><id>pairingtest</id><phase>test</phase><goals><goal>exec</goal></goals>
+                        <configuration><executable>${java.home}/bin/java</executable>
+                            <commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.PairingTest</commandlineArgs>
+                            <classpathScope>test</classpathScope><skip>${skipTests}</skip>
+                        </configuration>
+                    </execution>
+                    <execution><id>pairing32test</id><phase>test</phase><goals><goal>exec</goal></goals>
+                        <configuration><executable>${java.home}/bin/java</executable>
+                            <commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.Pairing32Test</commandlineArgs>
+                            <classpathScope>test</classpathScope><skip>${skipTests}</skip>
+                        </configuration>
+                    </execution>
+                <execution><id>ck04-store-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.QueueStoreTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+<execution><id>ck05-scheduling-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.AdaptiveSchedulingTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+</executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -149,7 +179,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.4.2</version>
-                <configuration><archive><manifest><mainClass>vn.doan.laptrinhmang.Main</mainClass></manifest></archive></configuration>
+                <configuration><archive><manifest><mainClass>vn.doan.laptrinhmang.Main</mainClass><addClasspath>true</addClasspath><classpathPrefix>lib/</classpathPrefix></manifest></archive></configuration>
             </plugin>
         </plugins>
     </build>

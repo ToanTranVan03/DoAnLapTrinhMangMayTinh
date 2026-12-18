@@ -1,0 +1,96 @@
+# CK05.1 — Danh sách tệp lưu mốc
+
+88 tệp dự kiến trong commit tích hợp CK03.2–CK05; xác nhận danh sách staged phải trùng chính xác trước commit.
+
+- .gitignore
+- AGENTS.md
+- CHATGPT_REVIEW.md
+- CUOI_KY/01_KE_HOACH/KE_HOACH_8_TUAN.md
+- CUOI_KY/01_KE_HOACH/KE_HOACH_8_TUAN_V2.md
+- CUOI_KY/02_KIEN_TRUC/KIEN_TRUC_DE_XUAT.md
+- CUOI_KY/CK03_2/BAO_CAO_CK03_2.md
+- CUOI_KY/CK03_2/HUONG_DAN_NETBEANS.md
+- CUOI_KY/CK03_2/HUONG_DAN_SU_DUNG.md
+- CUOI_KY/CK03_2/KIEN_TRUC_VA_BAO_MAT.md
+- CUOI_KY/CK03_2/PORTABLE_SHA256.txt
+- CUOI_KY/CK04/API_CK04.md
+- CUOI_KY/CK04/BAO_CAO_CK04.md
+- CUOI_KY/CK04/DANH_SACH_THAY_DOI.md
+- CUOI_KY/CK04/GIOI_HAN_VA_VIDEO.md
+- CUOI_KY/CK04/HUONG_DAN_DEMO_NETBEANS.md
+- CUOI_KY/CK04/KET_QUA_KIEM_THU.md
+- CUOI_KY/CK04/KIEN_TRUC_SQLITE.md
+- CUOI_KY/CK04/TRANG_THAI_VA_PHUC_HOI.md
+- CUOI_KY/CK05/API_VA_MIGRATION.md
+- CUOI_KY/CK05/BAO_CAO_CK05.md
+- CUOI_KY/CK05/GIAO_THUC_VA_PHAN_BIEN.md
+- CUOI_KY/CK05/HUONG_DAN_DEMO_VA_GIOI_HAN.md
+- CUOI_KY/CK05/KET_QUA_BENCHMARK.md
+- CUOI_KY/CK05/KIEN_TRUC_VA_THUAT_TOAN.md
+- CUOI_KY/CK05/README.md
+- CUOI_KY/CK05/ket-qua/01_completion.png
+- CUOI_KY/CK05/ket-qua/02_resource_goodput.png
+- CUOI_KY/CK05/ket-qua/benchmark-build.json
+- CUOI_KY/CK05/ket-qua/summary.csv
+- CUOI_KY/CK05/ket-qua/summary.json
+- CUOI_KY/CK05_1/BAO_CAO_CK05_1.md
+- CUOI_KY/CK05_1/DANH_SACH_TEP.md
+- CUOI_KY/CK05_1/DOI_CHIEU_ARTIFACT.json
+- CUOI_KY/CK05_1/KHOI_PHUC_TU_SOURCE.md
+- PROJECT_STATUS.md
+- README.md
+- build.ps1
+- docs/images/lan-transfer-pro/performance-dark.png
+- docs/images/lan-transfer-pro/performance-light.png
+- docs/progress/PROMPT_CK03_2_GHEP_NOI_PORTABLE.md
+- docs/progress/PROMPT_CK04_HANG_DOI_SQLITE.md
+- docs/progress/PROMPT_CK05_1_LUU_MOC.md
+- docs/progress/PROMPT_CK05_ADAPTIVE_BENCHMARK.md
+- pom.xml
+- scripts/ck032_acceptance.py
+- scripts/ck04_acceptance.py
+- scripts/ck04_secure_acceptance.py
+- scripts/ck04_ui_acceptance.py
+- scripts/ck051_smoke.py
+- scripts/ck05_analyze.py
+- scripts/ck05_bandwidth_acceptance.py
+- scripts/ck05_benchmark.py
+- scripts/ck05_secure_acceptance.py
+- scripts/ck05_tls_return_acceptance.py
+- scripts/ck05_ui_acceptance.py
+- scripts/java_tools.py
+- scripts/requirements-dev.txt
+- src/main/java/vn/doan/laptrinhmang/AutoIdentity.java
+- src/main/java/vn/doan/laptrinhmang/BandwidthLimiter.java
+- src/main/java/vn/doan/laptrinhmang/ChunkPlanner.java
+- src/main/java/vn/doan/laptrinhmang/DownloadJob.java
+- src/main/java/vn/doan/laptrinhmang/LanNode.java
+- src/main/java/vn/doan/laptrinhmang/LocalAdminGateway.java
+- src/main/java/vn/doan/laptrinhmang/Main.java
+- src/main/java/vn/doan/laptrinhmang/PairingGuard.java
+- src/main/java/vn/doan/laptrinhmang/PairingService.java
+- src/main/java/vn/doan/laptrinhmang/PakeService.java
+- src/main/java/vn/doan/laptrinhmang/PakeWire.java
+- src/main/java/vn/doan/laptrinhmang/PerformanceTelemetry.java
+- src/main/java/vn/doan/laptrinhmang/SchedulingStrategy.java
+- src/main/java/vn/doan/laptrinhmang/SourceMetrics.java
+- src/main/java/vn/doan/laptrinhmang/SourcePool.java
+- src/main/java/vn/doan/laptrinhmang/TransferApi.java
+- src/main/java/vn/doan/laptrinhmang/TransferPolicy.java
+- src/main/java/vn/doan/laptrinhmang/TransferQueue.java
+- src/main/java/vn/doan/laptrinhmang/TransferStore.java
+- src/main/java/vn/doan/laptrinhmang/TrustJournal.java
+- src/main/java/vn/doan/laptrinhmang/Wire.java
+- src/main/resources/web/index.html
+- src/test/java/vn/doan/laptrinhmang/AdaptiveSchedulingTest.java
+- src/test/java/vn/doan/laptrinhmang/IntegrationTest.java
+- src/test/java/vn/doan/laptrinhmang/NetworkExtensionTest.java
+- src/test/java/vn/doan/laptrinhmang/Pairing32Test.java
+- src/test/java/vn/doan/laptrinhmang/QueueStoreTest.java
+- tools/portable/Launcher.java
+- tools/portable/Prepare-TestProbe.ps1
+- tools/portable/RUN.ps1
+
+Cấu hình nbactions.xml, .vscode/launch.json, .vscode/tasks.json và favicon/resource khác đã có trong HEAD, không cần tạo thay đổi giả để đưa lại vào commit.
+
+Giữ ngoài commit: các xóa/sửa Word, PowerPoint và tài liệu giữa kỳ từ trước; báo cáo dọn đĩa; prototype LAN-Transfer.html; FINAL_V2–V4; dữ liệu/kho riêng, evidence thô, log, runtime/Portable/ZIP/backup và tài liệu CK01–CK03 cục bộ không cần cho mốc này. Các tệp Office cũ đã có trong lịch sử Git không được xóa hoặc viết lại lịch sử ở đây.

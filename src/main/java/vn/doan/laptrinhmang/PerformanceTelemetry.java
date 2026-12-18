@@ -3,6 +3,7 @@ import java.util.*;
 /** Bounded per-job, process-window payload counters; disk recovery is reported separately. */
 final class PerformanceTelemetry {
     private static final class Bucket {long time,body,good;Bucket(long t){time=t;}}
+    RealtimeEvents realtime;
     final Map<String,SourceMetrics> sources=new LinkedHashMap<>();
     private final Deque<Bucket> samples=new ArrayDeque<>();
     private final Deque<Map<String,Object>> events=new ArrayDeque<>();
@@ -23,6 +24,7 @@ final class PerformanceTelemetry {
     synchronized void event(String kind,String peer,String file,int chunk,String reason){
         var e=new LinkedHashMap<String,Object>();e.put("time",System.currentTimeMillis());e.put("kind",kind);e.put("source",peer);e.put("fileId",file);e.put("chunk",chunk);e.put("reason",reason==null?"":reason.substring(0,Math.min(512,reason.length())));
         events.addFirst(e);while(events.size()>128)events.removeLast();
+        if(realtime!=null)realtime.observed(kind,peer,file,chunk,reason);
     }
     synchronized void algorithm(String value){algorithms.add(value);}
     synchronized Map<String,Object> json(SourcePool pool){

@@ -1,0 +1,89 @@
+
+body[data-page="0"] .layout,body[data-page="0"] #metrics{display:none}
+#liveDashboard{background:transparent;border:0;padding:0;box-shadow:none;min-width:0}
+.liveHeading,.liveTitle,.liveTools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.liveHeading{margin-bottom:20px}.liveHeading h2{font-size:28px;margin:6px 0}.liveHeading p{margin:0}
+.eyebrow{letter-spacing:.1em;font-size:11px;font-weight:700;color:var(--blue,#3575e8)}
+.liveTotals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.liveTotals>div{background:var(--card,#fff);border:1px solid var(--line,#dce3ed);border-radius:13px;padding:16px;min-width:0}
+.liveTotals strong{display:block;font-size:24px;margin-top:7px;font-variant-numeric:tabular-nums}
+.liveTotals small,.muted{font-size:13px;line-height:1.5;color:var(--muted,#56677f)}
+.liveGrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px}
+.liveCard{border:1px solid var(--line,#dce3ed);border-radius:16px;padding:20px;background:var(--card,#fff);min-width:0;overflow:hidden}
+.liveCard h3{font-size:16px;margin:0 0 12px}.liveTitle h3{margin:0}.liveTitle{margin-bottom:16px}
+.liveCard p{line-height:1.55}.liveBadge{display:inline-flex;padding:7px 11px;border-radius:20px;font-size:12px;background:#dceff9;color:#155678}
+.liveBadge.ok{background:#d7f4e9;color:#12644d}.liveBadge.warn{background:#fff0cd;color:#895306}
+.networkNodes{display:flex;align-items:stretch;gap:12px;min-height:135px}.networkPeers{flex:1;display:grid;gap:8px;max-height:240px;overflow:auto}
+.networkPeer,.networkReceiver{position:relative;border:1px solid var(--line,#dce3ed);border-left:4px solid var(--source,#139d9b);border-radius:10px;padding:12px;min-width:0}
+.networkPeer strong,.networkReceiver strong{display:block;font-size:16px}.networkPeer small{display:block;overflow-wrap:anywhere;font-size:12px;line-height:1.6}
+.networkReceiver{flex:0 1 32%;align-self:center;background:color-mix(in srgb,#14b8a6 8%,transparent)}
+.networkLink{width:40px;align-self:center;height:3px;background:#a9b6c7;position:relative}.networkLink.transmitting{background:#12b6a0;box-shadow:0 0 14px #12b6a055}
+.networkLink.transmitting:after{content:"";position:absolute;width:10px;height:6px;top:-2px;background:#14b8a6;animation:liveTransmit 1s linear infinite}
+@keyframes liveTransmit{from{left:0}to{left:32px}}
+.livePercent{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1.3}
+.liveProgress{height:10px;background:#cad5e033;border-radius:10px;overflow:hidden;margin:10px 0 14px}
+.liveProgress i{display:block;height:100%;background:linear-gradient(90deg,#377cf5,#14b8a6);border-radius:10px}
+.sessionMeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:13px}.sessionMeta strong{display:block}
+.sessionState{padding:9px 12px;border-radius:9px;background:#3784ef18;margin:10px 0;overflow-wrap:anywhere}
+.sessionState.WAITING{background:#f59e0b20;color:#a96300}.sessionState.COMPLETED{background:#10b98120;color:#138258}.sessionState.RECOVERY{background:#f59e0b20;color:#a96300}
+.liveChart{width:100%;height:180px;display:block;overflow:visible}.liveChart text{font-family:inherit;fill:currentColor;font-size:11px}
+.sourceContribution{margin:12px 0;font-size:13px}.sourceContribution .track{height:7px;margin:8px 0}.sourceContribution b{float:right}
+#liveChunks{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+#liveChunks button{padding:0;aspect-ratio:1.5;border-radius:4px;min-height:15px;background:#b7c3d044;border:1px solid #92a2b333;font-size:10px;color:inherit}
+#liveChunks .verified{background:#10b99eaa}#liveChunks .restored{background:#f4a632aa}#liveChunks .active{background:#508cf0bb}#liveChunks .received{background:#9a6aefbb}#liveChunks .failed{background:#ee6470bb}
+.chunkLegend{font-size:11px;color:var(--muted,#56677f);line-height:1.6}
+.liveRecent{grid-column:1/-1}.liveEvent{padding:8px 0;border-bottom:1px solid var(--line,#dce3ed);font-size:13px;display:flex;gap:12px;align-items:baseline;overflow-wrap:anywhere}
+.liveEvent time{font-size:11px;color:var(--muted,#56677f);white-space:nowrap}.liveEvent button{margin-left:auto}
+#liveNotifications{width:min(640px,94vw);max-height:80vh;background:var(--card,#fff);color:inherit;border:1px solid var(--line,#dce3ed);border-radius:16px;padding:24px}
+#liveNotifications::backdrop{background:#07142688}
+body.dark .liveCard,body.dark .liveTotals>div,body.dark #liveNotifications{background:#14243b;border-color:#30435c;color:#e3edf8}
+body.dark .muted,body.dark .liveTotals small,body.dark .chunkLegend,body.dark .liveEvent time{color:#b2c2d8}
+body.dark .sessionState.WAITING,body.dark .sessionState.RECOVERY{color:#ffd082}
+body.project .liveHeading{margin-bottom:10px}body.project .liveCard{padding:15px}body.project .liveGrid{gap:12px}body.project .livePercent{font-size:52px}
+:focus-visible{outline:3px solid #37a9f6;outline-offset:3px}
+@media(min-width:1900px){.liveGrid{grid-template-columns:minmax(0,1.6fr) minmax(360px,1fr)}.liveCard{padding:24px}.liveChart{height:220px}}
+@media(max-width:1150px){.liveTotals{grid-template-columns:repeat(3,minmax(0,1fr))}.liveGrid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.networkLink.transmitting:after{animation:none}}
+
+.benchmarkSvg{width:100%;height:300px}.benchmarkSvg text{fill:currentColor;font:12px Segoe UI}.tableScroll{overflow:auto}
+
+.liveTitle select{width:auto;max-width:240px}.liveTitle h3{flex:1;min-width:180px}
+body.project .liveHeading{display:none}body.project .liveTotals{margin:0 0 10px;gap:8px}
+body.project .liveTotals>div{padding:10px}body.project .liveTotals strong{font-size:23px}
+body.project .liveGrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
+body.project .liveNetwork{grid-column:1;grid-row:1}
+body.project .liveGrid>.liveCard:nth-child(2){grid-column:2;grid-row:1/3}
+body.project .liveChunks{grid-column:1;grid-row:2}
+body.project .liveRate{grid-column:1;grid-row:3}
+body.project .liveGrid>.liveCard:nth-child(4){grid-column:2;grid-row:3}
+body.project .liveGrid>.liveCard:nth-child(6),body.project .liveRecent{display:none}
+body.project .liveCard{padding:12px}body.project .liveCard h3{font-size:16px;margin-bottom:8px}
+body.project .networkNodes{min-height:100px}body.project .networkPeer{padding:7px}
+body.project #liveChunks{gap:3px;grid-template-columns:repeat(32,minmax(0,1fr))}
+body.project #liveChunks button{aspect-ratio:1.2;font-size:0}
+body.project #liveChunkDetail{margin:6px 0}.project .chunkLegend{font-size:11px}
+body.project .liveNetwork>p{font-size:11px;margin:6px 0}body.project .liveChart{height:130px}
+body.project .sourceContribution{margin:6px 0}body.project #liveSourceRate{display:none}
+body.project .liveTitle{margin-bottom:6px}
+@media(max-height:800px){body.project .liveGrid{gap:8px}body.project .liveCard{padding:10px}body.project .liveChart{height:105px}body.project .livePercent{font-size:48px}}
+
+body.project .liveChunks .chunkLegend{font-size:10px}body.project .liveTotals small{font-size:12px}
+
+@media(max-height:800px){
+ body.project .networkPeer{padding:5px 8px}body.project .networkPeer small{line-height:1.4;font-size:11px}
+ body.project .networkPeer strong{font-size:15px}body.project .networkReceiver p{margin:5px 0}
+ body.project .liveNetwork>p{margin:4px 0}body.project .sourceContribution{font-size:12px;margin:3px 0}
+ body.project .sourceContribution .track{margin:4px 0}
+ body.project .liveRate>p{font-size:10px;margin:4px 0}
+ body.project .liveTitle select{font-size:12px;max-width:190px}
+ body.project .liveChart{height:90px}body.project .liveChunks{padding-top:8px;padding-bottom:8px}
+}
+
+#liveChunkDialog{max-width:min(700px,94vw);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:22px;line-height:1.7}#liveChunkDialog::backdrop{background:#07142688}
+
+body.dark .sessionState.COMPLETED{color:#70efc1}
+
+#benchmarkDetails table{width:100%;border-collapse:collapse;font-size:13px}
+#benchmarkDetails th,#benchmarkDetails td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+#benchmarkDetails th{font-weight:600;background:var(--bg)}
+#benchmarkDetails .tableScroll{max-height:380px}

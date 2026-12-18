@@ -81,4 +81,12 @@ if ($Test) {
     & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes;target/lib/*' vn.doan.laptrinhmang.AdaptiveSchedulingTest
     if ($LASTEXITCODE -ne 0) { throw 'CK05 scheduling tests failed' }
 
+    & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes;target/lib/*' vn.doan.laptrinhmang.RealtimeEventsTest
+    if ($LASTEXITCODE -ne 0) { throw 'Realtime event tests failed' }
+    & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes;target/lib/*' vn.doan.laptrinhmang.SessionArchiveTest
+    if ($LASTEXITCODE -ne 0) { throw 'SessionArchiveTest failed' }
+    & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes;target/lib/*' vn.doan.laptrinhmang.ReplayIdentityTest
+    if ($LASTEXITCODE -ne 0) { throw 'ReplayIdentityTest failed' }
+    & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes;target/lib/*' vn.doan.laptrinhmang.RecorderConnectionTest
+    if ($LASTEXITCODE -ne 0) { throw 'RecorderConnectionTest failed' }
 }

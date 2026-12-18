@@ -1,5 +1,16 @@
 # Trạng thái đồ án LAN Transfer
 
+> 18/12/2026 — CK06-FINAL: clean build **646 assertions Java**, hồi quy UI/API/mTLS và 128 MiB/restart/hash đạt; giữ ghi nhận timeout lần đầu. Benchmark 20 cặp/pha: median overhead +5,28% → +3,32%, stop/readback 120,7 → 16,0 ms, CPU chưa cải thiện. [Kiểm toán](CUOI_KY/CK06_FINAL/BAO_CAO_FINAL.md). **CK06-FINAL và CK07 không tạo video/giọng đọc/kịch bản video; chỉ kiểm thử chuyển động trong ứng dụng, ảnh cần thiết; CK08 mới sản xuất video.** Chưa nghiệm thu LAN vật lý/F6 GUI.
+
+
+> 18/12/2026 — CK06.4: đã kiểm toán 12 Lab, sửa alias Replay bền/đối chiếu SQLite, Guided 20 chương và MP4 H.264 Full HD 150s/~30FPS. 636 Java, 50 UI, 36 Guided, 31 protocol và hồi quy đạt; 128/128/hash đúng. Chưa LAN vật lý/F6 GUI, commit/push/Portable/CK07; chi phí ghi còn cần benchmark. [Báo cáo](CUOI_KY/CK06_FINAL/KIEN_TRUC_CK06.md).
+
+> 18/12/2026 — CK06.3: Network Animation + SQLite Session Recording/Replay đã triển khai;625 Java,46 UI mới,35+58 UI hồi quy,52unit,20secure và các bộ khác đạt;128/128/hash đúng,phục hồi6khối. Có video FullHD66s,fullscreen trong Chrome. Chưa LAN vật lý/F6GUI,commit/push/Portable/CK06.4. [Báo cáo](CUOI_KY/CK06_FINAL/KIEN_TRUC_CK06.md).
+
+> 18/12/2026 — CK06.2: **Live Network + 12 Protocol Lab** đã tích hợp; 602 Java, 58 UI mới +35 UI cũ, 52 unit animation, 9 SSE,18 secure,10 fault,6 tab lifecycle và 3 restart bổ sung đạt; 128/128/hash đúng. Có 20 ảnh + video Canvas giáo dục; chưa LAN vật lý/F6 GUI, chưa commit/push/Portable/CK06.3. [Báo cáo](CUOI_KY/CK06_FINAL/KIEN_TRUC_CK06.md).
+
+> 18/12/2026 — CK06.1: Dashboard/SSE đã tích hợp; **602 assertions Java, 35 browser, 9 SSE transport, 17 secure** đạt; 128/128 + SHA-256 khớp. Chưa F6 GUI/LAN vật lý; chưa commit/push/Portable/CK06.2. [Báo cáo](CUOI_KY/CK06_FINAL/KIEN_TRUC_CK06.md) · [Minh chứng](docs/images/ck06/completed.png).
+
 > CK05 mới nhất — 18/12/2026: Java **583/583**, benchmark **150/150**, UI **22/22**. [Báo cáo](CUOI_KY/CK05/BAO_CAO_CK05.md). F6 GUI/LAN vật lý còn chờ nghiệm thu; chưa commit/push.
 
 > 18/12/2026 · [CK01 khởi động cuối kỳ](docs/progress/PROMPT_CK01_KHOI_DONG.md) · Baseline 411/411, khôi phục 81 tệp thành công.

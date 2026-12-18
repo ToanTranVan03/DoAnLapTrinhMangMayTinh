@@ -92,3 +92,7 @@ __pycache__/
 *.sqlite-shm
 *.sqlite3-wal
 *.sqlite3-shm
+
+# CK06 runtime observations remain local; publish only reviewed technical summaries
+/CUOI_KY/CK06_[1-4]/evidence/
+/CUOI_KY/CK06_FINAL/evidence/

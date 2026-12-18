@@ -13,6 +13,7 @@ import javax.net.ssl.*;
 final class LocalAdminGateway implements AutoCloseable {
     private final HttpServer server;
     private final int securePort;
+    private final Semaphore eventSlots=new Semaphore(8);
     private final HttpClient client;
     private final ExecutorService tasks=Executors.newVirtualThreadPerTaskExecutor();
     LocalAdminGateway(int port,int securePort,SSLContext context) throws IOException {
@@ -30,7 +31,7 @@ final class LocalAdminGateway implements AutoCloseable {
                 send(ex,403,"Trang quản trị chỉ dùng trên máy này");return;
             }
             String path=ex.getRequestURI().getPath();
-            if(ex.getRequestURI().isAbsolute() || !(path.equals("/") || path.startsWith("/api/") || path.startsWith("/favicon"))) {
+            if(ex.getRequestURI().isAbsolute() || !(path.equals("/") || path.startsWith("/api/") || path.startsWith("/favicon") || path.startsWith("/assets/"))) {
                 send(ex,404,"Không có tài nguyên");return;
             }
             if(!Set.of("GET","POST").contains(ex.getRequestMethod())){send(ex,405,"Phương thức không hợp lệ");return;}
@@ -38,11 +39,18 @@ final class LocalAdminGateway implements AutoCloseable {
                     !List.of("http://"+host).equals(ex.getRequestHeaders().get("Origin"))) {
                 send(ex,403,"Origin không hợp lệ");return;
             }
+            boolean stream=path.equals("/api/events");
+            String origin=ex.getRequestHeaders().getFirst("Origin");
+            if(stream&&(ex.getRequestURI().getRawQuery()!=null||"cross-site".equals(ex.getRequestHeaders().getFirst("Sec-Fetch-Site"))||
+                (origin!=null&&!origin.equals("http://"+host)))){send(ex,403,"Same-origin required");return;}
+            if(stream&&!eventSlots.tryAcquire()){send(ex,503,"Too many event streams");return;}
+            try{
             byte[] request=ex.getRequestBody().readNBytes(32769);
             if(request.length>32768){send(ex,413,"Yêu cầu quá lớn");return;}
             var requestBuilder=HttpRequest.newBuilder(URI.create("https://127.0.0.1:"+securePort+ex.getRequestURI()))
-                    .timeout(Duration.ofSeconds(15));
-            for(String header:List.of("X-Lan-Token","Content-Type")) {
+                    ;
+            if(!stream)requestBuilder.timeout(Duration.ofSeconds(15));
+            for(String header:List.of("X-Lan-Token","Content-Type","Last-Event-ID")) {
                 String value=ex.getRequestHeaders().getFirst(header);
                 if(value!=null)requestBuilder.header(header,value);
             }
@@ -51,6 +59,16 @@ final class LocalAdminGateway implements AutoCloseable {
             if(ex.getRequestMethod().equals("POST"))requestBuilder.POST(HttpRequest.BodyPublishers.ofByteArray(request));
             else requestBuilder.GET();
             var response=client.send(requestBuilder.build(),HttpResponse.BodyHandlers.ofInputStream());
+            if(stream&&response.statusCode()==200&&response.headers().firstValue("Content-Type").orElse("").startsWith("text/event-stream")){
+                ex.getResponseHeaders().set("Content-Type","text/event-stream; charset=utf-8");
+                ex.getResponseHeaders().set("Cache-Control","no-store");
+                ex.getResponseHeaders().set("X-Content-Type-Options","nosniff");
+                ex.sendResponseHeaders(200,0);
+                try(var input=response.body();var output=ex.getResponseBody()){
+                    byte[] buffer=new byte[8192];int n;
+                    while((n=input.read(buffer))!=-1){output.write(buffer,0,n);output.flush();}
+                }return;
+            }
             byte[] body;
             try(var input=response.body()){body=input.readNBytes(8*1024*1024+1);}
             if(body.length>8*1024*1024){send(ex,502,"Phản hồi quá lớn");return;}
@@ -59,6 +77,7 @@ final class LocalAdminGateway implements AutoCloseable {
             }
             ex.sendResponseHeaders(response.statusCode(),body.length==0?-1:body.length);
             if(body.length>0)ex.getResponseBody().write(body);
+            }finally{if(stream)eventSlots.release();}
         } catch(Exception failed){send(ex,502,"Không kết nối được dịch vụ bảo mật cục bộ. Kiểm tra nhật ký node.");}
         finally{ex.close();}
     }

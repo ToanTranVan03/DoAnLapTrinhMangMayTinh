@@ -57,11 +57,13 @@
     <build>
         <finalName>lan-transfer</finalName>
         <plugins>
+<plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-clean-plugin</artifactId><version>3.2.0</version><configuration><excludeDefaultDirectories>true</excludeDefaultDirectories><filesets><fileset><directory>${project.build.directory}/classes</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/test-classes</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/generated-sources</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/generated-test-sources</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/maven-status</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/maven-archiver</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/surefire-reports</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/lib</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}</directory><includes><include>lan-transfer.jar</include></includes><followSymlinks>false</followSymlinks></fileset></filesets></configuration></plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version>
                 <executions><execution><id>portable-dependencies</id><phase>package</phase><goals><goal>copy-dependencies</goal></goals>
                 <configuration><outputDirectory>${project.build.directory}/lib</outputDirectory><includeScope>runtime</includeScope></configuration>
-                </execution></executions>
+                </execution>
+</executions>
             </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
@@ -168,6 +170,10 @@
                     </execution>
                 <execution><id>ck04-store-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.QueueStoreTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
 <execution><id>ck05-scheduling-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.AdaptiveSchedulingTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+<execution><id>ck061-realtime-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.RealtimeEventsTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+<execution><id>ck063-session-archive-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.SessionArchiveTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+<execution><id>ck064-replay-identity-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.ReplayIdentityTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+<execution><id>ck06-final-connection-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.RecorderConnectionTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
 </executions>
             </plugin>
             <plugin>

@@ -56,7 +56,7 @@ final class DownloadJob {
     }
     DownloadJob(Manifest manifest, Path transfers, Path downloads, List<String> peers,
                 ExecutorService tasks, Wire.Client client, TransferPolicy policy) throws IOException {
-        this.manifest = manifest; this.tasks = tasks; this.peers = List.copyOf(peers); this.client = client; this.policy = policy;
+        this.manifest = manifest; this.tasks = tasks; this.peers = List.copyOf(peers); this.client = client; this.policy = policy; this.performance.realtime=policy.realtime;
         downloadsRoot=downloads.toRealPath();
         if(!downloadsRoot.equals(downloads.getParent().toRealPath().resolve(downloads.getFileName())))throw new IOException("Không ghi qua liên kết thư mục downloads");
         directory = transfers.resolve(manifest.id()); Files.createDirectories(directory);
@@ -77,7 +77,9 @@ final class DownloadJob {
             Arrays.fill(done, true); recovered.set(0, done.length); state = "COMPLETED"; message = "Tệp hoàn chỉnh, SHA-256 hợp lệ";
         }
         if (totalDownloadedBytes < received() && historyCoverage.equals("complete")) historyCoverage = "checkpoint-gap";
-        if (count() > 0) { recoveryCount++; log("[RECOVERY] Đã xác minh lại " + count() + " khối khi mở phiên"); }
+        if (count() > 0) { policy.realtime.publish("CHUNK_RESTORED",manifest.id(),Map.of("restoredChunks",count(),"total",done.length,"scope","disk verification, not network receipt"));
+            policy.realtime.publish("RECOVERY",manifest.id(),Map.of("restoredChunks",count(),"total",done.length,"scope","verified disk blocks"));
+            recoveryCount++; log("[RECOVERY] Đã xác minh lại " + count() + " khối khi mở phiên"); }
         if (cancelled) { state = "CANCELLED"; message = "Phiên đã hủy; xóa phiên để tải lại từ đầu"; }
     }
     private void savePeers() throws IOException {
@@ -321,8 +323,8 @@ final class DownloadJob {
             long at=System.nanoTime();boolean retry;
             var own=performance.source(peer);own.begin(System.currentTimeMillis());
             synchronized(this){
-                retry=attempted.get(index);if(retry){retryRequests++;processRetryRequests++;}
-                attempted.set(index);if(previousFailed){failoverAttempts++;processFailoverAttempts++;}
+                retry=attempted.get(index);if(retry){retryRequests++;processRetryRequests++;policy.realtime.publish("RETRY",manifest.id(),Map.of("chunk",index,"source",peer));}
+                attempted.set(index);if(previousFailed){failoverAttempts++;processFailoverAttempts++;policy.realtime.publish("FAILOVER_ATTEMPT",manifest.id(),Map.of("chunk",index,"source",peer));}
                 inFlight.put(index,peer);
             }
             performance.event("REQUEST",peer,manifest.id(),index,policy.sources.explanation());
@@ -335,6 +337,7 @@ final class DownloadJob {
                     public void bytes(int n){performance.bytes(peer,n,retrying);policy.sources.metrics(peer).bytes(n);}
                 });
                 length=bytes.length;
+                policy.realtime.publish("CHUNK_RECEIVED",manifest.id(),Map.of("source",peer,"chunk",index,"bytes",length,"sha256Valid",false));
                 if(length!=manifest.length(index)||!Manifest.hash(bytes).equals(manifest.hashes().get(index)))throw new Wire.InvalidChunk();
                 valid=commitChunk(index,peer,bytes);kind=valid?"VALID":"CANCELLED";
                 if(valid)performance.accepted(length);
@@ -405,6 +408,8 @@ final class DownloadJob {
                 try { Files.move(temp, output); }
                 catch (AtomicMoveNotSupportedException e) { Files.move(temp, output); }
             }
+            policy.realtime.publish("SHA256_VERIFIED",manifest.id(),Map.of("sha256",manifest.id(),"size",manifest.size(),"valid",true));
+            policy.realtime.publish("COMPLETED",manifest.id(),Map.of("chunks",done.length,"size",manifest.size(),"sha256Valid",true));
             state = "COMPLETED"; completedAt = System.currentTimeMillis(); message = "Hoàn tất. SHA-256 toàn tệp hợp lệ."; log(message);
         }
     }

@@ -16,6 +16,19 @@ public final class LanNode implements AutoCloseable {
     private final TlsSettings tls;
     private final Wire.Client client;
     private final TransferPolicy policy;
+    private final NodeIdentity identity;
+    private final PairingService pairing;
+    private final DeviceRegistry devices = new DeviceRegistry(java.time.Clock.systemUTC(),256);
+    private final ScheduledExecutorService scans = Executors.newSingleThreadScheduledExecutor(
+            Thread.ofPlatform().daemon().name("device-directory").factory());
+    private final Semaphore scanSlot = new Semaphore(1);
+    private volatile boolean autoScan;
+    private volatile List<Integer> scanPorts = PeerDiscovery.ports("8081-8083");
+    private void scanDevices() throws IOException {
+        if (!scanSlot.tryAcquire()) return;
+        try { PeerDiscovery.scan(scanPorts,port(),true).forEach(devices::observe); }
+        finally { scanSlot.release(); }
+    }
     private final PeerDiscovery discovery;
     private final String discoveryMessage;
     private final ExecutorService tasks = Executors.newVirtualThreadPerTaskExecutor();
@@ -50,6 +63,8 @@ public final class LanNode implements AutoCloseable {
         this.root = root.toAbsolutePath().normalize();
         downloads = this.root.resolve("downloads"); transfers = this.root.resolve("transfers");
         Files.createDirectories(downloads); Files.createDirectories(transfers); Files.createDirectories(this.root.resolve("shared"));
+        identity = new NodeIdentity(this.root);
+        pairing = new PairingService(identity,tls,this.root,java.time.Clock.systemUTC());
         sharing = new SharingPreferences(this.root);
         policy = new TransferPolicy(this.root);
         client = new Wire.Client(tls == null ? null : tls.context(), policy.limiter);
@@ -70,11 +85,16 @@ public final class LanNode implements AutoCloseable {
         server.setExecutor(tasks); server.createContext("/", this::handle);
         PeerDiscovery listener = null;
         String listenerMessage = "UDP discovery ready";
-        try { listener = new PeerDiscovery(bind, port(), scheme()); }
+        try { listener = new PeerDiscovery(bind, port(), scheme(),identity); }
         catch (IOException e) { listenerMessage = "UDP discovery unavailable: " + e.getMessage(); }
         discovery = listener; discoveryMessage = listenerMessage;
     }
-    public void start() { server.start(); }
+    public void start() {
+        server.start();
+        scans.scheduleWithFixedDelay(() -> {
+            if (autoScan) try { scanDevices(); } catch (IOException e) { networkEvent("UDP "+e.getMessage()); }
+        },10,10,TimeUnit.SECONDS);
+    }
     public int port() { return server.getAddress().getPort(); }
     public Path root() { return root; }
     public String scheme() { return tls == null ? "http" : "https"; }
@@ -175,7 +195,21 @@ public final class LanNode implements AutoCloseable {
         try {
             String path = exchange.getRequestURI().getPath();
             var query = Wire.form(exchange.getRequestURI().getRawQuery());
+            if (path.startsWith("/peer/pair/")) {
+                if (!(exchange instanceof HttpsExchange secure) || tls==null || !tls.requireClientCertificate()) {
+                    send(exchange,403,"text/plain","Mutual TLS required"); return;
+                }
+                if (!exchange.getRequestMethod().equals("POST")) {send(exchange,405,"text/plain","POST required");return;}
+                byte[] body=exchange.getRequestBody().readNBytes(4097);
+                if(body.length>4096){send(exchange,413,"text/plain","Too large");return;}
+                var result=pairing.receive(path.substring("/peer/pair/".length()),
+                        Wire.form(new String(body,StandardCharsets.UTF_8)),PairingService.certificate(secure));
+                var encoded=new StringJoiner("&");
+                result.forEach((k,v)->encoded.add(URLEncoder.encode(k,StandardCharsets.UTF_8)+"="+URLEncoder.encode(v,StandardCharsets.UTF_8)));
+                send(exchange,200,"application/x-www-form-urlencoded",encoded.toString());return;
+            }
             if (path.startsWith("/peer/")) {
+                if (!pairing.allowed(exchange)) {send(exchange,403,"text/plain","Trusted device required");return;}
                 if (!exchange.getRequestMethod().equals("GET")) { send(exchange, 405, "text/plain", "GET required"); return; }
                 if (!peerRequests.tryAcquire()) { send(exchange, 503, "text/plain", "Peer service busy; retry later"); return; }
                 try { handlePeer(exchange, path, query); }
@@ -218,6 +252,23 @@ public final class LanNode implements AutoCloseable {
             if (!token.equals(exchange.getRequestHeaders().getFirst("X-Lan-Token"))) {
                 send(exchange, 403, "application/json", Wire.json(Map.of("error", "Token điều khiển không hợp lệ"))); return;
             }
+            if (path.equals("/api/pairing") && exchange.getRequestMethod().equals("GET")) {
+                sendJson(exchange,pairing.snapshot());return;
+            }
+            if (path.startsWith("/api/pairing/") && !List.of(scheme()+"://"+exchange.getRequestHeaders().getFirst("Host")).equals(exchange.getRequestHeaders().get("Origin"))) {
+                send(exchange,403,"text/plain","Origin required");return;
+            }
+            if (path.startsWith("/api/device") && exchange.getRequestMethod().equals("POST") &&
+                    !List.of(scheme()+"://"+exchange.getRequestHeaders().getFirst("Host")).equals(exchange.getRequestHeaders().get("Origin"))) {
+                send(exchange,403,"application/json",Wire.json(Map.of("error","Origin không hợp lệ"))); return;
+            }
+            if (exchange.getRequestMethod().equals("GET")) {
+                if (path.equals("/api/devices")) { sendJson(exchange,Map.of("devices",devices.snapshot(),"auto",autoScan)); return; }
+                if (path.equals("/api/device-info")) {
+                    sendJson(exchange,Map.of("deviceId",identity.deviceId.toString(),"instanceId",identity.instanceId.toString(),
+                            "name",identity.name(),"port",port(),"ipv4",networkSnapshot().get("ipv4"),"version",2,"scheme",scheme())); return;
+                }
+            }
             if (path.equals("/api/status") && exchange.getRequestMethod().equals("GET")) {
                 sendJson(exchange, Map.of("port", port(), "root", root.toString(), "peers", peers,
                         "discovery", discoveryMessage, "settings", policy.json(), "network", networkSnapshot(),
@@ -234,6 +285,27 @@ public final class LanNode implements AutoCloseable {
             var form = Wire.form(new String(body, StandardCharsets.UTF_8));
             Object result;
             switch (path) {
+                case "/api/pairing/request" -> {pairing.begin(required(form,"endpoint"));result=Map.of("ok",true);}
+                case "/api/pairing/decide" -> {pairing.decide(required(form,"id"),form.getOrDefault("code",""),Boolean.parseBoolean(required(form,"accept")));result=Map.of("ok",true);}
+                case "/api/pairing/poll" -> {pairing.poll(required(form,"id"));result=Map.of("ok",true);}
+                case "/api/pairing/revoke" -> {pairing.revoke(required(form,"device"));result=Map.of("ok",true);}
+                case "/api/pairing/policy" -> {String value=required(form,"restricted");if(!Set.of("true","false").contains(value))throw new IllegalArgumentException("Invalid policy");pairing.restrict(Boolean.parseBoolean(value));result=Map.of("ok",true);}
+                case "/api/devices/verify" -> {
+                    String endpoint=nodePeers(required(form,"endpoint")).getFirst();
+                    client.get(endpoint+"/peer/index",1024*1024);
+                    result=Map.of("ok",true);
+                }
+                case "/api/device-name" -> { identity.rename(required(form,"name")); result=Map.of("name",identity.name()); }
+                case "/api/devices/refresh" -> {
+                    if (form.containsKey("ports")) scanPorts=PeerDiscovery.ports(required(form,"ports"));
+                    scanDevices(); result=Map.of("devices",devices.snapshot());
+                }
+                case "/api/devices/auto" -> {
+                    String enabled=required(form,"enabled");
+                    if (!Set.of("true","false").contains(enabled)) throw new IllegalArgumentException("Giá trị bật/tắt không hợp lệ");
+                    if (form.containsKey("ports")) scanPorts=PeerDiscovery.ports(required(form,"ports"));
+                    autoScan=Boolean.parseBoolean(enabled); result=Map.of("auto",autoScan);
+                }
                 case "/api/settings" -> result = policy.update(Integer.parseInt(required(form, "downloadLimitKiB")), required(form, "scheduler"));
                 case "/api/pick-file" -> {
                     var headers = exchange.getRequestHeaders();
@@ -440,6 +512,7 @@ public final class LanNode implements AutoCloseable {
         ex.sendResponseHeaders(status, body.length); ex.getResponseBody().write(body);
     }
     @Override public void close() {
+        scans.shutdownNow();
         picker.close();
         synchronized (this) { if (closed) return; closed = true; }
         jobs.values().forEach(DownloadJob::pause); server.stop(0); tasks.shutdownNow();

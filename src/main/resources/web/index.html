@@ -1304,6 +1304,18 @@
     .picked small, #pickNote { color:var(--sub); font-size:14px }
     #shareForm .actions { align-items:center; gap:14px; flex-wrap:wrap }
     #shareForm button:disabled { opacity:.62; cursor:not-allowed }
+    .deviceTools {display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:12px 0}.deviceTools label {margin:0}.deviceTools input:not([type=checkbox]),.deviceTools select {width: min(220px,70vw)}
+    .directoryBody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);gap:24px;align-items:start}.directoryBody>*{min-width:0}#deviceDetails{overflow-wrap:anywhere}#pairRequests{max-height:55vh;overflow:auto}#trustedList{max-height:25vh;overflow:auto}@media(max-width:1050px){.directoryBody{grid-template-columns:1fr}}
+    #pairPanel{margin:0;border-left:1px solid var(--line);padding:0 0 0 20px;overflow-wrap:anywhere}
+    #pairRequests article,#trustedList article {padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+    .pairCode{font-size:28px;letter-spacing:7px;font-variant-numeric:tabular-nums}
+    #pairDialog{max-width:440px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);padding:24px}
+    #pairDialog::backdrop{background:#09162ca0}
+    #deviceList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;margin-top:14px}
+    #deviceList article {border:1px solid var(--line);border-radius:12px;padding:16px;overflow-wrap:anywhere}
+    #directory h2:not(:first-child){margin-top:24px} #directory details{margin:10px 0}
+    #directory [data-state]{border-left:5px solid #14b8a6;padding-left:8px}
+    #directory [data-state=STALE]{border-color:#eca525} #directory [data-state=EXPIRED]{border-color:#c75065}
   </style>
   <aside>
     <div class="brand"><i data-i="logo"></i><span>LAN Transfer<small>NHÓM 6</small></span></div>
@@ -1333,6 +1345,24 @@
       <div class="metrics" id="metrics"></div>
       <div class="layout">
         <div class="left">
+          <section data-pages="6" hidden id="directory">
+            <div class="directoryBody"><div class="directoryMain"><h2>Thiết bị của tôi</h2><p id="localDevice"></p>
+            <div class="deviceTools"><label>Tên hiển thị <input id="deviceName" maxlength="96"></label> <button id="renameDevice">Lưu tên</button></div>
+            <h2>Danh bạ thiết bị</h2>
+            <p>Trạng thái cho biết thời điểm nhận phản hồi UDP gần nhất. Khả năng tải tệp được kiểm tra riêng qua HTTP hoặc HTTPS.</p>
+            <div class="deviceTools"><label>Cổng tìm kiếm <input id="devicePorts" value="8081-8083"></label>
+            <button id="scanDevices">Làm mới</button> <label><input type="checkbox" id="autoDevices"> Tự tìm mỗi 10 giây</label></div>
+            <div class="deviceTools"><label>Tìm theo tên hoặc IP <input id="deviceQuery"></label>
+            <label>Trạng thái <select id="deviceFilter"><option value="">Tất cả</option><option>ONLINE</option><option>STALE</option><option>EXPIRED</option></select></label></div>
+            <strong id="deviceCounts"></strong> <strong id="trustedCount"></strong><div id="deviceList"></div>
+            </div><section id="pairPanel"><h2>Chi tiết thiết bị</h2><p id="deviceDetails">Chọn Xem chi tiết ở danh bạ.</p>
+              <h2 id="pairCount">Thiết bị tin cậy</h2><p id="pairNotice"></p>
+              <label><input id="trustedOnly" type="checkbox"> Chỉ chia sẻ cho thiết bị tin cậy</label>
+              <div class="deviceTools"><label>Địa chỉ thiết bị HTTPS <input id="pairEndpoint" placeholder="https://IP:port"></label><button id="sendPair">Gửi yêu cầu ghép nối</button></div>
+              <p>Đối chiếu mã 6 chữ số trên hai máy và kiểm tra dấu vân tay khóa. Thu hồi quyền trên từng máy nếu muốn hủy ghép nối hai chiều.</p>
+              <div id="pairRequests"></div><div id="trustedList"></div>
+            </section></div>
+          </section>
           <section class="net" data-pages="02">
             <div class="row">
               <h2>Sơ đồ truyền dữ liệu</h2>
@@ -1469,6 +1499,10 @@
       </div>
     </div>
   </main>
+  <dialog id="pairDialog"><h2>Xác nhận ghép nối</h2><p id="pairDialogName"></p>
+    <label>Nhập mã đang hiển thị trên máy gửi <input id="confirmCode" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+    <button id="acceptPair">Chấp nhận</button><button id="closePair">Đóng</button>
+  </dialog>
   <script>
     // Giữ token do LanNode cấp và dùng cùng origin cho mọi thao tác.
     const TOKEN = "__TOKEN__";
@@ -1641,7 +1675,7 @@
     }
     document.querySelectorAll("[data-i]").forEach((x) => (x.outerHTML = icon(x.dataset.i)));
 
-    const names = ["Tổng quan", "Truyền tệp", "Nguồn trong LAN", "Chia sẻ tệp", "Nhật ký mạng", "Cài đặt"];
+    const names = ["Tổng quan", "Truyền tệp", "Nguồn trong LAN", "Chia sẻ tệp", "Nhật ký mạng", "Cài đặt","Thiết bị trong LAN"];
     const body = document.body,
       demo = () => body.classList.contains("project");
     let page = 0,
@@ -1680,16 +1714,96 @@
           '" data-go="' +
           i +
           '">' +
-          icon(["home", "file", "network", "send", "log", "settings"][i]) +
+          icon(["home", "file", "network", "send", "log", "settings","network"][i]) +
           "<span>" +
           n +
           "</span></button>",
       )
       .join("");
+    let directoryTimer;
+    async function loadDirectory() {
+      const [local, listing] = await Promise.all([api("device-info"), api("devices")]);
+      text("#localDevice", local.name + " · " + local.ipv4.join(", ") + " · " + local.scheme.toUpperCase() + " · cổng " + local.port);
+      $("#autoDevices").checked = listing.auto;
+      text("#deviceCounts", listing.devices.filter(d=>d.status==="ONLINE").length+" vừa phản hồi · "+listing.devices.filter(d=>d.status==="EXPIRED").length+" hết hạn quan sát");
+      const list=$("#deviceList"), open=new Set([...list.querySelectorAll("details[open]")].map(el=>el.dataset.id));
+      list.replaceChildren();
+      for(const d of listing.devices) {
+        if($("#deviceFilter").value && $("#deviceFilter").value!==d.status) continue;
+        if(!(d.name+" "+d.endpoint).toLocaleLowerCase().includes($("#deviceQuery").value.toLocaleLowerCase())) continue;
+        const card=document.createElement("article");
+        const heading=document.createElement("h3"), status=document.createElement("strong"), endpoint=document.createElement("p");
+        heading.textContent="▣ "+d.name; status.textContent=d.status; status.dataset.state=d.status;
+        endpoint.textContent=d.endpoint+" · Lần cuối "+new Date(d.last).toLocaleTimeString("vi-VN");
+        const details=document.createElement("details"),summary=document.createElement("summary"),info=document.createElement("p");
+        summary.textContent="Xem chi tiết"; details.dataset.id=d.deviceId+d.instanceId; details.open=open.has(details.dataset.id);
+        info.textContent="Discovery v"+d.version+" · ID "+d.deviceId+" · Phiên "+d.instanceId+" · Lần đầu "+new Date(d.first).toLocaleString("vi-VN")+(d.collision?" · Xung đột định danh":"")+(d.restarted?" · Đã khởi động lại":"");
+        details.append(summary,info);details.ontoggle=()=>{if(details.open)text("#deviceDetails",d.name+" · "+d.endpoint+" · "+d.status+" · "+info.textContent);};
+        const add=document.createElement("button"); add.textContent="Thêm làm nguồn";
+        add.onclick=()=>action(add,async()=>{if(d.status!=="ONLINE") await api("devices/verify",{endpoint:d.endpoint});const current=await api("status"); await api("peers",{peers:[...new Set([...current.peers,d.endpoint])].join("\n")}); notice("Đã thêm nguồn "+d.endpoint);});
+        card.append(heading,status,endpoint,details,add); list.append(card);
+      }
+      if(!list.childElementCount) list.textContent="Chưa có thiết bị phù hợp.";
+    }
+    $("#scanDevices").onclick=e=>action(e.target,async()=>{await api("devices/refresh",{ports:$("#devicePorts").value});await loadDirectory();});
+    $("#renameDevice").onclick=e=>action(e.target,async()=>{await api("device-name",{name:$("#deviceName").value});await loadDirectory();});
+    $("#autoDevices").onchange=e=>action(e.target,async()=>{await api("devices/auto",{enabled:e.target.checked,ports:$("#devicePorts").value});await loadDirectory();});
+    $("#deviceQuery").oninput=$("#deviceFilter").onchange=()=>action(null,loadDirectory);
+    const deviceNav=document.querySelector('#nav [data-go="6"]');
+    document.querySelector('#nav [data-go="2"]').after(deviceNav);
+    // Navigation indexes identify pages, independent of visual order.
+    async function loadPairing() {
+      const state=await api("pairing");
+      $("#pairNotice").textContent=state.enabled ? "Ghép nối bằng chứng thư mTLS đã xác minh" : "Bật HTTPS và mTLS để ghép nối. Chia sẻ thông thường vẫn hoạt động.";
+      $("#trustedOnly").checked=state.restricted;
+      $("#trustedOnly").disabled=!state.enabled;
+      $("#pairEndpoint").disabled=$("#sendPair").disabled=!state.enabled;
+      const list=$("#pairRequests");list.replaceChildren();
+      const incoming=state.requests.filter(r=>r.incoming&&r.state==="PENDING").length;
+      deviceNav.title=incoming ? incoming+" yêu cầu ghép nối đang chờ" : "Thiết bị trong LAN";
+      deviceNav.querySelector("span").textContent="Thiết bị trong LAN"+(incoming?" ("+incoming+")":"");
+      text("#pairCount",incoming ? incoming+" yêu cầu ghép nối đang chờ" : "Thiết bị tin cậy");
+      for(const row of state.requests) {
+        const card=document.createElement("article"), title=document.createElement("h3"),info=document.createElement("p");
+        title.textContent=row.name+" · "+row.state;
+        info.textContent="ID "+row.device+" · Khóa "+row.fingerprint;
+        card.append(title,info);
+        if(row.state==="PENDING") {
+          const code=document.createElement("p");code.className="pairCode";code.textContent=row.code;card.append(code);
+          if(row.incoming) {
+            const accept=document.createElement("button");accept.textContent="Đối chiếu và chấp nhận";
+            accept.onclick=()=>{$("#pairDialog").dataset.id=row.id;text("#pairDialogName",row.name);$("#confirmCode").value="";$("#pairDialog").showModal();};
+            const reject=document.createElement("button");reject.textContent="Từ chối";
+            reject.onclick=()=>action(reject,async()=>{await api("pairing/decide",{id:row.id,accept:false});await loadPairing();});
+            card.append(accept,reject);
+          } else {
+            const poll=document.createElement("button");poll.textContent="Kiểm tra phản hồi";
+            poll.onclick=()=>action(poll,async()=>{await api("pairing/poll",{id:row.id});await loadPairing();});
+            card.append(poll);
+          }
+        }
+        list.append(card);
+      }
+      const trust=$("#trustedList");trust.replaceChildren();
+      text("#trustedCount",Object.keys(state.trusted).length+" thiết bị tin cậy");
+      for(const [id,pin] of Object.entries(state.trusted)) {
+        const item=document.createElement("article"),info=document.createElement("p"),revoke=document.createElement("button");
+        info.textContent=id+" · Khóa "+pin;revoke.textContent="Hủy tin cậy";
+        revoke.onclick=()=>action(revoke,async()=>{await api("pairing/revoke",{device:id});await loadPairing();});
+        item.append(info,revoke);trust.append(item);
+      }
+    }
+    $("#sendPair").onclick=e=>action(e.target,async()=>{await api("pairing/request",{endpoint:$("#pairEndpoint").value});await loadPairing();});
+    $("#trustedOnly").onchange=e=>action(e.target,async()=>{try{await api("pairing/policy",{restricted:e.target.checked});}finally{await loadPairing();}});
+    $("#acceptPair").onclick=e=>action(e.target,async()=>{await api("pairing/decide",{id:$("#pairDialog").dataset.id,code:$("#confirmCode").value,accept:true});$("#pairDialog").close();await loadPairing();});
+    $("#closePair").onclick=()=>$("#pairDialog").close();
+    setInterval(()=>action(null,loadPairing),4000);
     function go(n) {
+      clearInterval(directoryTimer);
+      if(n===6){action(null,loadPairing);action(null,loadDirectory);directoryTimer=setInterval(()=>action(null,loadDirectory),3000);}
       page = n;
       text("h1", demo() ? "Trình diễn" : names[n]);
-      document.querySelectorAll("#nav button").forEach((b, i) => b.classList.toggle("sel", i === n));
+      document.querySelectorAll("#nav button").forEach((b, i) => b.classList.toggle("sel", Number(b.dataset.go) === n));
       document
         .querySelectorAll("[data-pages]")
         .forEach((el) => (el.hidden = !el.dataset.pages.includes(String(n))));

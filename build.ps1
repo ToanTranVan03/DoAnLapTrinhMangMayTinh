@@ -51,4 +51,8 @@ if ($Test) {
     if ($LASTEXITCODE -ne 0) { throw 'Acceptance regression tests failed' }
     & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes' vn.doan.laptrinhmang.FilePickerTest
     if ($LASTEXITCODE -ne 0) { throw 'File picker tests failed' }
+    & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes' vn.doan.laptrinhmang.DeviceRegistryTest
+    if ($LASTEXITCODE -ne 0) { throw 'Device registry tests failed' }
+    & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes' vn.doan.laptrinhmang.PairingTest
+    if ($LASTEXITCODE -ne 0) { throw 'Pairing tests failed' }
 }

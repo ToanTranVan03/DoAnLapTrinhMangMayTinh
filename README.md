@@ -17,6 +17,24 @@ Hai nguồn A và B cùng chia sẻ một tệp. Máy nhận R tải song song t
 
 </details>
 
+## Giai đoạn cuối kỳ CK01–CK03
+
+Nhánh phát triển hiện tại là `feature/final-project`. Mốc giữa kỳ nằm trên `main` và tag local `midterm-group6-v1`. Thư mục làm việc tại máy nhóm là `D:\DoAnLapTrinhMang`, một worktree duy nhất.
+
+- CK01 thiết lập mốc nguồn, kế hoạch 8 tuần và baseline kiểm thử.
+- CK02 bổ sung UUID bền theo kho dữ liệu, UUID phiên chạy, tên tiếng Việt, UDP v1/v2 và danh bạ ONLINE/STALE/EXPIRED. Dò thiết bị và lựa chọn nguồn tải là hai thao tác riêng.
+- CK03 bổ sung yêu cầu ghép nối có mã 6 số, hạn 120 giây, tối đa 3 lần nhập sai, lưu pin khóa công khai và thu hồi quyền. Chế độ chỉ chia sẻ cho thiết bị tin cậy kiểm tra chứng thư trên từng request dữ liệu.
+
+Ghép nối cần HTTPS/mTLS đã cấp phát chứng thư hai phía, SAN khớp địa chỉ và truststore phù hợp. Cấu hình F6 mặc định tiếp tục chạy HTTP ở chế độ chia sẻ thông thường. [Hướng dẫn mTLS và NetBeans](CUOI_KY/CK03/HUONG_DAN_DEMO.md) · [Kiến trúc và API](CUOI_KY/CK03/KIEN_TRUC_API.md) · [Giới hạn bảo mật](CUOI_KY/CK03/BAO_MAT_VA_GIOI_HAN.md) · [Kế hoạch 8 tuần](CUOI_KY/01_KE_HOACH/KE_HOACH_8_TUAN.md).
+
+### Cách đếm kiểm thử
+
+`.\build.ps1 -Test` chạy 10 chương trình Java với **450 phép kiểm tra** gồm 411 giữa kỳ + 17 CK02 + 22 CK03. CK02 còn có 3 ca tích hợp trong `scripts/ck02_demo.py`. Con số 453 trước đây cộng 450 phép Java với 3 ca tích hợp; hai loại đơn vị được ghi riêng trong báo cáo hiện tại. Thực nghiệm CK03 bổ sung ba JVM mTLS, trình duyệt và recovery nằm trong `scripts/ck03_demo.py`.
+
+Hai script minh chứng dùng Python với requests, websockets, Pillow; CK03 còn cần cryptography. Cần Chrome và JDK trên Windows. Script tạo khóa/chứng thư dùng riêng cho test dưới target. Các lệnh sinh ảnh/ZIP trong script chỉ dùng khi cần tái lập bộ minh chứng cục bộ.
+
+Nhóm đã kiểm thử nhiều tiến trình trên một laptop. F6, thao tác chứng thư của trình duyệt và LAN vật lý CK03 cần được xác nhận trực tiếp. [Báo cáo rà soát trước lưu phiên bản](docs/progress/PROMPT_CK03_RASOAT_GITHUB.md).
+
 <a id="chay-nhanh"></a>
 ## Chạy nhanh từ GitHub
 
@@ -25,6 +43,7 @@ Dùng Windows, PowerShell, Git và JDK đầy đủ từ 21 trở lên. Nhóm đ
 ~~~powershell
 git clone https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh.git
 cd DoAnLapTrinhMangMayTinh
+git switch feature/final-project
 ~~~
 
 ### Kiểm tra tự động trước khi mở IDE
@@ -34,7 +53,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
 powershell -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1 -SmokeTest -FirstPort 18581 -SizeMiB 8
 ~~~
 
-Lệnh đầu tạo `target/lan-transfer.jar` và chạy tám nhóm kiểm thử. Lệnh sau cần ba cổng trống liên tiếp. Script tự tạo mẫu, chạy ba JVM, tải từ hai nguồn, đối chiếu SHA-256, khởi động lại nguồn và máy nhận rồi dừng các JVM thử. Khi thành công, đầu ra có dòng `PASS: three JVMs`.
+Lệnh đầu tạo `target/lan-transfer.jar` và chạy mười chương trình kiểm thử Java. Lệnh sau cần ba cổng trống liên tiếp. Script tự tạo mẫu, chạy ba JVM, tải từ hai nguồn, đối chiếu SHA-256, khởi động lại nguồn và máy nhận rồi dừng các JVM thử. Khi thành công, đầu ra có dòng `PASS: three JVMs`.
 
 ### Chạy bằng NetBeans F6
 

@@ -1,6 +1,26 @@
 # Trạng thái đồ án LAN Transfer
 
+> 18/12/2026 · [CK01 khởi động cuối kỳ](docs/progress/PROMPT_CK01_KHOI_DONG.md) · Baseline 411/411, khôi phục 81 tệp thành công.
+
+> 16/12/2026 · [Video mô phỏng LAN V1](docs/progress/PROMPT_42_VIDEO_MO_PHONG.md) · 14 cảnh có giọng nam và phụ đề, lưu tại máy.
+
 > 16/12/2026 · [Chọn tệp và kết quả LAN](docs/progress/PROMPT_41_5_GITHUB.md) · 411/411 điều kiện kiểm thử CLI. [Kịch bản 38 slide](docs/bao-ve/KICH_BAN_V13.md) · [92 câu phản biện](docs/bao-ve/PHAN_BIEN.md).
+
+> 16/12/2026 · [Kịch bản đầy đủ](docs/progress/PROMPT_41_4_KICH_BAN_DAY_DU.md) · 38 slide, bỏ giới hạn 12 phút.
+
+> 16/12/2026 · [Điều chỉnh lời thoại](docs/progress/PROMPT_41_3_DOI_LOI.md) · Toàn → Huy → Vũ → Tú. Tú kết luận.
+
+> 16/12/2026 · [Prompt 41.2](docs/progress/PROMPT_41_2_FINAL_V4.md) · [FINAL_V4](docs/FINAL_V4/README.md) gồm Word V11 và PowerPoint V13. Bộ nộp cũ giữ nguyên.
+
+> 16/12/2026 · [Prompt 41 học thuật](docs/progress/PROMPT_41_HOC_THUAT.md) · [FINAL_V3](docs/FINAL_V3/README.md) gồm Word V10, PowerPoint V12, minh chứng LAN V1 hai máy và 92 câu phản biện. V2 mới thử một máy.
+
+> 16/12/2026 · [Dọn dữ liệu thử và bản trùng](docs/progress/PROMPT_41_DON_DEP.md) giảm 5,51 GiB, 411/411 kiểm tra CLI đạt. Giữ nguyên FINAL_V2, các gói chính thức và Portable V1/V2.
+
+> 16/12/2026 · [Chọn tệp và Portable V2](docs/progress/PROMPT_40_1_CHON_TEP_PORTABLE_V2.md) đã qua 352 + 59 assertion. Chrome và hộp thoại Windows hoạt động. MP4 qua loopback phục hồi 5 khối, nhận thêm 8, SHA-256 khớp. Cần xác minh V2 trên hai laptop.
+
+
+> 15/12/2026 · [Bộ portable Nhóm 6](docs/progress/PROMPT_39_PORTABLE_LAN.md) gồm hai ZIP riêng tại máy. Kiểm thử sau giải nén trên ổ C qua loopback đạt 128/128, phục hồi 20 khối, A 6 và B 122. Cần xác minh trên LAN vật lý.
+
 
 > **15/12/2026 · [Kiểm tra bản clone và giao diện](docs/progress/PROMPT_39_README_GITHUB.md).** [README](README.md) dùng 8 ảnh cùng phiên 128 MiB trên loopback. R phục hồi 24 khối và nhận thêm 104 khối. Tổng nguồn A 10, B 118. Hai script điều khiển và thu minh chứng đã tương thích với cú pháp Web hiện tại.
 
@@ -220,3 +240,32 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - 29 · Dọn dung lượng dự án (bản tại máy)
 - [30 · Sửa profile Maven khi chạy F6](docs/progress/PROMPT_30_NETBEANS_F6.md)
 - [31 · Minh chứng F6 và báo cáo V9](docs/progress/PROMPT_31_NETBEANS_F6_V9.md)
+
+
+## CK02 · 18/12/2026
+
+Đã triển khai định danh bền, Discovery v2 tương thích v1 và danh bạ quản trị. Hồi quy 411/411, 20 ca CK02 và thực nghiệm ba node loopback. Chờ nghiệm thu F6 và LAN vật lý. [Chi tiết CK02](docs/progress/PROMPT_CK02_DANH_BA.md).
+
+## CK03 · Nền tảng đang triển khai
+
+Đã sao lưu CK02 và thêm lớp lưu dấu vân tay khóa công khai. Build CLI thành công. Chức năng ghép nối và kiểm soát quyền chưa hoàn tất, chưa kiểm thử hồi quy CK03. [Tiến độ thực tế](docs/progress/PROMPT_CK03_GHEP_NOI.md).
+
+## Hợp nhất cuối kỳ · 18/12/2026
+
+Phát triển duy nhất tại D:\DoAnLapTrinhMang, feature/final-project. Đã bảo toàn phần CK03 dang dở. Clean build và hồi quy 411/411 cùng 20 ca CK02 đạt; thử ba JVM loopback, chưa xác minh F6 hoặc LAN vật lý lần này. [Báo cáo hợp nhất](CUOI_KY/CK03/BAO_CAO_HOP_NHAT.md).
+
+## CK03 · 18/12/2026
+
+Đã tích hợp ghép nối mTLS, mã đối chiếu, quyền theo khóa chứng thư, UI và thu hồi. Đạt 411 phép cũ, 20 ca CK02 và 22 check Java CK03, thực nghiệm ba JVM loopback có SHA-256 và recovery. Chưa nghiệm thu F6 hoặc LAN vật lý. Worktree cũ giữ vì còn node chạy. Chi tiết tại CUOI_KY/CK03/BAO_CAO_CK03.md (tính từ gốc project).
+
+## Dọn dung lượng ổ D · 18/12/2026
+
+Đã dọn kho test/cache trùng, tạo backup phần thay đổi CK03, giữ worktree Final dirty. Source và tài liệu được đối chiếu nguyên vẹn; clean build, 411 kiểm tra cũ, 20 ca CK02 và 22 kiểm tra CK03 đạt. [Báo cáo](BAO_CAO_DON_DEP_O_D.md).
+
+## Tối ưu dung lượng lần 2 · 18/12/2026
+
+Worktree Final cũ đã gỡ bằng Git không force sau khi bảo toàn đủ nội dung. Đã dọn runtime/cache/output và backup trùng; 450 kiểm tra Java đạt, 203 hash bảo vệ khớp. [Báo cáo](BAO_CAO_TOI_UU_DUNG_LUONG_LAN_TRANSFER.md).
+
+## Lưu phiên bản CK01–CK03 · 18/12/2026
+
+Một project/worktree tại D:\DoAnLapTrinhMang, feature/final-project. Rà soát đạt 450 assertion Java, ba ca tích hợp CK02 và thực nghiệm CK03 ba JVM mTLS/Chrome. 453 là cách cộng hai loại đơn vị kiểm tra cũ. Nội dung công khai theo allowlist; dữ liệu riêng giữ cục bộ. Main và tag giữa kỳ giữ nguyên. [Báo cáo và danh sách tệp](docs/progress/PROMPT_CK03_RASOAT_GITHUB.md).

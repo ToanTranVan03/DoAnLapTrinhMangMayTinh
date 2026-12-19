@@ -28,13 +28,20 @@ final class TransferApi {
             case "/api/history/delete":store.hideHistory(required(form,"id"));return Map.of("historyRemoved",true,"fileDeleted",false);
             case "/api/history/open":{
                 var job=jobs.get(required(form,"id"));if(job==null||!job.isCompleted())throw new IllegalArgumentException("Không có tệp hoàn tất");
-                Path parent=job.output.toAbsolutePath().normalize().getParent();
-                if(!parent.equals(job.directory.getParent().getParent().resolve("downloads").toRealPath())||Files.isSymbolicLink(job.output)||!Files.isRegularFile(job.output))throw new IOException("Đường dẫn không hợp lệ");
+                Path parent=receivedFolder(job);
                 if(!Desktop.isDesktopSupported()||!Desktop.getDesktop().isSupported(Desktop.Action.OPEN))throw new IOException("Máy không hỗ trợ mở thư mục; xem đường dẫn trong chi tiết");
                 Desktop.getDesktop().open(parent.toFile());return Map.of("opened",true);
             }
             default:throw new IllegalArgumentException("Không có API");
         }
+    }
+    // Compare canonical paths on both sides: a portable runtime may use an ASCII junction alias.
+    static Path receivedFolder(DownloadJob job) throws IOException {
+        Path parent=job.output.toAbsolutePath().normalize().getParent().toRealPath();
+        if(!parent.equals(job.directory.getParent().getParent().resolve("downloads").toRealPath())
+                ||Files.isSymbolicLink(job.output)||!Files.isRegularFile(job.output))
+            throw new IOException("Đường dẫn không hợp lệ");
+        return parent;
     }
     String export(Map<String,String> query,boolean csv) throws IOException {
         var q=new HashMap<>(query);q.put("limit","100");var all=new ArrayList<Object>();

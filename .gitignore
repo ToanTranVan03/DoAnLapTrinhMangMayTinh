@@ -96,3 +96,13 @@ __pycache__/
 # CK06 runtime observations remain local; publish only reviewed technical summaries
 /CUOI_KY/CK06_[1-4]/evidence/
 /CUOI_KY/CK06_FINAL/evidence/
+
+# CK07: runtime receipts, private reports and generated artifacts stay local
+/CUOI_KY/CK07_[1-3]/evidence/
+/CUOI_KY/CK07_FINAL/evidence/
+/CUOI_KY/CK07_2/bieu-do/
+/CUOI_KY/CK07_2/workbook-data.json
+/CUOI_KY/RELEASE/
+
+# Full CK07 local reports may contain machine paths; reviewed summaries are CK07_FINAL.
+/CUOI_KY/CK07_[1-3]/

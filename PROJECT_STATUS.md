@@ -1,5 +1,37 @@
 # Trạng thái đồ án LAN Transfer
 
+## Mốc công khai CK07-FINAL
+
+| Giai đoạn | Trạng thái thực tế |
+|---|---|
+| CK01–CK06 | Hoàn thành |
+| CK07.1 | Hoàn thành trên một laptop |
+| CK07.2 | Hoàn thành trên một laptop |
+| CK07.3 | Đã đóng gói Portable và kiểm thử từ ZIP |
+| CK07.4 | Chờ LAN vật lý, F6 GUI, Wireshark và quan sát Launcher/FileDialog |
+| CK08 | Chưa triển khai |
+
+Kiểm toán lưu mốc: build từ Git index đạt 653 assertions; smoke chọn phiên, ENOSPC và Portable stage-only đạt. 102 class/web và 3 class launcher khớp Portable đang giữ. Không tạo ZIP mới, chạy lại soak/benchmark hoặc tạo video. Chỉ công khai source, công cụ và tổng hợp kỹ thuật; raw evidence, Office, runtime, ZIP và backup giữ cục bộ. Liên kết trong các mục lịch sử bên dưới có thể chỉ tồn tại ở máy cá nhân. [Hồ sơ công khai](CUOI_KY/CK07_FINAL/KIEM_THU.md) · [Tái tạo từ source](CUOI_KY/CK07_FINAL/TAI_TAO.md).
+
+
+> 19/12/2026 — **CK07.3 đã đóng gói ZIP cuối**: Temurin Java21 Windows x64, launcher tiếng Việt, cấu hình A/B/R và runtime/dependency offline. Clean build **653 assertions**; ZIP cuối **29 kiểm tra tích hợp +18 kiểm tra runtime/entrypoint**, thêm168assertions chọn lọc trên JRE phân phối đều đạt. 128MiB/128khối, phục hồi14khối, A6/B122, SHA-256 đúng. Đã sửa lỗi mở thư mục qua junction trong TransferApi, thêm7assertions hồi quy;không thay mạng/thuật toán. Project khoảng4,750GiB,Dtrống16,040GiB,sandbox đã dọn. GUI launcher/FileDialog trực quan BLOCKED do native helper không kết nối;F6/LANvật lý chờCK07.4. Không commit/push,video hoặc triển khaiCK07.4. [Báo cáo](CUOI_KY/CK07_3/BAO_CAO_CK07_3.md) · [ZIP](CUOI_KY/RELEASE/LAN_TRANSFER_PRO_NHOM_6_FINAL_PORTABLE.zip).
+
+> 19/12/2026 — **CK07.2 hoàn tất trên một laptop:** clean build,282 assertions chọn lọc,105 benchmark thuật toán,23 lượt tải JVM,12 checks bảo mật,30 lượt chi phí mới đều đạt (warm-up tách riêng). Hai workbook/8 biểu đồ đã kiểm tra;không sửa source sản phẩm. Đã sửa bộ đo launcher/SSE và giữ số liệu bất lợi. D trống16,11GiB,project4,684GiB;sandbox đã dọn. Đủ chuyểnCK07.3 theo phạm vi đã công bố;F6GUI/LANvật lý chờCK07.4,SQLite chưa mã hóa ứng dụng. Không commit/push/video/ZIP. [Báo cáo](CUOI_KY/CK07_2/BAO_CAO_CK07_2.md).
+
+> 19/12/2026 — **Hoàn tất CK07.1 trên một laptop; đủ điều kiện chuyển CK07.2.** MP3 tổng hợp 4,12 MiB đã đạt đa nguồn A3/B2, 5/5 khối, SHA-256 khớp và Chrome giải mã/phát. Đã dọn dữ liệu/encoder test; không sửa sản phẩm, không chạy lại bộ đã đạt, không commit/push. F6 GUI/LAN vật lý tiếp tục CK07.4; chưa triển khai CK07.2. [Báo cáo](CUOI_KY/CK07_1/BAO_CAO_CK07_1.md).
+
+> 19/12/2026 — CK07.1-FINAL:25/25sựcố,MP4đa nguồn/decode,ENOSPC10assertions,browser180s/heapGC/8phiênhashđúng,88UIcódữliệuđạt;cleanbuild646đạt. MP3BLOCKEDchờtệpđượcphépdùng;F6GUI/LANvậtlýchuyểnCK07.4. ChưachốtCK07.2. [Báocáo](CUOI_KY/CK07_1/BAO_CAO_CK07_1.md).
+
+### Quy tắc dữ liệu test CK07.2–CK08
+
+- Chỉ dùng project gốc và sandbox riêng có owner/PID/path được ghi nhận. Ưu tiên tổng dữ liệu tạm cùng lúc dưới 3 GiB, giữ D trống tối thiểu 8 GiB. Đo trước, trong và sau mỗi nhóm; giảm tải hoặc dừng nhóm an toàn nếu vượt ngưỡng.
+- Tái sử dụng fixture khi phù hợp. Không để tích lũy hàng chục sandbox. Mỗi nhóm phải lưu receipt, hash, log và ảnh cần thiết rồi tự dọn trong finally, kể cả khi thất bại. Chỉ dừng tiến trình test đã xác minh đúng owner.
+- Trước xóa, kiểm tra realpath nằm trong đích test; không đi xuyên junction/symlink; loại dữ liệu thật, tracked, tài liệu, backup và minh chứng duy nhất. Giữ lịch sử và trạng thái INTERRUPTED. Không nhân bản runtime, ZIP hoặc project.
+
+> 19/12/2026 — Dọn riêng CK07.1:99sandbox test đã xác minh;project12.70→4.68GiB,ổ D tăng8.09GiB trống.1573hash khớp,compile Java21/71class đạt;không đổi source/commit/push. [Báo cáo](CUOI_KY/CK07_1/BAO_CAO_DON_DEP.md).
+
+> 19/12/2026 — CK07.1-RESUME: sửa UI race;20/20 lượt độc lập đạt;soak1801,815s/88 phiên/hash đúng;clean build646,unit lựa chọn và88UI đạt. Lượt cũ giữ INTERRUPTED. Chưa chốt CK07.2 do NOT RUN còn mở;F6 GUI/LAN vật lý chuyển CK07.4. [Báo cáo](CUOI_KY/CK07_1/BAO_CAO_CK07_1.md). Dọn duy nhất1 ZIP trùng848646byte,không commit/push.
+
 > 18/12/2026 — CK06-FINAL: clean build **646 assertions Java**, hồi quy UI/API/mTLS và 128 MiB/restart/hash đạt; giữ ghi nhận timeout lần đầu. Benchmark 20 cặp/pha: median overhead +5,28% → +3,32%, stop/readback 120,7 → 16,0 ms, CPU chưa cải thiện. [Kiểm toán](CUOI_KY/CK06_FINAL/BAO_CAO_FINAL.md). **CK06-FINAL và CK07 không tạo video/giọng đọc/kịch bản video; chỉ kiểm thử chuyển động trong ứng dụng, ảnh cần thiết; CK08 mới sản xuất video.** Chưa nghiệm thu LAN vật lý/F6 GUI.
 
 

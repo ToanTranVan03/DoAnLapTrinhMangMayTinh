@@ -25,6 +25,7 @@ public final class IntegrationTest {
     static HttpResponse<String> request(LanNode node, String path, Map<String, String> data, boolean token) throws Exception {
         var request = HttpRequest.newBuilder(URI.create(base(node) + path)).timeout(Duration.ofSeconds(20));
         if (token) request.header("X-Lan-Token", node.token());
+        if(data!=null&&(path.startsWith("/api/queue")||path.startsWith("/api/history")))request.header("Origin",base(node));
         if (data != null) {
             var form = new StringJoiner("&");
             data.forEach((k, v) -> form.add(URLEncoder.encode(k, StandardCharsets.UTF_8) + "=" + URLEncoder.encode(v, StandardCharsets.UTF_8)));

@@ -42,3 +42,67 @@ Thumbs.db
 *.cer
 *.der
 *.bin
+
+# Local releases, documents, recordings and experiment artifacts
+*.zip
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.pdf
+*.xls
+*.xlsx
+*.xlsm
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.flac
+*.ogg
+*.npy
+/demo-practice/
+/LAN_TRANSFER*/
+/DEMO_VIDEO_NHOM_6/
+/NOP_BAI_GIUA_KY_NHOM_6_FINAL/
+/REVIEW_GIUA_KY_NHOM_6/
+/CUOI_KY/05_MINH_CHUNG/
+/CUOI_KY/CK03/evidence/
+/CUOI_KY/CK03/*SHA256*
+/CUOI_KY/CK03/*BACKUP*
+
+/CUOI_KY/CK03_2/evidence/
+
+/CUOI_KY/CK04/evidence/
+*.db
+*.db-wal
+*.db-shm
+
+/CUOI_KY/CK05/evidence/
+
+# Development checkpoint: generated caches and local evidence
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite3
+/runtime/
+/CUOI_KY/CK05_1/evidence/
+
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# CK06 runtime observations remain local; publish only reviewed technical summaries
+/CUOI_KY/CK06_[1-4]/evidence/
+/CUOI_KY/CK06_FINAL/evidence/
+
+# CK07: runtime receipts, private reports and generated artifacts stay local
+/CUOI_KY/CK07_[1-3]/evidence/
+/CUOI_KY/CK07_FINAL/evidence/
+/CUOI_KY/CK07_2/bieu-do/
+/CUOI_KY/CK07_2/workbook-data.json
+/CUOI_KY/RELEASE/
+
+# Full CK07 local reports may contain machine paths; reviewed summaries are CK07_FINAL.
+/CUOI_KY/CK07_[1-3]/

@@ -1,0 +1,9 @@
+# Tested with CPython 3.13; scripts require Python 3.12+.
+requests==2.34.2
+psutil==6.1.0
+websockets==16.0
+Pillow==12.2.0
+cryptography==49.0.0
+matplotlib==3.9.2
+opencv-python-headless==5.1.0.95
+numpy==2.4.6

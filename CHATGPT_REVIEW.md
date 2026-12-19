@@ -80,3 +80,17 @@ Toàn trình bày slide 1–7 và 25–26, Huy 8–12, Tú 13–19, Vũ 20–24.
 2. So B08–11 với [timeline UTC+7](docs/wireshark/timeline.csv) và [nhật ký UTC](docs/wireshark/journal.csv). Phân biệt SYN thất bại, GET và khối được ghi. Kiểm tra tập năm chỉ số còn thiếu.
 3. So B12–17 với [Hello](docs/wireshark/tls15_handshakes.csv) và [ba phép truyền](docs/wireshark/tls15_summary.csv). Đánh dấu kết luận nào cần log client. Không nhầm demo 128 MiB với bài mạng 12 MiB hoặc đối chứng 4.194.323 byte.
 4. So slide V6 với [yêu cầu giữa kỳ](docs/YEU_CAU_GIUA_KY.md), ghi số trang, slide, bằng chứng và độ ưu tiên nếu còn thiếu.
+
+
+## CK04 — 18/12/2026
+
+Đã tích hợp SQLite schema v3, hàng đợi 1–4 tệp và lịch sử; Maven cuối 526 assertions, core66/UI9/mTLS8, CSV64 tệp hoàn tất SHA-256 khớp. Đã sửa race clear/history bằng transaction. F6 GUI/LAN vật lý vẫn tạm hoãn. Không commit/push/Portable CK04, chưa CK05. [Báo cáo CK04](CUOI_KY/CK04/BAO_CAO_CK04.md), [kiểm thử và giới hạn](CUOI_KY/CK04/KET_QUA_KIEM_THU.md).
+
+
+## CK05 — kiểm chứng ngày 18/12/2026
+
+Đã triển khai Adaptive/EWMA, SourcePool, giới hạn streaming theo flow, metrics và UI Hiệu năng. Java 583 assertions; core66, UI22, CK02 ba nhóm, mTLS8, tương thích51, nguồn mTLS trở lại5 đều PASS. Ma trận cuối150/150 và195 hash đầu ra khớp; giữ nguyên lượt lỗi observer trước sửa. API sources chụp dưới khóa SourcePool, không cộng active từ các job khác thời điểm. [Báo cáo](CUOI_KY/CK05/BAO_CAO_CK05.md) · [Giới hạn và demo](CUOI_KY/CK05/HUONG_DAN_DEMO_VA_GIOI_HAN.md). F6 GUI/LAN vật lý chưa nghiệm thu; chưa CK06, chưa commit/push. Java class cuối khớp bản Maven583; chỉ bổ sung kích thước SVG sau lần build đó và đã nghiệm thu UI/benchmark cuối trên JAR cuối.
+
+
+## CK05.1 — kiểm tra lưu mốc, 18/12/2026
+Clean build583 assertions PASS; smoke15/15 trên3 JVM mTLS, SQLite/queue/history, Adaptive/restart/SHA-256 và revoke. Không sửa Java/HTML, không benchmark150 mới. JAR clean build và fingerprint class khác artifact CK05, HTML trùng byte; phạm vi số đo cũ giữ theo hash cũ. Đã chuẩn bị source/test/script/launcher/docs cho checkpoint trên feature/final-project; main/tag giữa kỳ giữ nguyên, CK06 chưa triển khai. [Báo cáo](CUOI_KY/CK05_1/BAO_CAO_CK05_1.md).

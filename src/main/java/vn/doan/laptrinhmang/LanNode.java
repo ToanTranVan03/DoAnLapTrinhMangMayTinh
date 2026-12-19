@@ -16,6 +16,51 @@ public final class LanNode implements AutoCloseable {
     private final TlsSettings tls;
     private final Wire.Client client;
     private final TransferPolicy policy;
+    private final TransferStore transferStore;
+    private final TransferQueue transferQueue;
+    private final TransferApi transferApi;
+    private final NodeIdentity identity;
+    private final PairingService pairing;
+    private PakeService bootstrap;
+    private Runnable shutdownAction;
+    void shutdownAction(Runnable action){shutdownAction=action;}
+    private int bootstrapPort;
+    void automatic(AutoIdentity keys,String bind,int port) throws IOException {
+        bootstrapPort=port;
+        bootstrap=new PakeService(bind,port(),port,keys,pairing);
+        pairing.restrict(true);
+    }
+    private Map<String,Object> pairingSnapshot() throws java.security.cert.CertificateEncodingException {
+        var state=new LinkedHashMap<String,Object>(pairing.snapshot());
+        if(bootstrap!=null) {
+            var requests=new ArrayList<Object>((List<?>)state.get("requests"));
+            requests.addAll(bootstrap.snapshot());
+            state.put("requests",requests);state.put("automatic",true);
+        }
+        return state;
+    }
+    private final DeviceRegistry devices = new DeviceRegistry(java.time.Clock.systemUTC(),256);
+    private final ScheduledExecutorService scans = Executors.newSingleThreadScheduledExecutor(
+            Thread.ofPlatform().daemon().name("device-directory").factory());
+    private SessionArchive sessionArchive;
+    private final ScheduledExecutorService liveSamples=Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().daemon().name("dashboard-samples").factory());
+    private volatile Map<String,Object> liveState=Map.of();
+    private String lastDevices="",lastPairing="";
+    private final Map<String,String> observedStates=new HashMap<>();
+    private final Semaphore scanSlot = new Semaphore(1);
+    private volatile boolean autoScan;
+    private volatile List<Integer> scanPorts = PeerDiscovery.ports("8081-8083");
+    private void scanDevices() throws IOException {
+        if (!scanSlot.tryAcquire()) return;
+        try {
+            policy.realtime.publish("DISCOVERY_STARTED","",Map.of("protocol","UDP","ports",scanPorts));
+            var replies=PeerDiscovery.scan(scanPorts,port(),true);
+            replies.forEach(peer->{devices.observe(peer);policy.realtime.publish("DISCOVERY_RESPONSE","",Map.of("deviceId",peer.deviceId(),"name",peer.name(),"endpoint",peer.endpoint(),"protocol","UDP"));});
+            policy.realtime.publish("DISCOVERY_FINISHED","",Map.of("responses",replies.size()));
+        }
+        catch(IOException failed){policy.realtime.publish("DISCOVERY_FAILED","",Map.of("reasonCategory","IO_ERROR"));throw failed;}
+        finally { scanSlot.release(); }
+    }
     private final PeerDiscovery discovery;
     private final String discoveryMessage;
     private final ExecutorService tasks = Executors.newVirtualThreadPerTaskExecutor();
@@ -50,10 +95,27 @@ public final class LanNode implements AutoCloseable {
         this.root = root.toAbsolutePath().normalize();
         downloads = this.root.resolve("downloads"); transfers = this.root.resolve("transfers");
         Files.createDirectories(downloads); Files.createDirectories(transfers); Files.createDirectories(this.root.resolve("shared"));
+        identity = new NodeIdentity(this.root);
+        pairing = new PairingService(identity,tls,this.root,java.time.Clock.systemUTC());
         sharing = new SharingPreferences(this.root);
         policy = new TransferPolicy(this.root);
-        client = new Wire.Client(tls == null ? null : tls.context(), policy.limiter);
+        policy.realtime.identity(identity.deviceId.toString());
+        client = new Wire.Client(tls == null ? null : tls.context(), policy.limiter,pairing::verifyServer);
+        sessionArchive=new SessionArchive(this.root);
+        policy.realtime.recorder=sessionArchive::observe;
         restore();
+        transferStore=new TransferStore(this.root);
+        // Reconstruct missing checkpoint metadata from SQLite, then validate actual disk bytes.
+        for(var row:transferStore.queue())if(!jobs.containsKey(row.get("id"))){
+            var m=Manifest.decode((String)row.get("manifest"));
+            var job=new DownloadJob(m,transfers,downloads,peers,tasks,client,policy);
+            String saved=(String)row.get("output");
+            if(saved!=null&&!saved.isBlank())job.chooseOutput(Path.of(saved).getFileName().toString(),false);
+            jobs.put(m.id(),job);
+        }
+        transferStore.node(identity.deviceId.toString(),identity.name());
+        transferQueue=new TransferQueue(transferStore,jobs);
+        transferApi=new TransferApi(transferStore,transferQueue,jobs);
         if (tls == null) server = HttpServer.create(new InetSocketAddress(bind, port), 32);
         else {
             var secure = HttpsServer.create(new InetSocketAddress(bind, port), 32);
@@ -67,14 +129,73 @@ public final class LanNode implements AutoCloseable {
             });
             server = secure;
         }
+        pairing.servicePort(port());
         server.setExecutor(tasks); server.createContext("/", this::handle);
         PeerDiscovery listener = null;
         String listenerMessage = "UDP discovery ready";
-        try { listener = new PeerDiscovery(bind, port(), scheme()); }
+        try { listener = new PeerDiscovery(bind, port(), scheme(),identity); }
         catch (IOException e) { listenerMessage = "UDP discovery unavailable: " + e.getMessage(); }
         discovery = listener; discoveryMessage = listenerMessage;
     }
-    public void start() { server.start(); }
+    public void start() {
+        sampleDashboard();
+        server.start();
+        liveSamples.scheduleWithFixedDelay(this::sampleDashboard,1,1,TimeUnit.SECONDS);
+        transferQueue.start();
+        if(bootstrap!=null)bootstrap.start();
+        scans.scheduleWithFixedDelay(pairing::retryRevocations,5,5,TimeUnit.SECONDS);
+        scans.scheduleWithFixedDelay(() -> {
+            if (autoScan) try { scanDevices(); } catch (IOException e) { networkEvent("UDP "+e.getMessage()); }
+        },10,10,TimeUnit.SECONDS);
+    }
+    private void sampleDashboard(){
+        try{
+            var state=new LinkedHashMap<String,Object>();
+            state.put("port",port());state.put("deviceId",identity.deviceId.toString());state.put("instanceId",identity.instanceId.toString());state.put("name",identity.name());
+            state.put("peers",peers);state.put("discovery",discoveryMessage);state.put("settings",policy.json());
+            var network=new LinkedHashMap<>(networkSnapshot());network.put("events",List.of());state.put("network",network);
+            state.put("transport",Map.of("scheme",scheme(),"mutualTls",tls!=null&&tls.requireClientCertificate()));
+            state.put("root","Quản trị cục bộ");state.put("timestamp",System.currentTimeMillis());
+            state.put("shared",shared.values().stream().limit(64).map(this::sharedJson).toList());
+            var all=jobs.values().stream().map(this::jobJson).toList();
+            long valid=0,complete=0;double throughput=0,goodput=0;
+            var safe=new ArrayList<Map<String,Object>>();
+            for(var raw:all){
+                var job=DashboardState.job(raw);String id=Objects.toString(job.get("id"),"");
+                String current=Objects.toString(job.get("state"),"UNKNOWN");
+                if(!Objects.equals(observedStates.put(id,current),current))
+                    policy.realtime.publish("TRANSFER_STATE",id,Map.of("state",current));
+                valid+=((Number)job.getOrDefault("received",0)).longValue();
+                if(current.equals("COMPLETED"))complete++;
+                var perf=(Map<?,?>)job.get("performance");
+                throughput+=((Number)perf.getOrDefault("throughput",null)==null?0:((Number)perf.get("throughput")).doubleValue());
+                goodput+=((Number)perf.getOrDefault("goodput",null)==null?0:((Number)perf.get("goodput")).doubleValue());
+                safe.add(job);
+            }
+            observedStates.keySet().retainAll(jobs.keySet());
+            safe.sort(Comparator.comparing(j->!Boolean.TRUE.equals(j.get("running"))));
+            state.put("jobs",safe.stream().limit(8).toList());state.put("jobCount",all.size());
+            state.put("jobsTruncated",safe.size()>8);
+            state.put("nodeStats",Map.of("jobs",all.size(),"completed",complete,"validBytes",valid,"throughput",throughput,"goodput",goodput,
+                "scope","all retained jobs; rates: process HTTP payload 5-second window, disk recovery excluded",
+                "processRetries",all.stream().mapToLong(j->((Number)j.getOrDefault("processRetryRequests",0)).longValue()).sum(),
+                "processFailovers",all.stream().mapToLong(j->((Number)j.getOrDefault("processFailoverAttempts",0)).longValue()).sum()));
+            state.put("devices",devices.snapshot().stream().limit(64).toList());
+            state.put("pairing",DashboardState.pairing(pairingSnapshot()));
+            String deviceSignature=Wire.json(state.get("devices")),pairSignature=Wire.json(state.get("pairing"));
+            if(!deviceSignature.equals(lastDevices)){policy.realtime.publish("DEVICE_DIRECTORY_CHANGED","",Map.of("count",((List<?>)state.get("devices")).size()));lastDevices=deviceSignature;}
+            if(!pairSignature.equals(lastPairing)){policy.realtime.publish("PAIRING_STATE_CHANGED","",Map.of("state",state.get("pairing")));lastPairing=pairSignature;}
+            state.put("sources",policy.sources.snapshot().stream().limit(16).map(DashboardState::source).toList());
+            var queue=new LinkedHashMap<>(transferQueue.snapshot());
+            queue.remove("databaseError");
+            queue.put("items",DashboardState.maps(queue.get("items")).stream().limit(64).map(r->DashboardState.pick(r,"id","name","state","intent","priority","position","size","received","sources","etaSeconds","workers","limitKiB","pipeline","completedChunks","chunks","bytesPerSecond")).toList());
+            state.put("queue",queue);state.put("events",policy.realtime.health());
+            DashboardState.bound(state);liveState=state;
+            policy.realtime.publish("SNAPSHOT","",state);
+        }catch(Exception unavailable){
+            policy.realtime.publish("SAMPLING_UNAVAILABLE","",Map.of("reason","Snapshot temporarily unavailable"));
+        }
+    }
     public int port() { return server.getAddress().getPort(); }
     public Path root() { return root; }
     public String scheme() { return tls == null ? "http" : "https"; }
@@ -143,6 +264,7 @@ public final class LanNode implements AutoCloseable {
         var updated = nodePeers(text);
         Wire.atomicWrite(root.resolve("peers.txt"), String.join("\n", updated).getBytes(StandardCharsets.UTF_8));
         peers = updated;
+        policy.sources.resetAuthorization();
         for (var job : jobs.values()) job.setPeers(updated);
     }
     Map<String, Object> configureTransfer(int limitKiB, String scheduler) throws IOException { return policy.update(limitKiB, scheduler); }
@@ -161,7 +283,7 @@ public final class LanNode implements AutoCloseable {
         return result;
     }
     private Map<String, Object> jobJson(DownloadJob job) {
-        var result = new LinkedHashMap<String, Object>(job.json());
+        var result = new LinkedHashMap<String, Object>(transferQueue.overlay(job));
         boolean enabled = sharingEnabled(job.manifest.id());
         result.put("sharingEnabled", enabled); result.put("canProvideChunks", job.canShare());
         result.put("availableForPeers", enabled && job.canShare());
@@ -175,7 +297,22 @@ public final class LanNode implements AutoCloseable {
         try {
             String path = exchange.getRequestURI().getPath();
             var query = Wire.form(exchange.getRequestURI().getRawQuery());
+            if (path.startsWith("/peer/pair/")) {
+                if (!(exchange instanceof HttpsExchange secure) || tls==null || !tls.requireClientCertificate()) {
+                    send(exchange,403,"text/plain","Mutual TLS required"); return;
+                }
+                if (!exchange.getRequestMethod().equals("POST")) {send(exchange,405,"text/plain","POST required");return;}
+                byte[] body=exchange.getRequestBody().readNBytes(4097);
+                if(body.length>4096){send(exchange,413,"text/plain","Too large");return;}
+                var payload=Wire.form(new String(body,StandardCharsets.UTF_8));
+                payload.put("_remoteAddress",exchange.getRemoteAddress().getAddress().getHostAddress());
+                var result=pairing.receive(path.substring("/peer/pair/".length()),payload,PairingService.certificate(secure));
+                var encoded=new StringJoiner("&");
+                result.forEach((k,v)->encoded.add(URLEncoder.encode(k,StandardCharsets.UTF_8)+"="+URLEncoder.encode(v,StandardCharsets.UTF_8)));
+                send(exchange,200,"application/x-www-form-urlencoded",encoded.toString());return;
+            }
             if (path.startsWith("/peer/")) {
+                if (!pairing.allowed(exchange)) {send(exchange,403,"text/plain","Trusted device required");return;}
                 if (!exchange.getRequestMethod().equals("GET")) { send(exchange, 405, "text/plain", "GET required"); return; }
                 if (!peerRequests.tryAcquire()) { send(exchange, 503, "text/plain", "Peer service busy; retry later"); return; }
                 try { handlePeer(exchange, path, query); }
@@ -214,9 +351,64 @@ public final class LanNode implements AutoCloseable {
                 }
                 return;
             }
+            if(path.startsWith("/assets/")&&exchange.getRequestMethod().equals("GET")){
+                if(!path.matches("/assets/[a-zA-Z0-9/_-]+\\.(js|css)")){send(exchange,404,"text/plain","Not found");return;}
+                try(var in=LanNode.class.getResourceAsStream("/web"+path)){
+                    if(in==null){send(exchange,404,"text/plain","Not found");return;}
+                    send(exchange,200,path.endsWith(".js")?"text/javascript; charset=utf-8":"text/css; charset=utf-8",in.readAllBytes());
+                }return;
+            }
             if (!path.startsWith("/api/")) { send(exchange, 404, "text/plain", "Not found"); return; }
             if (!token.equals(exchange.getRequestHeaders().getFirst("X-Lan-Token"))) {
                 send(exchange, 403, "application/json", Wire.json(Map.of("error", "Token điều khiển không hợp lệ"))); return;
+            }
+            if(path.startsWith("/api/replay")){
+                String origin=exchange.getRequestHeaders().getFirst("Origin");
+                if("cross-site".equals(exchange.getRequestHeaders().getFirst("Sec-Fetch-Site"))||origin!=null&&!origin.equals(scheme()+"://"+exchange.getRequestHeaders().getFirst("Host"))){send(exchange,403,"application/json",Wire.json(Map.of("error","Same origin required")));return;}
+                String method=exchange.getRequestMethod();
+                if(method.equals("GET")){
+                    if(path.equals("/api/replay")){sendJson(exchange,sessionArchive.list());return;}
+                    if(path.equals("/api/replay/frames")){var q=Wire.form(Objects.toString(exchange.getRequestURI().getRawQuery(),""));sendJson(exchange,sessionArchive.frames(q.getOrDefault("id","")));return;}
+                }
+                if(!method.equals("POST")){send(exchange,405,"application/json",Wire.json(Map.of("error","Method not allowed")));return;}
+                if(!List.of(scheme()+"://"+exchange.getRequestHeaders().getFirst("Host")).equals(exchange.getRequestHeaders().get("Origin"))){send(exchange,403,"application/json",Wire.json(Map.of("error","Origin required")));return;}
+                byte[] raw=exchange.getRequestBody().readNBytes(2049);if(raw.length>2048){send(exchange,413,"application/json","{}");return;}
+                var f=Wire.form(new String(raw,StandardCharsets.UTF_8));Object answer;
+                switch(path){
+                    case "/api/replay/start" -> {String id=required(f,"job");if(!jobs.containsKey(id))throw new IllegalArgumentException("Unknown transfer");answer=sessionArchive.start(id);policy.realtime.publish("SNAPSHOT","",liveState);}
+                    case "/api/replay/stop" -> answer=sessionArchive.stop();
+                    case "/api/replay/delete" -> answer=sessionArchive.delete(required(f,"id"));
+                    default -> throw new IllegalArgumentException("Unknown replay operation");
+                }
+                sendJson(exchange,answer);return;
+            }
+            if(path.equals("/api/events")||path.equals("/api/dashboard")){
+                String origin=exchange.getRequestHeaders().getFirst("Origin");
+                if(exchange.getRequestURI().getRawQuery()!=null||"cross-site".equals(exchange.getRequestHeaders().getFirst("Sec-Fetch-Site"))||
+                    (origin!=null&&!origin.equals(scheme()+"://"+exchange.getRequestHeaders().getFirst("Host")))){
+                    send(exchange,403,"text/plain","Same-origin request required");return;
+                }
+                if(!exchange.getRequestMethod().equals("GET")){send(exchange,405,"text/plain","GET required");return;}
+                if(path.equals("/api/dashboard"))sendJson(exchange,liveState);
+                else policy.realtime.stream(exchange,()->liveState);
+                return;
+            }
+            if (path.equals("/api/pairing") && exchange.getRequestMethod().equals("GET")) {
+                sendJson(exchange,pairingSnapshot());return;
+            }
+            if (path.startsWith("/api/pairing/") && !List.of(scheme()+"://"+exchange.getRequestHeaders().getFirst("Host")).equals(exchange.getRequestHeaders().get("Origin"))) {
+                send(exchange,403,"text/plain","Origin required");return;
+            }
+            if (path.startsWith("/api/device") && exchange.getRequestMethod().equals("POST") &&
+                    !List.of(scheme()+"://"+exchange.getRequestHeaders().getFirst("Host")).equals(exchange.getRequestHeaders().get("Origin"))) {
+                send(exchange,403,"application/json",Wire.json(Map.of("error","Origin không hợp lệ"))); return;
+            }
+            if (exchange.getRequestMethod().equals("GET")) {
+                if (path.equals("/api/devices")) { sendJson(exchange,Map.of("devices",devices.snapshot(),"auto",autoScan)); return; }
+                if (path.equals("/api/device-info")) {
+                    sendJson(exchange,Map.of("deviceId",identity.deviceId.toString(),"instanceId",identity.instanceId.toString(),
+                            "name",identity.name(),"port",port(),"ipv4",networkSnapshot().get("ipv4"),"version",2,"scheme",scheme(),"automatic",bootstrap!=null,"bootstrapPort",bootstrapPort)); return;
+                }
             }
             if (path.equals("/api/status") && exchange.getRequestMethod().equals("GET")) {
                 sendJson(exchange, Map.of("port", port(), "root", root.toString(), "peers", peers,
@@ -225,15 +417,66 @@ public final class LanNode implements AutoCloseable {
                         "shared", shared.values().stream().map(this::sharedJson).toList(),
                         "jobs", jobs.values().stream().map(this::jobJson).toList())); return;
             }
+            if(path.equals("/api/performance")&&exchange.getRequestMethod().equals("GET")){
+                sendJson(exchange,Map.of("algorithm",policy.scheduler(),"jobs",jobs.values().stream().map(this::jobJson).toList(),"sourceCap",2,"sources",policy.sources.snapshot(),"sourceSnapshotAt",System.currentTimeMillis(),"scope","process payload windows, no disk recovery bytes counted"));return;
+            }
+            if(exchange.getRequestMethod().equals("GET")&&Set.of("/api/queue","/api/history","/api/history/detail","/api/database").contains(path)){
+                sendJson(exchange,transferApi.get(path,Wire.form(exchange.getRequestURI().getRawQuery()==null?"":exchange.getRequestURI().getRawQuery())));return;
+            }
+            if(path.equals("/api/history/export")&&exchange.getRequestMethod().equals("GET")){
+                var exportQuery=Wire.form(Objects.toString(exchange.getRequestURI().getRawQuery(),""));
+                boolean csv=exportQuery.getOrDefault("format","json").equals("csv");
+                send(exchange,200,csv?"text/csv; charset=utf-8":"application/json; charset=utf-8",transferApi.export(exportQuery,csv));return;
+            }
             if (path.equals("/api/report") && exchange.getRequestMethod().equals("GET")) {
                 sendJson(exchange, evidence()); return;
             }
             if (!exchange.getRequestMethod().equals("POST")) { send(exchange, 405, "text/plain", "POST required"); return; }
+            if((path.startsWith("/api/queue")||path.startsWith("/api/history"))&&!List.of(scheme()+"://"+exchange.getRequestHeaders().getFirst("Host")).equals(exchange.getRequestHeaders().get("Origin"))){send(exchange,403,"text/plain","Origin required");return;}
+            if(path.equals("/api/history/open")&&!"same-origin".equals(exchange.getRequestHeaders().getFirst("Sec-Fetch-Site"))){send(exchange,403,"text/plain","Same-origin browser required");return;}
             byte[] body = exchange.getRequestBody().readNBytes(16385);
             if (body.length > 16384) { send(exchange, 413, "text/plain", "Request too large"); return; }
             var form = Wire.form(new String(body, StandardCharsets.UTF_8));
             Object result;
             switch (path) {
+                case "/api/launcher/stop" -> {
+                    String origin=scheme()+"://"+exchange.getRequestHeaders().getFirst("Host");
+                    if(shutdownAction==null || !List.of(origin).equals(exchange.getRequestHeaders().get("Origin")))
+                        throw new IllegalArgumentException("Không có quyền dừng phiên ứng dụng");
+                    Thread.ofPlatform().daemon().start(()->{
+                        try{Thread.sleep(250);}catch(InterruptedException interrupted){Thread.currentThread().interrupt();}
+                        shutdownAction.run();
+                    });
+                    result=Map.of("ok",true);
+                }
+                case "/api/pairing/request" -> {if(bootstrap!=null)bootstrap.begin(required(form,"endpoint"));else pairing.begin(required(form,"endpoint"));result=Map.of("ok",true);}
+                case "/api/pairing/decide" -> {
+                    String id=required(form,"id"),decision=required(form,"accept");
+                    if(!Set.of("true","false").contains(decision))throw new IllegalArgumentException("Quyết định không hợp lệ");
+                    if(bootstrap!=null && bootstrap.owns(id))bootstrap.decide(id,form.getOrDefault("code",""),Boolean.parseBoolean(decision));
+                    else pairing.decide(id,form.getOrDefault("code",""),Boolean.parseBoolean(decision));
+                    if(decision.equals("true")&&((List<?>)pairingSnapshot().get("requests")).stream().anyMatch(v->v instanceof Map<?,?> r&&id.equals(r.get("id"))&&"ACCEPTED".equals(r.get("state"))))policy.sources.resetAuthorization();
+                    result=Map.of("ok",true);
+                }
+                case "/api/pairing/poll" -> {String id=required(form,"id");if(bootstrap==null || !bootstrap.owns(id))pairing.poll(id);result=Map.of("ok",true);}
+                case "/api/pairing/revoke" -> {pairing.revoke(required(form,"device"));result=Map.of("ok",true);}
+                case "/api/pairing/policy" -> {String value=required(form,"restricted");if(!Set.of("true","false").contains(value))throw new IllegalArgumentException("Invalid policy");if(bootstrap!=null && value.equals("false"))throw new IllegalArgumentException("Chế độ bảo mật luôn yêu cầu ghép nối. Hãy dùng chế độ HTTP học tập riêng.");pairing.restrict(Boolean.parseBoolean(value));result=Map.of("ok",true);}
+                case "/api/devices/verify" -> {
+                    String endpoint=nodePeers(required(form,"endpoint")).getFirst();
+                    client.get(endpoint+"/peer/index",1024*1024);
+                    result=Map.of("ok",true);
+                }
+                case "/api/device-name" -> { identity.rename(required(form,"name")); result=Map.of("name",identity.name()); }
+                case "/api/devices/refresh" -> {
+                    if (form.containsKey("ports")) scanPorts=PeerDiscovery.ports(required(form,"ports"));
+                    scanDevices(); result=Map.of("devices",devices.snapshot());
+                }
+                case "/api/devices/auto" -> {
+                    String enabled=required(form,"enabled");
+                    if (!Set.of("true","false").contains(enabled)) throw new IllegalArgumentException("Giá trị bật/tắt không hợp lệ");
+                    if (form.containsKey("ports")) scanPorts=PeerDiscovery.ports(required(form,"ports"));
+                    autoScan=Boolean.parseBoolean(enabled); result=Map.of("auto",autoScan);
+                }
                 case "/api/settings" -> result = policy.update(Integer.parseInt(required(form, "downloadLimitKiB")), required(form, "scheduler"));
                 case "/api/pick-file" -> {
                     var headers = exchange.getRequestHeaders();
@@ -260,11 +503,14 @@ public final class LanNode implements AutoCloseable {
                     networkEvent("[UDP] Kết thúc discovery, nhận " + found.size() + " node");
                     result = Map.of("peers", found, "message", "Tìm qua UDP IPv4; lưu danh sách nguồn trước khi tải");
                 }
+                case "/api/queue/add" -> result=enqueue(required(form,"id"),form,false);
+                case "/api/queue/action", "/api/queue/bulk", "/api/queue/settings", "/api/history/delete", "/api/history/open" -> result=transferApi.post(path,form);
+                case "/api/history/redownload" -> {var old=jobs.get(required(form,"id"));if(old!=null)old.recheckCompleted();result=enqueue(required(form,"id"),form,true);}
                 case "/api/download" -> result = download(required(form, "id"));
                 case "/api/cancel" -> {
                     var job = jobs.get(required(form, "id"));
                     if (job == null) throw new IllegalArgumentException("Không tìm thấy phiên tải");
-                    result = job.cancel();
+                    result = transferQueue.act(required(form,"id"),"cancel",form);
                 }
                 case "/api/remove" -> result = removeJob(required(form, "id"));
                 case "/api/cleanup" -> {
@@ -275,11 +521,14 @@ public final class LanNode implements AutoCloseable {
                 case "/api/pause", "/api/resume" -> {
                     var job = jobs.get(required(form, "id"));
                     if (job == null) throw new IllegalArgumentException("Không tìm thấy phiên tải");
-                    if (path.endsWith("pause")) job.pause(); else startJob(job); result = job.json();
+                    result=transferQueue.act(required(form,"id"),path.endsWith("pause")?"pause":"resume",form);
                 }
                 default -> { send(exchange, 404, "text/plain", "Not found"); return; }
             }
             sendJson(exchange, result);
+        } catch (PairingGuard.Limited e) {
+            exchange.getResponseHeaders().set("Retry-After",Long.toString(e.retryAfterSeconds));
+            send(exchange,429,"application/json",Wire.json(Map.of("error",e.getMessage(),"retryAfterSeconds",e.retryAfterSeconds)));
         } catch (IllegalArgumentException e) {
             send(exchange, 400, "application/json", Wire.json(Map.of("error", Objects.toString(e.getMessage(), "Dữ liệu không hợp lệ"))));
         } catch (InterruptedException e) {
@@ -355,14 +604,14 @@ public final class LanNode implements AutoCloseable {
         var job = jobs.get(id);
         if (job == null) throw new IllegalArgumentException("Không tìm thấy phiên tải");
         var result = job.remove();
+        transferQueue.forget(id);
         jobs.remove(id, job);
         return result;
     }
-    private synchronized void startJob(DownloadJob job) {
+    private synchronized void startJob(DownloadJob job) throws IOException {
         if (closed) throw new IllegalArgumentException("Node is stopping");
-        if (!job.isRunning() && !job.isCompleted() && jobs.values().stream().filter(DownloadJob::isRunning).count() >= 4)
-            throw new IllegalArgumentException("Tối đa 4 phiên tải đồng thời; tạm dừng một phiên trước");
-        job.start();
+        transferQueue.add(job,true);
+        transferQueue.act(job.manifest.id(),"resume",Map.of());
     }
     private Map<String, Object> discover() throws InterruptedException {
         var files = new LinkedHashMap<String, Map<String, Object>>(); var health = new ArrayList<Object>();
@@ -389,30 +638,41 @@ public final class LanNode implements AutoCloseable {
         var m = Manifest.decode(new String(client.get(peer + "/peer/manifest?id=" + id, 7 * 1024 * 1024), StandardCharsets.UTF_8));
         if (!m.id().equals(id)) throw new IOException("Manifest trả sai ID"); return m;
     }
-    Object download(String id) throws IOException, InterruptedException {
-        if (!Manifest.isHash(id)) throw new IllegalArgumentException("ID phải là SHA-256");
-        synchronized (this) {
-            if (closed) throw new IllegalArgumentException("Node is stopping");
-            var existing = jobs.get(id);
-            if (existing != null) { existing.setPeers(peers); startJob(existing); return existing.json(); }
-            if (jobs.values().stream().filter(DownloadJob::isRunning).count() >= 4)
-                throw new IllegalArgumentException("Tối đa 4 phiên tải đồng thời");
+    Object download(String id) throws IOException, InterruptedException {return enqueue(id,Map.of(),true);}
+    private Object enqueue(String id,Map<String,String> form,boolean legacyResume) throws IOException,InterruptedException {
+        if(!Manifest.isHash(id))throw new IllegalArgumentException("ID phải là SHA-256");
+        var existing=jobs.get(id);
+        if(existing!=null){
+            if(form.containsKey("name")){
+                boolean replace=form.getOrDefault("conflict","skip").equals("replace")&&form.getOrDefault("confirm","false").equals("true");
+                if(existing.isCompleted())existing.saveAsCompleted(required(form,"name"),replace);
+                else existing.chooseOutput(required(form,"name"),replace);
+            }
+            existing.setPeers(peers);transferQueue.add(existing,false);
+            if(legacyResume&&!existing.isCompleted())transferQueue.act(id,"resume",Map.of());
+            var response=new LinkedHashMap<>(transferQueue.overlay(existing));response.put("duplicate",true);return response;
         }
-        // Không giữ monitor node khi chờ mạng, status và shutdown vẫn có thể phản hồi.
-        Manifest manifest = null;
-        for (String peer : peers) {
-            try { manifest = remoteManifest(peer, id); break; }
-            catch (IOException | IllegalArgumentException ignored) { }
-        }
-        if (manifest == null) throw new IllegalArgumentException("Không có nguồn đang online cung cấp tệp này");
-        synchronized (this) {
-            if (closed) throw new IllegalArgumentException("Node is stopping");
-            var existing = jobs.get(id);
-            if (existing != null) { startJob(existing); return existing.json(); }
-            if (jobs.values().stream().filter(DownloadJob::isRunning).count() >= 4)
-                throw new IllegalArgumentException("Tối đa 4 phiên tải đồng thời");
-            var job = new DownloadJob(manifest, transfers, downloads, peers, tasks, client, policy);
-            jobs.put(id, job); startJob(job); return job.json();
+        Manifest manifest=null;
+        for(String peer:peers)try{manifest=remoteManifest(peer,id);break;}catch(IOException|IllegalArgumentException ignored){}
+        if(manifest==null)throw new IllegalArgumentException("Không có nguồn hợp lệ cung cấp manifest; kiểm tra kết nối và quyền");
+        synchronized(this){
+            if(closed)throw new IllegalArgumentException("Node đang dừng");
+            existing=jobs.get(id);if(existing!=null)return transferQueue.overlay(existing);
+            var job=new DownloadJob(manifest,transfers,downloads,peers,tasks,client,policy);
+            try{
+                if(form.containsKey("name"))job.chooseOutput(required(form,"name"),form.getOrDefault("conflict","skip").equals("replace")&&form.getOrDefault("confirm","false").equals("true"));
+                else if(Files.exists(job.output)&&!job.isCompleted())throw new IllegalArgumentException("Tệp đích đã tồn tại; chọn tên khác hoặc xác nhận thay thế");
+            }catch(IOException|IllegalArgumentException e){
+                job.remove();
+                if(form.getOrDefault("conflict","ask").equals("skip"))return Map.of("skipped",true,"reason","Tệp đã tồn tại; không ghi đè");
+                throw e;
+            }
+            jobs.put(id,job);
+            try{
+                var response=transferQueue.add(job,true);
+                if(form.containsKey("priority")||form.containsKey("workers")||form.containsKey("limitKiB"))response=transferQueue.act(id,"configure",form);
+                return response;
+            }catch(IOException|RuntimeException e){jobs.remove(id,job);throw e;}
         }
     }
     Map<String, Object> evidence() throws SocketException {
@@ -435,11 +695,15 @@ public final class LanNode implements AutoCloseable {
     private static void send(HttpExchange ex, int status, String type, byte[] body) throws IOException {
         ex.getResponseHeaders().set("Content-Type", type); ex.getResponseHeaders().set("Cache-Control", "no-store");
         ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
-        ex.getResponseHeaders().set("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'");
+        ex.getResponseHeaders().set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'");
         if (body.length == 0) { ex.sendResponseHeaders(status, -1); return; }
         ex.sendResponseHeaders(status, body.length); ex.getResponseBody().write(body);
     }
     @Override public void close() {
+        liveSamples.shutdownNow(); policy.realtime.close(); if(sessionArchive!=null)sessionArchive.close();
+        scans.shutdownNow();
+        transferQueue.close();
+        if(bootstrap!=null)bootstrap.close();
         picker.close();
         synchronized (this) { if (closed) return; closed = true; }
         jobs.values().forEach(DownloadJob::pause); server.stop(0); tasks.shutdownNow();
@@ -448,5 +712,6 @@ public final class LanNode implements AutoCloseable {
         for (var job : jobs.values()) {
             try { job.checkpoint(); } catch (IOException e) { System.err.println("Cannot save statistics on shutdown: " + e.getMessage()); }
         }
+        transferQueue.close();transferStore.close();
     }
 }

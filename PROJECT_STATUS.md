@@ -1,6 +1,71 @@
 # Trạng thái đồ án LAN Transfer
 
+## Mốc công khai CK07-FINAL
+
+| Giai đoạn | Trạng thái thực tế |
+|---|---|
+| CK01–CK06 | Hoàn thành |
+| CK07.1 | Hoàn thành trên một laptop |
+| CK07.2 | Hoàn thành trên một laptop |
+| CK07.3 | Đã đóng gói Portable và kiểm thử từ ZIP |
+| CK07.4 | Chờ LAN vật lý, F6 GUI, Wireshark và quan sát Launcher/FileDialog |
+| CK08 | Chưa triển khai |
+
+Kiểm toán lưu mốc: build từ Git index đạt 653 assertions; smoke chọn phiên, ENOSPC và Portable stage-only đạt. 102 class/web và 3 class launcher khớp Portable đang giữ. Không tạo ZIP mới, chạy lại soak/benchmark hoặc tạo video. Chỉ công khai source, công cụ và tổng hợp kỹ thuật; raw evidence, Office, runtime, ZIP và backup giữ cục bộ. Liên kết trong các mục lịch sử bên dưới có thể chỉ tồn tại ở máy cá nhân. [Hồ sơ công khai](CUOI_KY/CK07_FINAL/KIEM_THU.md) · [Tái tạo từ source](CUOI_KY/CK07_FINAL/TAI_TAO.md).
+
+
+> 19/12/2026 — **CK07.3 đã đóng gói ZIP cuối**: Temurin Java21 Windows x64, launcher tiếng Việt, cấu hình A/B/R và runtime/dependency offline. Clean build **653 assertions**; ZIP cuối **29 kiểm tra tích hợp +18 kiểm tra runtime/entrypoint**, thêm168assertions chọn lọc trên JRE phân phối đều đạt. 128MiB/128khối, phục hồi14khối, A6/B122, SHA-256 đúng. Đã sửa lỗi mở thư mục qua junction trong TransferApi, thêm7assertions hồi quy;không thay mạng/thuật toán. Project khoảng4,750GiB,Dtrống16,040GiB,sandbox đã dọn. GUI launcher/FileDialog trực quan BLOCKED do native helper không kết nối;F6/LANvật lý chờCK07.4. Không commit/push,video hoặc triển khaiCK07.4. [Báo cáo](CUOI_KY/CK07_3/BAO_CAO_CK07_3.md) · [ZIP](CUOI_KY/RELEASE/LAN_TRANSFER_PRO_NHOM_6_FINAL_PORTABLE.zip).
+
+> 19/12/2026 — **CK07.2 hoàn tất trên một laptop:** clean build,282 assertions chọn lọc,105 benchmark thuật toán,23 lượt tải JVM,12 checks bảo mật,30 lượt chi phí mới đều đạt (warm-up tách riêng). Hai workbook/8 biểu đồ đã kiểm tra;không sửa source sản phẩm. Đã sửa bộ đo launcher/SSE và giữ số liệu bất lợi. D trống16,11GiB,project4,684GiB;sandbox đã dọn. Đủ chuyểnCK07.3 theo phạm vi đã công bố;F6GUI/LANvật lý chờCK07.4,SQLite chưa mã hóa ứng dụng. Không commit/push/video/ZIP. [Báo cáo](CUOI_KY/CK07_2/BAO_CAO_CK07_2.md).
+
+> 19/12/2026 — **Hoàn tất CK07.1 trên một laptop; đủ điều kiện chuyển CK07.2.** MP3 tổng hợp 4,12 MiB đã đạt đa nguồn A3/B2, 5/5 khối, SHA-256 khớp và Chrome giải mã/phát. Đã dọn dữ liệu/encoder test; không sửa sản phẩm, không chạy lại bộ đã đạt, không commit/push. F6 GUI/LAN vật lý tiếp tục CK07.4; chưa triển khai CK07.2. [Báo cáo](CUOI_KY/CK07_1/BAO_CAO_CK07_1.md).
+
+> 19/12/2026 — CK07.1-FINAL:25/25sựcố,MP4đa nguồn/decode,ENOSPC10assertions,browser180s/heapGC/8phiênhashđúng,88UIcódữliệuđạt;cleanbuild646đạt. MP3BLOCKEDchờtệpđượcphépdùng;F6GUI/LANvậtlýchuyểnCK07.4. ChưachốtCK07.2. [Báocáo](CUOI_KY/CK07_1/BAO_CAO_CK07_1.md).
+
+### Quy tắc dữ liệu test CK07.2–CK08
+
+- Chỉ dùng project gốc và sandbox riêng có owner/PID/path được ghi nhận. Ưu tiên tổng dữ liệu tạm cùng lúc dưới 3 GiB, giữ D trống tối thiểu 8 GiB. Đo trước, trong và sau mỗi nhóm; giảm tải hoặc dừng nhóm an toàn nếu vượt ngưỡng.
+- Tái sử dụng fixture khi phù hợp. Không để tích lũy hàng chục sandbox. Mỗi nhóm phải lưu receipt, hash, log và ảnh cần thiết rồi tự dọn trong finally, kể cả khi thất bại. Chỉ dừng tiến trình test đã xác minh đúng owner.
+- Trước xóa, kiểm tra realpath nằm trong đích test; không đi xuyên junction/symlink; loại dữ liệu thật, tracked, tài liệu, backup và minh chứng duy nhất. Giữ lịch sử và trạng thái INTERRUPTED. Không nhân bản runtime, ZIP hoặc project.
+
+> 19/12/2026 — Dọn riêng CK07.1:99sandbox test đã xác minh;project12.70→4.68GiB,ổ D tăng8.09GiB trống.1573hash khớp,compile Java21/71class đạt;không đổi source/commit/push. [Báo cáo](CUOI_KY/CK07_1/BAO_CAO_DON_DEP.md).
+
+> 19/12/2026 — CK07.1-RESUME: sửa UI race;20/20 lượt độc lập đạt;soak1801,815s/88 phiên/hash đúng;clean build646,unit lựa chọn và88UI đạt. Lượt cũ giữ INTERRUPTED. Chưa chốt CK07.2 do NOT RUN còn mở;F6 GUI/LAN vật lý chuyển CK07.4. [Báo cáo](CUOI_KY/CK07_1/BAO_CAO_CK07_1.md). Dọn duy nhất1 ZIP trùng848646byte,không commit/push.
+
+> 18/12/2026 — CK06-FINAL: clean build **646 assertions Java**, hồi quy UI/API/mTLS và 128 MiB/restart/hash đạt; giữ ghi nhận timeout lần đầu. Benchmark 20 cặp/pha: median overhead +5,28% → +3,32%, stop/readback 120,7 → 16,0 ms, CPU chưa cải thiện. [Kiểm toán](CUOI_KY/CK06_FINAL/BAO_CAO_FINAL.md). **CK06-FINAL và CK07 không tạo video/giọng đọc/kịch bản video; chỉ kiểm thử chuyển động trong ứng dụng, ảnh cần thiết; CK08 mới sản xuất video.** Chưa nghiệm thu LAN vật lý/F6 GUI.
+
+
+> 18/12/2026 — CK06.4: đã kiểm toán 12 Lab, sửa alias Replay bền/đối chiếu SQLite, Guided 20 chương và MP4 H.264 Full HD 150s/~30FPS. 636 Java, 50 UI, 36 Guided, 31 protocol và hồi quy đạt; 128/128/hash đúng. Chưa LAN vật lý/F6 GUI, commit/push/Portable/CK07; chi phí ghi còn cần benchmark. [Báo cáo](CUOI_KY/CK06_FINAL/KIEN_TRUC_CK06.md).
+
+> 18/12/2026 — CK06.3: Network Animation + SQLite Session Recording/Replay đã triển khai;625 Java,46 UI mới,35+58 UI hồi quy,52unit,20secure và các bộ khác đạt;128/128/hash đúng,phục hồi6khối. Có video FullHD66s,fullscreen trong Chrome. Chưa LAN vật lý/F6GUI,commit/push/Portable/CK06.4. [Báo cáo](CUOI_KY/CK06_FINAL/KIEN_TRUC_CK06.md).
+
+> 18/12/2026 — CK06.2: **Live Network + 12 Protocol Lab** đã tích hợp; 602 Java, 58 UI mới +35 UI cũ, 52 unit animation, 9 SSE,18 secure,10 fault,6 tab lifecycle và 3 restart bổ sung đạt; 128/128/hash đúng. Có 20 ảnh + video Canvas giáo dục; chưa LAN vật lý/F6 GUI, chưa commit/push/Portable/CK06.3. [Báo cáo](CUOI_KY/CK06_FINAL/KIEN_TRUC_CK06.md).
+
+> 18/12/2026 — CK06.1: Dashboard/SSE đã tích hợp; **602 assertions Java, 35 browser, 9 SSE transport, 17 secure** đạt; 128/128 + SHA-256 khớp. Chưa F6 GUI/LAN vật lý; chưa commit/push/Portable/CK06.2. [Báo cáo](CUOI_KY/CK06_FINAL/KIEN_TRUC_CK06.md) · [Minh chứng](docs/images/ck06/completed.png).
+
+> CK05 mới nhất — 18/12/2026: Java **583/583**, benchmark **150/150**, UI **22/22**. [Báo cáo](CUOI_KY/CK05/BAO_CAO_CK05.md). F6 GUI/LAN vật lý còn chờ nghiệm thu; chưa commit/push.
+
+> 18/12/2026 · [CK01 khởi động cuối kỳ](docs/progress/PROMPT_CK01_KHOI_DONG.md) · Baseline 411/411, khôi phục 81 tệp thành công.
+
+> 16/12/2026 · [Video mô phỏng LAN V1](docs/progress/PROMPT_42_VIDEO_MO_PHONG.md) · 14 cảnh có giọng nam và phụ đề, lưu tại máy.
+
 > 16/12/2026 · [Chọn tệp và kết quả LAN](docs/progress/PROMPT_41_5_GITHUB.md) · 411/411 điều kiện kiểm thử CLI. [Kịch bản 38 slide](docs/bao-ve/KICH_BAN_V13.md) · [92 câu phản biện](docs/bao-ve/PHAN_BIEN.md).
+
+> 16/12/2026 · [Kịch bản đầy đủ](docs/progress/PROMPT_41_4_KICH_BAN_DAY_DU.md) · 38 slide, bỏ giới hạn 12 phút.
+
+> 16/12/2026 · [Điều chỉnh lời thoại](docs/progress/PROMPT_41_3_DOI_LOI.md) · Toàn → Huy → Vũ → Tú. Tú kết luận.
+
+> 16/12/2026 · [Prompt 41.2](docs/progress/PROMPT_41_2_FINAL_V4.md) · [FINAL_V4](docs/FINAL_V4/README.md) gồm Word V11 và PowerPoint V13. Bộ nộp cũ giữ nguyên.
+
+> 16/12/2026 · [Prompt 41 học thuật](docs/progress/PROMPT_41_HOC_THUAT.md) · [FINAL_V3](docs/FINAL_V3/README.md) gồm Word V10, PowerPoint V12, minh chứng LAN V1 hai máy và 92 câu phản biện. V2 mới thử một máy.
+
+> 16/12/2026 · [Dọn dữ liệu thử và bản trùng](docs/progress/PROMPT_41_DON_DEP.md) giảm 5,51 GiB, 411/411 kiểm tra CLI đạt. Giữ nguyên FINAL_V2, các gói chính thức và Portable V1/V2.
+
+> 16/12/2026 · [Chọn tệp và Portable V2](docs/progress/PROMPT_40_1_CHON_TEP_PORTABLE_V2.md) đã qua 352 + 59 assertion. Chrome và hộp thoại Windows hoạt động. MP4 qua loopback phục hồi 5 khối, nhận thêm 8, SHA-256 khớp. Cần xác minh V2 trên hai laptop.
+
+
+> 15/12/2026 · [Bộ portable Nhóm 6](docs/progress/PROMPT_39_PORTABLE_LAN.md) gồm hai ZIP riêng tại máy. Kiểm thử sau giải nén trên ổ C qua loopback đạt 128/128, phục hồi 20 khối, A 6 và B 122. Cần xác minh trên LAN vật lý.
+
 
 > **15/12/2026 · [Kiểm tra bản clone và giao diện](docs/progress/PROMPT_39_README_GITHUB.md).** [README](README.md) dùng 8 ảnh cùng phiên 128 MiB trên loopback. R phục hồi 24 khối và nhận thêm 104 khối. Tổng nguồn A 10, B 118. Hai script điều khiển và thu minh chứng đã tương thích với cú pháp Web hiện tại.
 
@@ -220,3 +285,61 @@ Trước giai đoạn 10 đã có ứng dụng, kiểm thử, bản demo, báo c
 - 29 · Dọn dung lượng dự án (bản tại máy)
 - [30 · Sửa profile Maven khi chạy F6](docs/progress/PROMPT_30_NETBEANS_F6.md)
 - [31 · Minh chứng F6 và báo cáo V9](docs/progress/PROMPT_31_NETBEANS_F6_V9.md)
+
+
+## CK02 · 18/12/2026
+
+Đã triển khai định danh bền, Discovery v2 tương thích v1 và danh bạ quản trị. Hồi quy 411/411, 20 ca CK02 và thực nghiệm ba node loopback. Chờ nghiệm thu F6 và LAN vật lý. [Chi tiết CK02](docs/progress/PROMPT_CK02_DANH_BA.md).
+
+## CK03 · Nền tảng đang triển khai
+
+Đã sao lưu CK02 và thêm lớp lưu dấu vân tay khóa công khai. Build CLI thành công. Chức năng ghép nối và kiểm soát quyền chưa hoàn tất, chưa kiểm thử hồi quy CK03. [Tiến độ thực tế](docs/progress/PROMPT_CK03_GHEP_NOI.md).
+
+## Hợp nhất cuối kỳ · 18/12/2026
+
+Phát triển duy nhất tại D:\DoAnLapTrinhMang, feature/final-project. Đã bảo toàn phần CK03 dang dở. Clean build và hồi quy 411/411 cùng 20 ca CK02 đạt; thử ba JVM loopback, chưa xác minh F6 hoặc LAN vật lý lần này. [Báo cáo hợp nhất](CUOI_KY/CK03/BAO_CAO_HOP_NHAT.md).
+
+## CK03 · 18/12/2026
+
+Đã tích hợp ghép nối mTLS, mã đối chiếu, quyền theo khóa chứng thư, UI và thu hồi. Đạt 411 phép cũ, 20 ca CK02 và 22 check Java CK03, thực nghiệm ba JVM loopback có SHA-256 và recovery. Chưa nghiệm thu F6 hoặc LAN vật lý. Worktree cũ giữ vì còn node chạy. Chi tiết tại CUOI_KY/CK03/BAO_CAO_CK03.md (tính từ gốc project).
+
+## Dọn dung lượng ổ D · 18/12/2026
+
+Đã dọn kho test/cache trùng, tạo backup phần thay đổi CK03, giữ worktree Final dirty. Source và tài liệu được đối chiếu nguyên vẹn; clean build, 411 kiểm tra cũ, 20 ca CK02 và 22 kiểm tra CK03 đạt. [Báo cáo](BAO_CAO_DON_DEP_O_D.md).
+
+## Tối ưu dung lượng lần 2 · 18/12/2026
+
+Worktree Final cũ đã gỡ bằng Git không force sau khi bảo toàn đủ nội dung. Đã dọn runtime/cache/output và backup trùng; 450 kiểm tra Java đạt, 203 hash bảo vệ khớp. [Báo cáo](BAO_CAO_TOI_UU_DUNG_LUONG_LAN_TRANSFER.md).
+
+## Lưu phiên bản CK01–CK03 · 18/12/2026
+
+Một project/worktree tại D:\DoAnLapTrinhMang, feature/final-project. Rà soát đạt 450 assertion Java, ba ca tích hợp CK02 và thực nghiệm CK03 ba JVM mTLS/Chrome. 453 là cách cộng hai loại đơn vị kiểm tra cũ. Nội dung công khai theo allowlist; dữ liệu riêng giữ cục bộ. Main và tag giữa kỳ giữ nguyên. [Báo cáo và danh sách tệp](docs/progress/PROMPT_CK03_RASOAT_GITHUB.md).
+
+## Yêu cầu giao thức xuyên suốt cuối kỳ · CK03.2
+
+CK04–CK08 phải bảo toàn UDP Discovery, TCP/bắt tay ba bước, HTTP Request/Response, HTTPS/TLS 1.3/mTLS, SHA-256, Manifest/Availability Bitmap, round-robin/rarest-first, đa luồng và checkpoint/retry/failover/recovery cùng khả năng phân tích Wireshark. J-PAKE chỉ xác thực ghép nối ban đầu. Duy trì HTTP học tập trên môi trường thử cô lập với dữ liệu mẫu và chế độ bảo mật bắt buộc HTTPS/mTLS, không tự hạ cấp HTTP. Mỗi kết quả thực nghiệm phải có minh chứng thật.
+
+
+## CK03.2 hoàn tất triển khai và kiểm thử loopback — 18/12/2026
+
+477 assertions Java + 3 tích hợp CK02 + 51 kiểm tra Portable PASS. J-PAKE chuẩn, danh tính riêng tự tạo, quota/lock/replay bền vững, thu hồi hai chiều/offline và kiểm pin/quyền backend; secure mode không downgrade. Tệp 128 MiB 128/128, phục hồi 20, nguồn A6/B122, SHA-256 khớp. Capture thực có UDP/HTTP/TCP/TLS1.3. Một ZIP Temurin21 sạch được kiểm CRC/SHA và chạy từ đường dẫn có dấu. Chưa xác minh LAN vật lý/F6 GUI; không commit/push, không CK04.
+
+Bảo toàn đầy đủ các giao thức/chức năng giữa kỳ cho CK04–CK08; HTTP học tập cô lập tách khỏi HTTPS/mTLS bảo mật. Xem [báo cáo CK03.2](CUOI_KY/CK03_2/BAO_CAO_CK03_2.md), [kiến trúc](CUOI_KY/CK03_2/KIEN_TRUC_VA_BAO_MAT.md), [kế hoạch](CUOI_KY/01_KE_HOACH/KE_HOACH_8_TUAN.md).
+
+
+## CK04 — Hàng đợi, SQLite và lịch sử — 18/12/2026
+
+Đã triển khai TransferStore/TransferQueue/TransferApi, migration v1–v3, queue 1–4 tệp, priority/aging, WAITING nhường slot, pause/cancel/recovery bền vững, xử lý tên an toàn và history/CSV/JSON. Giữ checkpoint/SHA-256 và quyền CK03.2, không hạ cấp HTTP.
+
+Maven package cuối 526 assertions Java PASS (477+49); CK02 tích hợp 3; core 66; UI 9; mTLS/runtime 8; 51 tương thích CK03.2 tại các bước tích hợp. SQL sau clear: 64 COMPLETED, 1 CANCELLED chủ đích; 64 hash độc lập khớp. Đã sửa race snapshot/history khi clear. [Phạm vi từng lượt và số liệu](CUOI_KY/CK04/KET_QUA_KIEM_THU.md).
+
+F6 GUI/LAN vật lý vẫn tạm hoãn, chưa nghiệm thu. Không commit/push, không sửa main/tag/FINAL_V4/ZIP giữa kỳ, không đóng Portable hoặc Office/ZIP CK04. Dọn fixture/runtime thử, D khoảng 11.44 GiB trống. [Báo cáo](CUOI_KY/CK04/BAO_CAO_CK04.md) · [Kế hoạch V2](CUOI_KY/01_KE_HOACH/KE_HOACH_8_TUAN_V2.md). Chưa CK05; nền tảng source sẵn sàng để tiếp tục khi được yêu cầu.
+
+
+<!-- CK05 CURRENT -->
+## CK05 — 18/12/2026
+Đã tích hợp Adaptive/EWMA, source pool và limiter streaming, hiệu năng/history UI; Maven583 assertions, CK02 ba nhóm, core66, UI22, mTLS8, tương thích51, TLS nguồn trở lại5; benchmark150/150 trên đúng JAR cuối. [Báo cáo](CUOI_KY/CK05/BAO_CAO_CK05.md) · [Tiến độ](docs/progress/PROMPT_CK05_ADAPTIVE_BENCHMARK.md). F6 GUI/LAN vật lý tạm hoãn; CK06 chưa triển khai. Không commit/push; D còn11.32GiB.
+
+
+## CK05.1 — kiểm tra lưu mốc, 18/12/2026
+Clean build583 assertions PASS; smoke15/15 trên3 JVM mTLS, SQLite/queue/history, Adaptive/restart/SHA-256 và revoke. Không sửa Java/HTML, không benchmark150 mới. JAR clean build và fingerprint class khác artifact CK05, HTML trùng byte; phạm vi số đo cũ giữ theo hash cũ. Đã chuẩn bị source/test/script/launcher/docs cho checkpoint trên feature/final-project; main/tag giữa kỳ giữ nguyên, CK06 chưa triển khai. [Báo cáo](CUOI_KY/CK05_1/BAO_CAO_CK05_1.md).

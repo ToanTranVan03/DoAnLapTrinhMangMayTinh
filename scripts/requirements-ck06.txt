@@ -1,0 +1,5 @@
+requests==2.34.2
+psutil==6.1.0
+Pillow==12.2.0
+websockets==16.0
+cryptography==49.0.0

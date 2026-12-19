@@ -2,7 +2,7 @@
 window.LanNetwork=(()=>{
  const $n=s=>document.querySelector(s),canvas=$n("#nvCanvas"),engine=new LanAnimation.Engine(canvas);
  let pendingSelectionAt=0,autoFollow=true,mode="live",snapshot=null,epoch="",selected="",sourcePage=0,lessonIndex=0,stepIndex=0,elapsed=0,playing=false,active=false,lastRecovery="",scan=false;
- const timeline=[],labTimeline=[],seen=new Set(),recentStates=new Map(),selectedSources=new Map();
+ const timeline=[],labTimeline=[],seen=new Set(),recentStates=new Map(),selectedSources=new Map(),transferStates=new Map();
  const counters={receivedEvents:0,verifiedEvents:0,rejectedEvents:0,duplicates:0,staleAnimations:0};
  const lessons=LanLessons,reduced=matchMedia("(prefers-reduced-motion: reduce)");
  const num=v=>Number(v)||0,bytes=v=>size(num(v)),bounded=(a,v,max)=>{a.unshift(v);if(a.length>max)a.pop();};
@@ -90,7 +90,7 @@ window.LanNetwork=(()=>{
   renderTimer=setTimeout(()=>{renderTimer=0;if(!isShown())return;if(mode==="replay"){LanReplay.render();return;}detail();engine.setScene(mode==="lab"?labScene():liveScene());},100);
  }
  function snapshotChanged(s,newEpoch){
-  if(epoch&&epoch!==newEpoch){engine.clear();seen.clear();recentStates.clear();selectedSources.clear();timeline.length=0;lastRecovery="";lastExplanation="Epoch mới; các counter lấy lại từ backend.";}
+  if(epoch&&epoch!==newEpoch){engine.clear();seen.clear();recentStates.clear();selectedSources.clear();transferStates.clear();timeline.length=0;lastRecovery="";lastExplanation="Epoch mới; các counter lấy lại từ backend.";}
   epoch=newEpoch;snapshot=s;
   const jobs=s.jobs||[];if(!jobs.some(j=>j.id===selected)&&!(selected&&Date.now()-pendingSelectionAt<3000))selected=jobs.find(j=>j.running)?.id||jobs[0]?.id||"";
   if(!$n("#nvPorts").value)$n("#nvPorts").value=(s.peers||[]).map(p=>{try{return new URL(p).port;}catch{return "";}}).filter(Boolean).join(",")||(s.transport?.scheme==="https"?"18081-18083":"8081-8083");
@@ -105,8 +105,10 @@ window.LanNetwork=(()=>{
  function event(e){
   if(e.id&&seen.has(e.id)){counters.duplicates++;return;}if(e.id){seen.add(e.id);if(seen.size>512)seen.delete(seen.values().next().value);}
   const p=e.payload||{};
+  // Terminal events can precede the next periodic snapshot. Track them even for unselected jobs.
+  if(e.jobId&&(e.type==="COMPLETED"||e.type==="TRANSFER_STATE")){transferStates.set(e.jobId,e.type==="COMPLETED"?"COMPLETED":p.state);while(transferStates.size>128)transferStates.delete(transferStates.keys().next().value);}
   // Follow a real new transfer before its first periodic snapshot, unless the user pinned a session.
-  if(autoFollow&&e.jobId&&["SOURCE_SELECTED","CHUNK_REQUESTED"].includes(e.type)&&Date.now()-e.timestamp<=3000&&(!selected||["COMPLETED","CANCELLED","FAILED"].includes(job()?.state))){selected=e.jobId;pendingSelectionAt=Date.now();}
+  if(autoFollow&&e.jobId&&["SOURCE_SELECTED","CHUNK_REQUESTED"].includes(e.type)&&Date.now()-e.timestamp<=3000&&(!selected||["COMPLETED","CANCELLED","FAILED"].includes(transferStates.get(selected)||job()?.state)||!snapshot?.jobs?.some(j=>j.id===e.jobId)||num(snapshot?.jobs?.find(j=>j.id===e.jobId)?.createdAt)>num(job()?.createdAt))){selected=e.jobId;pendingSelectionAt=Date.now();}
   const relevant=!e.jobId||e.jobId===selected;
   if(!relevant)return;
   push(e.type+(p.source?" · "+p.source:"")+(Number.isInteger(p.chunk)?" · khối "+p.chunk:"")+(p.state?" · "+p.state:""),e.timestamp);

@@ -12,7 +12,7 @@ def java_tool(name="java"):
  suffix=".exe" if os.name=="nt" else ""
  for directory in candidates:
   executable=directory/("java"+suffix);tool=directory/(name+suffix)
-  if not executable.is_file() or not tool.is_file():continue
+  if not executable.is_file() or not tool.is_file() or not (directory.parent/"release").is_file():continue
   version=subprocess.run([str(executable),"-version"],capture_output=True,text=True)
   match=re.search(r'version "(\d+)',version.stderr+version.stdout)
   if version.returncode==0 and match and int(match.group(1))>=21:return tool

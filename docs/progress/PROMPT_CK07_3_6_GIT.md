@@ -35,3 +35,8 @@ Có FAIL khi ép2CPU cho fixture TLS nhiều node chung một JVM. Dump cho th�
 Đây là CLI/component/Chrome headless trên Windows loopback; không thay native NetBeans GUI hoặc LAN vật lý. Người dùng báo F6/Launcher/A-B-R đã chạy được; agent không quan sát lại GUI. Không quay video, sửa Office, tạo ZIP/Portable/Release, sửa main/tag hoặc triển khai CK07.3.7.
 
 Sau commit, chỉ push refspec feature/final-project không force; đối chiếu local/remote và clone thật từ GitHub để build/smoke. Hash/receipt thực tế của các bước công khai được lưu trong checkpoint Git local, không suy diễn thành PASS trước khi chạy. Không coi GitHub là backup dữ liệu cá nhân/khóa/SQLite.
+
+
+## Rà soát tái tạo sau push
+
+Fresh clone thật xác nhận cùng commit/source;50tệp chỉ khác LF/CRLF theo core.autocrlf, không mất nội dung. Build và smoke từ remote PASS. Rà soát thêm phát hiện script ma trận QA lịch sử đọc đường dẫn tệp yêu cầu riêng và giả định main/tag có sẵn. Đã thay bằng đặc tả kỹ thuật trong docs, cấu hình override rõ ràng, tạo target cha khi cần và ghi null cho refs không có trong shallow clone. Đây là sửa harness tái tạo, không đổi ứng dụng; kiểm lại setup từ clone Git sạch trước khi hoàn tất. Không viết lại commit đã push.

@@ -4,7 +4,7 @@ import os,sys,json,time,hashlib,subprocess,shutil,traceback,csv,re,psutil,zipfil
 R=Path(__file__).resolve().parents[1]
 E=R/'CUOI_KY/CK07_3_6_SYSTEM_VALIDATION';E.mkdir(exist_ok=True)
 V=E/'evidence';V.mkdir(exist_ok=True)
-S=R/'target/ck0736';S.mkdir(exist_ok=True)
+S=R/'target/ck0736';S.mkdir(parents=True,exist_ok=True)
 D=R/'target/CK0736 Launcher'
 J=Path('C:/Program Files/Java/jdk-21/bin')
 ENV=dict(os.environ,JAVA_HOME=str(J.parent),LAN_TRANSFER_TEST_BASE='32230',LAN_TRANSFER_NO_BROWSER='1',CK734_FIX='1')
@@ -25,12 +25,16 @@ def command(args,log,cwd=R,timeout=300,env=None):
   q=subprocess.run([str(x) for x in args],cwd=cwd,env=env or ENV,stdout=out,stderr=subprocess.STDOUT,timeout=timeout)
  if q.returncode:raise RuntimeError(f'{log}: exit {q.returncode}')
 def git(*args):return subprocess.check_output(['git',*args],cwd=R).decode('utf8',errors='replace').strip()
+def optional_ref(ref):
+ q=subprocess.run(['git','rev-parse','--verify','--quiet',ref],cwd=R,capture_output=True,text=True)
+ return q.stdout.strip() if q.returncode==0 else None
+
 def setup():
  if not (V/'baseline.json').exists():
-  save('baseline.json',dict(epoch=time.time(),source=source(),branch=git('branch','--show-current'),head=git('rev-parse','HEAD'),main=git('rev-parse','main'),tag=git('rev-parse','midterm-group6-v1'),status=git('status','--porcelain=v1','--untracked-files=all'),worktrees=git('worktree','list'),free=shutil.disk_usage(R).free,targetChildren=[p.name for p in (R/'target').iterdir()],processes=[{'pid':p.pid,'name':p.info['name']} for p in psutil.process_iter(['name']) if (p.info['name'] or '').lower() in ['java.exe','javaw.exe','chrome.exe']]))
-  prompt=Path('C:/Users/ADMIN/.codex/attachments/ba794076-69c2-42a2-a92a-21152e07c0ae/Pasted text.txt').read_text(encoding='utf-8-sig')
+  save('baseline.json',dict(epoch=time.time(),source=source(),branch=git('branch','--show-current'),head=git('rev-parse','HEAD'),main=optional_ref('refs/heads/main') or optional_ref('refs/remotes/origin/main'),tag=optional_ref('refs/tags/midterm-group6-v1'),status=git('status','--porcelain=v1','--untracked-files=all'),worktrees=git('worktree','list'),free=shutil.disk_usage(R).free,targetChildren=[p.name for p in (R/'target').iterdir()],processes=[{'pid':p.pid,'name':p.info['name']} for p in psutil.process_iter(['name']) if (p.info['name'] or '').lower() in ['java.exe','javaw.exe','chrome.exe']]))
+  requirements=Path(os.environ.get('LAN_TRANSFER_TEST_REQUIREMENTS',str(R/'docs/QA_REQUIREMENTS_CK0736.md'))).read_text(encoding='utf-8-sig')
   rows=[];group='';section='';i=0
-  for line in prompt.splitlines():
+  for line in requirements.splitlines():
    if line.startswith('PHẦN '):group=line
    if re.match(r'6\.\d+\.',line):section=line
    if line.startswith('- '):

@@ -118,3 +118,6 @@ __pycache__/
 *.hprof
 hs_err_pid*
 replay_pid*
+
+# Local Launcher acceptance receipts and component images.
+/CUOI_KY/CK07_3_6_LAUNCHER_FINAL/

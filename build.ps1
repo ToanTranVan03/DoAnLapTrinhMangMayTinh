@@ -97,4 +97,6 @@ if ($Test) {
     if ($LASTEXITCODE -ne 0) { throw 'Portable path tests failed' }
     & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes;target/lib/*' vn.doan.laptrinhmang.DesktopEntryPointTest
     if ($LASTEXITCODE -ne 0) { throw 'Desktop entry tests failed' }
+    & (Join-Path $jdkBin 'java.exe') -cp 'target/classes;target/test-classes;target/lib/*' vn.doan.laptrinhmang.TlsCarrierRegressionTest
+    if ($LASTEXITCODE -ne 0) { throw 'TLS carrier regression failed' }
 }

@@ -12,7 +12,7 @@ mvn clean package
 
 Cần **JDK 21+ đầy đủ** (đã kiểm thử với JDK21; NetBeans22/JDK22 có kiểm thử CLI), Maven và Windows để chạy Launcher. Đặt `JAVA_HOME` trỏ tới JDK. Maven tải Bouncy Castle và SQLite từ dependency trong [pom.xml](pom.xml); không cần sao chép `.build`, target, runtime, database hoặc khóa từ máy khác. Frontend sử dụng tài nguyên nội bộ, không cần npm/CDN. Build đầu cần truy cập kho Maven; sau khi dependency đã có có thể dùng `mvn -o package`.
 
-Suite dùng lớp Java có assertions tự đếm, không lấy `Surefire Tests run: 0` làm tổng. Mốc RECOVERY-FINAL đạt **681 assertions Java**, cộng kiểm tra ổ đĩa/Engine riêng. Có thể dùng `powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test`; danh sách lớp Java đã đồng bộ với Maven.
+Suite dùng lớp Java có assertions tự đếm, không lấy `Surefire Tests run: 0` làm tổng. Mốc RECOVERY-FINAL đạt **681 assertions Java**; bản Launcher Final bổ sung 12 assertions TLS, tổng **693 assertions Java**, cộng kiểm tra ổ đĩa/Engine riêng. Có thể dùng `powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test`; danh sách lớp Java đã đồng bộ với Maven.
 
 ## Mở NetBeans và chạy F6
 
@@ -20,9 +20,11 @@ Suite dùng lớp Java có assertions tự đếm, không lấy `Surefire Tests 
 2. Chọn JDK đầy đủ trong Project Properties → Build → Compile; dùng UTF-8.
 3. Clean and Build, chọn cấu hình **RunDefault**, nhấn F6.
 4. F6 mở Launcher Swing qua [DesktopMain.java](src/main/java/vn/doan/laptrinhmang/DesktopMain.java) và bootstrap [RUN.ps1](tools/portable-final/RUN.ps1). Launcher được biên dịch từ [Launcher.java](tools/portable-final/Launcher.java), không cần Portable/JAR cũ.
-5. Chọn Loopback khi thử một laptop, khởi động A/B/R rồi bấm **Mở quản trị**. Đóng Run/F6 không được làm phát sinh node ngoài cơ chế quản lý của Launcher.
+5. Chọn Loopback khi thử một laptop → **Chạy A / B / R trên máy này** → **Mở tất cả trang quản trị**. Nút mới chỉ mở các node A/B/R thuộc Launcher đang sẵn sàng, theo thứ tự A, B, R; vẫn có thể bấm **Mở quản trị** từng máy. F6 không tự khởi động node.
 
 Xem [hướng dẫn F6 và tái tạo project](docs/HUONG_DAN_NETBEANS_HIEN_HANH.md). RunSourceA/RunSourceB/RunReceiverR là cấu hình tương thích cũ, không dùng tên có khoảng trắng. Người dùng đã báo mở F6 và A/B/R thành công; không coi báo cáo đó là quan sát GUI tự động của bộ kiểm thử.
+
+Nút mở trang chạy ngoài EDT, chống nhấp trùng trong cùng đợt; không mở HTTP học tập hoặc cổng peer/ghép nối. Trình duyệt mặc định quyết định mở cửa sổ/tab mới hay dùng lại. Nên giữ một tab mỗi node: nhiều tab Receiver cùng giữ SSE có thể làm yêu cầu khác chờ kết nối HTTP. Đóng tab trùng trước khi demo; Launcher không đọc hoặc đóng tab trình duyệt cá nhân.
 
 ## Chạy backend bằng terminal
 

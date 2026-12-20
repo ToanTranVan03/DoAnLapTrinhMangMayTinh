@@ -17,3 +17,12 @@ RunSourceA/B/ReceiverR là profile tương thích cũ; ID không có khoảng tr
 Launcher hỗ trợ đường dẫn có dấu/khoảng trắng qua bootstrap junction ASCII có kiểm tra owner/đích; không sao chép khóa/runtime từ máy khác. Nếu thiếu JDK, đặt JAVA_HOME trỏ JDK đầy đủ rồi mở lại NetBeans; không trỏ JRE tối giản.
 
 Hồi quy CLI/component/Chrome headless khác nghiệm thu GUI trực tiếp. Người dùng báo đã chạy F6 và A/B/R; bộ tự động chưa quan sát NetBeans GUI vì kênh desktop không khả dụng. LAN nhiều laptop cần kiểm tra riêng, đặc biệt Firewall và Wi-Fi cô lập thiết bị; không tự tắt bảo mật Windows.
+
+
+## Launcher Final: mở ba trang quản trị
+
+Sau Clean and Build, F6 mở Launcher từ source hiện tại. Chọn Loopback khi thử một laptop; bấm **Chạy A / B / R trên máy này**, chờ ba trạng thái sẵn sàng, rồi bấm **Mở tất cả trang quản trị**. Nút chỉ mở các vai trò sẵn sàng thuộc đúng Launcher; không tự bật node, không mở HTTP học tập hay cổng TLS/ghép nối. Có thể mở riêng bằng **Mở quản trị** trên từng thẻ.
+
+Nút bị vô hiệu khi không có vai trò phù hợp; nhấp liên tục trong cùng đợt không tạo thêm yêu cầu trùng. Khi trình duyệt báo lỗi, sao chép URL trong hộp thoại và mở thủ công. Trình duyệt mặc định quyết định tab/cửa sổ; giữ một tab mỗi node để tránh nhiều kết nối SSE cùng nguồn làm yêu cầu HTTP chờ. Không cần đóng hoặc dừng ứng dụng khác.
+
+Kiểm thử tự động component/CLI không thay thế nghiệm thu F6 GUI. Nếu GUI tự động không khả dụng, sinh viên tự xác nhận ba bước F6 → Chạy A/B/R → Mở tất cả, kiểm tra cả thao tác mở riêng, dừng từng node và khởi động lại.

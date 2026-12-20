@@ -5,9 +5,16 @@ public final class DesktopEntryPointTest {
  static int assertions;
  static void check(boolean value,String message){assertions++;if(!value)throw new AssertionError(message);}
  public static void main(String[] args)throws Exception{
-  Path project=DesktopMain.projectRoot(Path.of("src/main/java"));
-  check(project.equals(Path.of("").toAbsolutePath()),"Find project from a nested working directory");
+  Path originalProject=DesktopMain.projectRoot(Path.of("src/main/java"));
+  check(originalProject.equals(Path.of("").toAbsolutePath()),"Find project from a nested working directory");
   try{DesktopMain.projectRoot(Path.of(System.getProperty("java.home")));throw new AssertionError("Accepted a directory without project");}catch(java.io.IOException expected){assertions++;}
+  // Compile the shared source in a minimal private fixture, never overwrite a live IDE Launcher class directory.
+  Path project=Files.createTempDirectory(originalProject.resolve("target"),"desktop-entry-source-");
+  for(String name:new String[]{"pom.xml","tools/portable-final/Launcher.java","tools/portable-final/HUONG_DAN_NHANH.html"}){
+   Path dest=project.resolve(name);Files.createDirectories(dest.getParent());Files.copy(originalProject.resolve(name),dest);
+  }
+  Files.createDirectories(project.resolve("target"));
+  String originalDirectory=System.getProperty("user.dir");System.setProperty("user.dir",project.toString());
   Path root=Files.createTempDirectory(project.resolve("target"),"desktop-entry-test-");
   System.setProperty("lan.transfer.dev.root",root.toString());
   DesktopMain.main(new String[]{"check"});
@@ -26,6 +33,7 @@ public final class DesktopEntryPointTest {
   check(!cmd.contains("app/launcher.jar")&&!cmd.contains("runtime/bin"),"No dependency on old test JAR or portable runtime");
   check(System.getProperty("lan.transfer.classpath").contains(project.resolve("target/desktop-classes").toString()),"Child classpath contains compiled shared Launcher");
   check(Files.exists(project.resolve("target/desktop-classes/launcher.sha256")),"Incremental compilation fingerprint saved");
+  System.setProperty("user.dir",originalDirectory);
   System.out.println("DESKTOP ENTRY TESTS PASSED ("+assertions+" assertions)");
  }
 }

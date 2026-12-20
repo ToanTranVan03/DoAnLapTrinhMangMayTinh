@@ -1,5 +1,17 @@
 # Trạng thái đồ án LAN Transfer
 
+## 21/12/2026 — CK07.3.6-LAUNCHER-FINAL
+
+- Hoàn thiện nút **Mở tất cả trang quản trị**: ready/owned A→B→R, URL cổng thực, worker ngoài EDT, chống nhấp trùng; giữ mở riêng và không tự bật node từ thao tác mở.
+- Sửa icon lỗi sai; giảm cập nhật layout/icon thừa, ổn định khóa một Launcher theo root. Không tái hiện trực tiếp mọi hiện tượng giật/cửa sổ trên desktop người dùng.
+- Xác minh thiếu virtual carrier khi TLS handshake trên JDK21/ít CPU; tách executor HTTPS giới hạn. CPU 1/2/4/native: 24/24 lượt hồi quy đạt, không đổi xác thực/TLS/CSP.
+- Clean Maven package **693 assertions Java**; Launcher **74 + 45** kiểm tra, 20 vòng đóng/mở, 10 chu kỳ node, 10 Maven F6-equivalent, Unicode 7/7, layout 30 mô phỏng; Web 352/352, Lab 12/67, Guided 20, disk 10, Engine 8; Replay 32 MiB/20.000 frame và gateway đạt.
+- Soak mới **1.803,55 giây**, 246 mẫu, console error 0 trong phép đo, một frame Launcher; 16/128/256 MiB SHA-256 A/B/R đúng, hai nguồn cùng đóng góp. Restart R phục hồi 122/128, thống kê A46/B76 được giữ, hoàn thành A49/B79.
+- Giữ lịch sử FAIL do harness JSON IPC, nhiều tab SSE và bấm nhầm Start trong test OPEN; không tăng timeout, không cộng thời gian soak cũ. Soak có điều chỉnh hạn tốc độ để quan sát fault, không dùng làm benchmark.
+- Native F6 GUI/default browser/Explorer/DPI còn **BLOCKED/chưa quan sát trực tiếp**; LAN nhiều máy vật lý **NOT RUN**. Phần tự động đạt, chưa triển khai CK07.3.7. Không đóng gói Portable/ZIP, không sửa hồ sơ giữa kỳ hoặc làm video.
+- [Tổng hợp kỹ thuật và tệp thay đổi](docs/progress/PROMPT_CK07_3_6_LAUNCHER_FINAL.md). Minh chứng và checkpoint đầy đủ giữ riêng trong `CUOI_KY/CK07_3_6_LAUNCHER_FINAL/`; không đưa lên Git.
+
+
 ## CK08.2.4 — Cài đặt, source tiêu biểu và giao diện thật (19/12/2026)
 
 - Word chính thức 87 → 129 trang; mục 3.3 đủ sáu tiểu mục, ở trang vật lý 85–124 (40 trang phạm vi). Thêm 15 trích đoạn Java nguyên văn, 30 hình ứng dụng thật, 8 bảng; đủ 11 chức năng/5 nhóm, 12 Protocol Lab/20 Guided Demo.

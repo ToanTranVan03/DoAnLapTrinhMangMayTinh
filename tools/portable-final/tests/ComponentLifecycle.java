@@ -6,13 +6,14 @@ public class ComponentLifecycle {
  static <T>T edt(Callable<T> f)throws Exception{FutureTask<T> task=new FutureTask<>(f);SwingUtilities.invokeAndWait(task);return task.get();}
  static void waitFor(Callable<Boolean> f)throws Exception{long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(55);while(System.nanoTime()<end){if(f.call())return;Thread.sleep(60);}throw new AssertionError("State not reached");}
  static void count(int n)throws Exception{waitFor(()->edt(()->!Launcher.BUSY.get()&&Launcher.count.getText().replace(" ","").startsWith(n+"/3")));}
- static void image(String n)throws Exception{edt(()->{JFrame f=Launcher.frame;BufferedImage b=new BufferedImage(f.getWidth(),f.getHeight(),BufferedImage.TYPE_INT_RGB);Graphics2D g=b.createGraphics();f.printAll(g);g.dispose();ImageIO.write(b,"png",images.resolve(n+".png").toFile());return null;});}
+ static void layout(Container c){c.doLayout();for(Component x:c.getComponents())if(x instanceof Container child)layout(child);}
+ static void image(String n)throws Exception{edt(()->{JFrame f=Launcher.frame;f.validate();layout(f.getContentPane());BufferedImage b=new BufferedImage(f.getContentPane().getWidth(),f.getContentPane().getHeight(),BufferedImage.TYPE_INT_RGB);Graphics2D g=b.createGraphics();f.getContentPane().printAll(g);g.dispose();ImageIO.write(b,"png",images.resolve(n+".png").toFile());return null;});}
  static JButton find(Container c,String text){for(Component x:c.getComponents()){if(x instanceof JButton b&&b.getText().equals(text))return b;if(x instanceof Container t){JButton got=find(t,text);if(got!=null)return got;}}return null;}
- static void confirm(boolean accept){javax.swing.Timer t=new javax.swing.Timer(50,null);t.addActionListener(e->{for(Window w:Window.getWindows())if(w instanceof JDialog d&&d.isShowing()&&d.getOwner()==Launcher.frame){JButton b=find(d,accept?"Đồng ý":"Hủy");if(b!=null){t.stop();b.doClick();return;}}});t.start();}
+ static void confirm(boolean accept){if(Launcher.TEST_MODE&&Boolean.getBoolean("lan.transfer.test.hidden")){Launcher.testDialogHandler=(t,c,i,confirmation)->accept?JOptionPane.OK_OPTION:JOptionPane.CANCEL_OPTION;return;}javax.swing.Timer t=new javax.swing.Timer(50,null);t.addActionListener(e->{for(Window w:Window.getWindows())if(w instanceof JDialog d&&d.isShowing()&&d.getOwner()==Launcher.frame){JButton b=find(d,accept?"Đồng ý":"Hủy");if(b!=null){t.stop();b.doClick();return;}}});t.start();}
  static void stopAll()throws Exception{edt(()->{confirm(true);Launcher.stopAll.doClick();return null;});count(0);}
  static void open()throws Exception{Launcher.menu();edt(()->{for(int i=0;i<Launcher.adapters.getItemCount();i++)if(Launcher.adapters.getItemAt(i).contains("127.0.0.1"))Launcher.adapters.setSelectedIndex(i);return null;});}
  public static void main(String[] args)throws Exception{
-  images=Path.of(args[0]);Files.createDirectories(images);DesktopMain.main(new String[0]);
+  images=Path.of(args[0]);Files.createDirectories(images);DesktopMain.main(new String[0]);if(Launcher.TEST_MODE)Launcher.testDialogHandler=(t,c,i,confirmation)->JOptionPane.OK_OPTION;
   edt(()->{for(int i=0;i<Launcher.adapters.getItemCount();i++)if(Launcher.adapters.getItemAt(i).contains("127.0.0.1"))Launcher.adapters.setSelectedIndex(i);return null;});
   try{
    count(0);image("04_Launcher_0");check(Launcher.DEVELOPMENT,"shared approved Launcher in development mode");

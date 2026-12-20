@@ -102,7 +102,7 @@ public final class Launcher {
    for(int i=0;i<160&&child.isAlive();i++)try{secret=token(url(r));break;}catch(IOException pending){Thread.sleep(250);}
    if(secret.isEmpty())failure="Node "+r+" chưa sẵn sàng. Xem logs/"+r+".log.";
    // Write owner generation only after readiness; never persist administration tokens.
-   if(failure==null){Files.writeString(active,key,CREATE,TRUNCATE_EXISTING);Files.deleteIfExists(dir.resolve("error.txt"));System.out.println(r+": SẴN SÀNG "+url(r));if(!DEVELOPMENT)browse(url(r));}
+   if(failure==null){Files.writeString(active,key,CREATE,TRUNCATE_EXISTING);Files.deleteIfExists(dir.resolve("error.txt"));System.out.println(r+": SẴN SÀNG "+url(r));}
    else Files.writeString(dir.resolve("error.txt"),failure,StandardCharsets.UTF_8);
    while(child.isAlive()){
     if(developmentOwnerGone()){halt(child,url(r),secret);break;}
@@ -114,6 +114,7 @@ public final class Launcher {
    Files.deleteIfExists(active);Files.deleteIfExists(stop);
    if(child.exitValue()!=0){Files.writeString(dir.resolve("error.txt"),"Backend kết thúc với mã "+child.exitValue()+". Xem logs/"+r+".log.",StandardCharsets.UTF_8);throw new IOException("Backend không chạy được.");}
    if(failure!=null)throw new IOException(failure);
+   Files.deleteIfExists(dir.resolve("error.txt"));
   }
  }
  static void start(String r,String bind)throws Exception {
@@ -159,11 +160,88 @@ public final class Launcher {
  static FileChannel uiChannel;
  static FileLock uiLock;
  static JLabel count;
- static JButton all, stopAll, labButton;
+ static JButton all, openAll, stopAll, labButton;
  static ScheduledExecutorService monitor;
  static javax.swing.Timer animation;
  static final java.util.concurrent.atomic.AtomicLong generation = new java.util.concurrent.atomic.AtomicLong();
  record NodeView(String status, boolean ready, boolean owned, String error) {}
+ static final boolean TEST_MODE=Boolean.getBoolean("lan.transfer.test");
+ static final Map<String,String> painted=new HashMap<>();
+ interface BrowserOpener {void open(URI address)throws Exception;}
+ static volatile java.util.function.Function<String,NodeView> adminProbe=Launcher::observe;
+ static final Set<String> stopErrors=ConcurrentHashMap.newKeySet();
+ static volatile BrowserOpener browserOpener=address->{
+     if("1".equals(System.getenv("LAN_TRANSFER_NO_BROWSER")))return;
+     if(!Desktop.isDesktopSupported()||!Desktop.getDesktop().isSupported(Desktop.Action.BROWSE))
+         throw new IOException("Không có trình duyệt mặc định. Hãy sao chép URL quản trị để mở thủ công.");
+     Desktop.getDesktop().browse(address);
+ };
+ record Detail(String message,String icon) {}
+ interface DialogHandler {int show(String title,Object content,String icon,boolean confirm);}
+ static volatile DialogHandler testDialogHandler;
+ static volatile java.util.function.Consumer<List<String>> testOpenReport;
+ static final class AdminRequests {
+     final Set<String> active=new HashSet<>();final Map<String,Long> last=new HashMap<>();
+     synchronized List<String> reserve(List<String> roles,long now){
+         var result=new ArrayList<String>();
+         for(String r:roles)if(!active.contains(r)&&now-last.getOrDefault(r,now-1_000_000_000L)>=700_000_000L){active.add(r);result.add(r);}
+         return result;
+     }
+     synchronized void release(String role){active.remove(role);last.put(role,System.nanoTime());}
+     synchronized boolean busy(String role){return active.contains(role);}
+ }
+ static final AdminRequests adminRequests=new AdminRequests();
+ static ExecutorService browserWorker;static JFrame browserOwner;
+ static List<String> adminRoles(Map<String,NodeView> views,Map<String,String> transitions,List<String> requested){
+     var result=new ArrayList<String>();
+     for(String role:List.of("A","B","R")){
+         NodeView v=views.get(role);
+         if(requested.contains(role)&&v!=null&&v.owned()&&v.ready()&&!transitions.containsKey(role)
+                 &&(v.error()==null||v.error().isBlank()))result.add(role);
+     }
+     return result;
+ }
+ static URI adminAddress(String role)throws IOException {
+     require(List.of("A","B","R").contains(role),"Chỉ mở quản trị A/B/R do Launcher quản lý.");
+     URI uri=URI.create(url(role));
+     require(uri.getScheme().equals("http")&&uri.getHost().equals("127.0.0.1")&&uri.getPort()==port(role)
+             &&uri.getRawQuery()==null&&uri.getRawFragment()==null,"URL quản trị cục bộ không hợp lệ.");return uri;
+ }
+ static Detail roleDetail(NodeView view){
+     if(view==null)return new Detail("Chưa có thông tin trạng thái.","info");
+     if(view.error()!=null&&!view.error().isBlank())return new Detail(view.error()+"\nKiểm tra cổng và logs của vai trò, sau đó thử lại.",view.error().startsWith("Cổng")?"warning":"error");
+     return new Detail(view.status()+".\nKhông có lỗi.",view.ready()?"check":"info");
+ }
+ static void openAdmins(List<String> requested){
+     if(!SwingUtilities.isEventDispatchThread()){SwingUtilities.invokeLater(()->openAdmins(requested));return;}
+     List<String> roles=adminRequests.reserve(adminRoles(observed,pending,requested),System.nanoTime());
+     if(roles.isEmpty())return;
+     if(browserWorker==null||browserWorker.isShutdown()||browserOwner!=frame){
+         if(browserWorker!=null)browserWorker.shutdown();browserOwner=frame;
+         browserWorker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"launcher-browser");t.setDaemon(true);return t;});
+     }
+     JFrame owner=frame;refreshUi();
+     browserWorker.execute(()->{
+         var failures=new ArrayList<String>();
+         try{
+             for(String role:roles)try{
+                 // Recheck ownership and health off EDT; never start nodes from this action.
+                 if(owner!=null&&!owner.isDisplayable())continue;
+                 NodeView current=adminProbe.apply(role);
+                 if(!adminRoles(Map.of(role,current),pending,List.of(role)).isEmpty())browserOpener.open(adminAddress(role));
+             }catch(Exception ex){failures.add(role+": "+url(role)+"\n"+ex.getClass().getSimpleName()+": "+Objects.toString(ex.getMessage(),"Không mở được trình duyệt."));}
+             finally{adminRequests.release(role);}
+         }finally{
+             SwingUtilities.invokeLater(()->{
+                 if(TEST_MODE&&testOpenReport!=null)testOpenReport.accept(List.copyOf(failures));
+                 if(frame!=owner||owner==null||!owner.isDisplayable())return;
+                 refreshUi();
+                 if(!failures.isEmpty())dialog("Một số trang quản trị chưa mở được",String.join("\n\n",failures)+"\nCó thể chọn và sao chép URL, rồi thử mở thủ công.","warning",false);
+             });
+         }
+     });
+ }
+
  static JLabel label(String text, int size, boolean bold) {
      JLabel result = new JLabel(text);
      result.setFont(new Font(FONT, bold ? Font.BOLD : Font.PLAIN, size));
@@ -240,6 +318,7 @@ public final class Launcher {
                      g.drawPolyline(new int[]{10,4,4,20,20},new int[]{4,4,20,20,14},5);
                  }
                  case "chevron" -> g.drawPolyline(new int[]{7,12,17},new int[]{9,14,9},3);
+                 case "info" -> {g.drawOval(4,4,24,24);g.drawLine(16,14,16,23);g.fillOval(15,9,2,2);}
                  case "refresh" -> {
                      g.drawArc(4,4,16,16,40,290);g.drawPolyline(new int[]{17,21,21},new int[]{5,5,1},3);
                  }
@@ -264,6 +343,7 @@ public final class Launcher {
          setBorder(new EmptyBorder(10,14,10,14));setIconTextGap(8);
          if(icon!=null)setIcon(new VectorIcon(icon,17,null));
          setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));setRolloverEnabled(true);
+         addFocusListener(new FocusAdapter(){public void focusGained(FocusEvent e){scrollRectToVisible(new Rectangle(0,0,getWidth(),getHeight()));repaint();}public void focusLost(FocusEvent e){repaint();}});
          getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER,0,false),"pressed");
          getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER,0,true),"released");
      }
@@ -280,7 +360,7 @@ public final class Launcher {
          else if(getModel().isRollover())background=background.equals(TEAL)?new Color(0x006e5d):new Color(0xe7f0f6);
          g.setColor(background);g.fillRoundRect(0,0,getWidth()-1,getHeight()-1,16,16);
          if(!flat||hasFocus()){
-             g.setColor(hasFocus()?TEAL:BORDER);g.setStroke(new BasicStroke(hasFocus()?2:1));
+             g.setColor(hasFocus()||getForeground().equals(TEAL)?TEAL:BORDER);g.setStroke(new BasicStroke(hasFocus()?2:1));
              g.drawRoundRect(1,1,getWidth()-3,getHeight()-3,15,15);
          }
          g.dispose();super.paintComponent(graphics);
@@ -349,9 +429,7 @@ public final class Launcher {
  static void primaryStyle(JButton button,boolean active) {
      button.setBackground(active?TEAL:Color.WHITE);button.setForeground(active?Color.WHITE:NAVY);
  }
- static int dialog(String title,Object content,String icon,boolean confirm) {
-     JOptionPane pane=new JOptionPane();
-     pane.setMessageType(JOptionPane.PLAIN_MESSAGE);pane.setBorder(new EmptyBorder(20,22,20,22));pane.setBackground(Color.WHITE);
+ static JPanel dialogBody(String title,Object content,String icon) {
      JPanel body=vertical();body.setBackground(Color.WHITE);body.setOpaque(true);
      JLabel heading=label(title,18,true);
      heading.setIcon(new VectorIcon(icon,24,icon.equals("warning")||icon.equals("error")?RED:TEAL));
@@ -364,6 +442,13 @@ public final class Launcher {
          JScrollPane scroll=new JScrollPane(message);scroll.setBorder(null);scroll.setOpaque(false);
          scroll.getViewport().setBackground(Color.WHITE);addFixed(body,scroll);
      } else body.add((Component)content);
+     return body;
+ }
+ static int dialog(String title,Object content,String icon,boolean confirm) {
+     if(TEST_MODE&&testDialogHandler!=null)return testDialogHandler.show(title,content,icon,confirm);
+     JOptionPane pane=new JOptionPane();
+     pane.setMessageType(JOptionPane.PLAIN_MESSAGE);pane.setBorder(new EmptyBorder(20,22,20,22));pane.setBackground(Color.WHITE);
+     JPanel body=dialogBody(title,content,icon);
      pane.setMessage(body);
      JButton accept=action(confirm?"Đồng ý":"Đóng",confirm?"check":null,()->pane.setValue(JOptionPane.OK_OPTION));
      primaryStyle(accept,true);
@@ -405,11 +490,11 @@ public final class Launcher {
              "Phiên truyền đang hoạt động có thể bị gián đoạn. Dữ liệu đã xác minh, checkpoint và lịch sử được giữ lại.",
              "warning",true)!=JOptionPane.OK_OPTION)return;
      String bind=selectedBind();generation.incrementAndGet();
-     roles.forEach(r->{pending.put(r,launch?"Đang khởi động":"Đang dừng");errors.remove(r);});
+     roles.forEach(r->{pending.put(r,launch?"Đang khởi động":"Đang dừng");errors.remove(r);stopErrors.remove(r);});
      work(()->{
          for(String role:roles){
              try{if(launch)start(role,role.equals("LAB_A")?"127.0.0.1":bind);else stop(role);}
-             catch(Exception ex){errors.put(role,Objects.toString(ex.getMessage(),"Thao tác thất bại."));}
+             catch(Exception ex){if(!launch)stopErrors.add(role);errors.put(role,Objects.toString(ex.getMessage(),"Thao tác thất bại."));}
              finally{pending.remove(role);}
          }
          return null;
@@ -418,17 +503,20 @@ public final class Launcher {
  static NodeView observe(String role) {
      boolean owned=running(role),ready=false;
      String status="Đã dừng",error=errors.get(role);
+     if(error!=null&&error.isBlank()){errors.remove(role,error);error=null;}
      if(owned){
          status="Đang khởi động";
          if(Files.isRegularFile(state(role).resolve("active"))){
              try{token(url(role));ready=true;status="Đang chạy";}
              catch(IOException ex){status="Mất kết nối";}
+             if(ready&&!stopErrors.contains(role)){if(error!=null)errors.remove(role,error);error=null;}
          }
      } else {
          try{
              Path errorFile=state(role).resolve("error.txt");
              if(error==null&&Files.isRegularFile(errorFile))error=Files.readString(errorFile);
          }catch(IOException ignored){}
+         if(error!=null&&error.isBlank())error=null;
          if(error!=null)status=error.startsWith("Cổng")?"Cổng bị chiếm":"Lỗi khởi động";
      }
      return new NodeView(status,ready,owned,error);
@@ -441,8 +529,8 @@ public final class Launcher {
      boolean raise=focus;
      SwingUtilities.invokeLater(()->{
          if(frame==null||!frame.isDisplayable())return;
-         if(raise){frame.setExtendedState(JFrame.NORMAL);frame.toFront();}
          if(generation.get()!=ticket)return;
+         if(raise){frame.setExtendedState(JFrame.NORMAL);frame.toFront();}
          observed.clear();observed.putAll(next);refreshUi();
      });
  }
@@ -454,7 +542,9 @@ public final class Launcher {
          String state=pending.getOrDefault(role,view.status());
          if(view.ready()&&!role.equals("LAB_A"))runningCount++;
          anyOwned|=view.owned();spinning|=state.equals("Đang khởi động")||state.equals("Đang dừng");
-         JLabel badge=labels.get(role);badge.setText(state);
+         JLabel badge=labels.get(role);
+         String fingerprint=state+"|"+view.ready()+"|"+view.owned()+"|"+view.error()+"|"+BUSY.get()+"|"+adminRequests.busy(role);
+         if(fingerprint.equals(painted.get(role)))continue;painted.put(role,fingerprint);badge.setText(state);
          badge.setForeground(state.equals("Đang chạy")?new Color(0x00705b):
                  state.equals("Đã dừng")?new Color(0x50667a):state.startsWith("Đang")?new Color(0x2464be):RED);
          badge.setToolTipText(view.error());
@@ -463,11 +553,12 @@ public final class Launcher {
          button.setText(inProgress?state+"…":view.ready()?"Mở quản trị":
                  (view.owned()||view.error()!=null)?"Thử lại":"Khởi động "+(role.equals("LAB_A")?"HTTP":role));
          button.setIcon(new VectorIcon(inProgress?"loading":view.ready()?"external":(view.owned()||view.error()!=null)?"refresh":"play",17,null));
-         primaryStyle(button,view.ready());button.setEnabled(!BUSY.get()&&!inProgress);
+         primaryStyle(button,view.ready());button.setEnabled(!inProgress&&(view.ready()?!adminRequests.busy(role):!BUSY.get()));
          stops.get(role).setVisible(view.owned()&&!inProgress);stops.get(role).setEnabled(!BUSY.get()&&view.owned());
          details.get(role).setVisible(view.error()!=null&&!view.owned()&&!inProgress);details.get(role).setEnabled(!BUSY.get());
      }
-     count.setText(runningCount+" / 3 đang chạy");all.setEnabled(!BUSY.get()&&runningCount<3);
+     String countText=runningCount+" / 3 đang chạy";if(!countText.equals(count.getText()))count.setText(countText);all.setEnabled(!BUSY.get()&&runningCount<3);
+     if(openAll!=null)openAll.setEnabled(adminRoles(observed,pending,List.of("A","B","R")).stream().anyMatch(r->!adminRequests.busy(r)));
      stopAll.setEnabled(!BUSY.get()&&anyOwned);adapters.setEnabled(!BUSY.get()&&!anyOwned);
      adapters.setToolTipText(anyOwned?"Dừng các node trước khi chọn lại card mạng.":Objects.toString(adapters.getSelectedItem(),""));
      NodeView lab=observed.get("LAB_A");
@@ -508,29 +599,23 @@ public final class Launcher {
      JPanel controls=transparent(new BorderLayout(7,0));
      JButton start=action("Khởi động "+role,"play",()->{
          NodeView view=observed.get(role);
-         if(view!=null&&view.ready())work(()->{browse(url(role));return null;});
+         if(view!=null&&view.owned()&&view.error()!=null){Detail d=roleDetail(view);dialog("Chi tiết vai trò "+role,d.message(),d.icon(),false);}
+         else if(view!=null&&view.ready()&&!role.equals("LAB_A"))openAdmins(List.of(role));
+         else if(view!=null&&view.ready())work(()->{browse(url(role));return null;});
          else manage(List.of(role),true);
      });
      JButton stop=action("Dừng","stop",()->manage(List.of(role),false));stop.setForeground(RED);
      JButton detail=action("Chi tiết","warning",()->{
          NodeView view=observed.get(role);
-         dialog("Chi tiết vai trò "+role,view==null?"Chưa có thông tin.":Objects.toString(view.error(),"Không có lỗi."),"error",false);
+         Detail detailView=roleDetail(view);dialog("Chi tiết vai trò "+role,detailView.message(),detailView.icon(),false);
      });
      primary.put(role,start);stops.put(role,stop);details.put(role,detail);
      JPanel secondary=transparent(new FlowLayout(FlowLayout.RIGHT,0,0));
      secondary.add(stop);secondary.add(detail);stop.setVisible(false);detail.setVisible(false);
      secondary.setPreferredSize(new Dimension(0,40));secondary.setVisible(false);
      controls.add(start,BorderLayout.CENTER);controls.add(secondary,BorderLayout.EAST);controls.setPreferredSize(new Dimension(240,40));
-     ComponentAdapter resize=new ComponentAdapter(){
-         void update(){
-             secondary.setVisible(stop.isVisible()||detail.isVisible());
-             secondary.setPreferredSize(new Dimension(stop.isVisible()?stop.getPreferredSize().width:
-                     detail.isVisible()?detail.getPreferredSize().width:0,40));controls.revalidate();
-         }
-         public void componentShown(ComponentEvent e){update();}
-         public void componentHidden(ComponentEvent e){update();}
-     };
-     stop.addComponentListener(resize);detail.addComponentListener(resize);
+     // Reserve the same control width in every state; no resize listeners on refresh.
+     secondary.setVisible(true);secondary.setPreferredSize(new Dimension(Math.max(stop.getPreferredSize().width,detail.getPreferredSize().width),40));
      box.add(controls,BorderLayout.SOUTH);box.setPreferredSize(new Dimension(330,lab?225:283));return box;
  }
  static Path downloadDirectory(String role) throws IOException {
@@ -561,12 +646,16 @@ public final class Launcher {
      public boolean getScrollableTracksViewportHeight(){return getParent()!=null&&getPreferredSize().height<getParent().getHeight();}
  }
  static void menu() throws Exception {
-     Files.createDirectories(ROOT.resolve("state"));uiChannel=FileChannel.open(ROOT.resolve("state/ui.lock"),CREATE,WRITE);uiLock=uiChannel.tryLock();
-     if(uiLock==null){Files.writeString(ROOT.resolve("state/focus"),"focus",CREATE,TRUNCATE_EXISTING);uiChannel.close();return;}
+     if(frame!=null&&frame.isDisplayable()){SwingUtilities.invokeLater(()->{frame.setExtendedState(JFrame.NORMAL);frame.toFront();});return;}
+     Files.createDirectories(ROOT.resolve("state"));
+     FileChannel candidate=FileChannel.open(ROOT.resolve("state/ui.lock"),CREATE,WRITE);FileLock acquired;
+     try{acquired=candidate.tryLock();}catch(OverlappingFileLockException duplicate){candidate.close();Files.writeString(ROOT.resolve("state/focus"),"focus",CREATE,TRUNCATE_EXISTING);return;}
+     if(acquired==null){Files.writeString(ROOT.resolve("state/focus"),"focus",CREATE,TRUNCATE_EXISTING);candidate.close();return;}
+     uiChannel=candidate;uiLock=acquired;
      generation.incrementAndGet();
      List<String> networks=ips();
      SwingUtilities.invokeAndWait(()->{
-         labels.clear();primary.clear();stops.clear();details.clear();observed.clear();
+         labels.clear();primary.clear();stops.clear();details.clear();observed.clear();painted.clear();
          UIManager.put("OptionPane.background",Color.WHITE);UIManager.put("Panel.background",Color.WHITE);
          UIManager.put("OptionPane.messageFont",new Font(FONT,Font.PLAIN,14));
          frame=new JFrame("LAN Transfer Pro – Nhóm 6 – HUTECH");frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
@@ -580,10 +669,12 @@ public final class Launcher {
          JPanel section=vertical();section.setBorder(new EmptyBorder(16,30,8,30));
          JPanel intro=transparent(new BorderLayout(24,0));JPanel copy=vertical();
          copy.add(label("Khởi động hệ thống",24,true));gap(copy,5);
-         JLabel subtitle=label("Chọn vai trò của máy này hoặc chạy cả ba vai trò để thử trên một laptop.",13,false);
+         JLabel subtitle=label("<html>Chọn vai trò của máy này hoặc chạy cả ba vai trò<br>để thử trên một laptop.</html>",13,false);
          subtitle.setForeground(MUTED);copy.add(subtitle);intro.add(copy,BorderLayout.CENTER);
          all=action("Chạy A / B / R trên máy này","play",()->manage(ROLES.subList(0,3),true));primaryStyle(all,true);
-         JPanel launchSlot=transparent(new GridBagLayout());launchSlot.add(all);intro.add(launchSlot,BorderLayout.EAST);
+         openAll=action("Mở tất cả trang quản trị","external",()->openAdmins(List.of("A","B","R")));openAll.setForeground(TEAL);
+         openAll.setToolTipText("Mở lần lượt A → B → R đang sẵn sàng; không khởi động node mới.");
+         JPanel launchSlot=transparent(new FlowLayout(FlowLayout.RIGHT,10,0));launchSlot.add(all);launchSlot.add(openAll);intro.add(launchSlot,BorderLayout.EAST);
          addFixed(section,intro);gap(section,16);
          RoundedPanel network=new RoundedPanel(11);network.setLayout(new BorderLayout(12,0));network.setBorder(new EmptyBorder(11,16,11,16));
          JPanel networkTitle=transparent(new FlowLayout(FlowLayout.LEFT,10,0));networkTitle.add(new JLabel(new VectorIcon("network",20,TEAL)));
@@ -596,7 +687,7 @@ public final class Launcher {
          })),BorderLayout.EAST);
          addFixed(section,network);gap(section,16);
          JPanel roles=transparent(new BorderLayout());roles.add(label("Vai trò trên máy này",17,true),BorderLayout.WEST);
-         count=label("0 / 3 đang chạy",13,false);count.setForeground(MUTED);roles.add(count,BorderLayout.EAST);addFixed(section,roles);gap(section,11);
+         count=label("0 / 3 đang chạy",13,false);count.setPreferredSize(new Dimension(150,24));count.setForeground(MUTED);roles.add(count,BorderLayout.EAST);addFixed(section,roles);gap(section,11);
          JPanel cards=transparent(new GridLayout(1,3,16,0));
          cards.add(card("A",new Color(0x2464be)));cards.add(card("B",new Color(0x794abb)));cards.add(card("R",new Color(0x007b6b)));
          addFixed(section,cards);gap(section,12);
@@ -621,16 +712,21 @@ public final class Launcher {
          boolean[] compact={false};
          root.addComponentListener(new ComponentAdapter(){
              public void componentResized(ComponentEvent event){
-                 boolean narrow=root.getWidth()<900;if(narrow==compact[0])return;compact[0]=narrow;
+                 boolean narrow=root.getWidth()<1040;if(narrow==compact[0])return;compact[0]=narrow;
                  cards.setLayout(new GridLayout(narrow?3:1,narrow?1:3,16,16));
                  cards.setMaximumSize(new Dimension(Integer.MAX_VALUE,narrow?3*283+32:283));
                  intro.remove(launchSlot);intro.add(launchSlot,narrow?BorderLayout.SOUTH:BorderLayout.EAST);
+                 launchSlot.setLayout(narrow?new GridLayout(2,1,0,8):new FlowLayout(FlowLayout.RIGHT,10,0));
                  footer.remove(footerActions);footer.add(footerActions,narrow?BorderLayout.SOUTH:BorderLayout.EAST);
                  intro.setMaximumSize(new Dimension(Integer.MAX_VALUE,intro.getPreferredSize().height));root.revalidate();
              }
          });
-         Rectangle screen=GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();frame.pack();
-         frame.setMinimumSize(new Dimension(Math.min(850,screen.width),Math.min(460,screen.height)));
+         Rectangle screen=GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+         if(TEST_MODE&&System.getProperty("lan.transfer.test.bounds","").matches("[0-9]{3,4}x[0-9]{3,4}")){
+             String[] b=System.getProperty("lan.transfer.test.bounds").split("x");screen=new Rectangle(0,0,Integer.parseInt(b[0]),Integer.parseInt(b[1]));
+         }
+         frame.pack();
+         frame.setMinimumSize(new Dimension(Math.min(680,screen.width),Math.min(460,screen.height)));
          frame.setSize(Math.min(1120,screen.width),Math.min(frame.getHeight(),screen.height));frame.setLocationRelativeTo(null);
          animation=new javax.swing.Timer(90,event->{labels.values().forEach(JComponent::repaint);primary.values().forEach(JComponent::repaint);});
          monitor=Executors.newSingleThreadScheduledExecutor(r->new Thread(r,"launcher-monitor"));
@@ -640,9 +736,9 @@ public final class Launcher {
          FileLock sessionLock=uiLock;FileChannel sessionChannel=uiChannel;
          frame.addWindowListener(new WindowAdapter(){
              public void windowClosing(WindowEvent event){closeMenu();}
-             public void windowClosed(WindowEvent event){sessionAnimation.stop();sessionMonitor.shutdownNow();try{sessionLock.release();sessionChannel.close();}catch(IOException ignored){}}
+             public void windowClosed(WindowEvent event){sessionAnimation.stop();sessionMonitor.shutdownNow();if(browserWorker!=null&&browserOwner==event.getWindow())browserWorker.shutdown();try{sessionLock.release();sessionChannel.close();}catch(IOException ignored){}}
          });
-         refreshUi();frame.setVisible(true);
+         refreshUi();frame.setVisible(!(TEST_MODE&&Boolean.getBoolean("lan.transfer.test.hidden")));
      });
  }
  public static void main(String[] args){try{

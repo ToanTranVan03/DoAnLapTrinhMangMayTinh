@@ -74,7 +74,7 @@ def launcher():
  cp=CP+';'+str(R/'target/desktop-classes');out=S/'component';out.mkdir(exist_ok=True)
  cmd('component-compile',[J/'javac.exe','-encoding','UTF-8','-cp',cp,'-d',out,R/'tools/portable-final/tests/ComponentLifecycle.java'])
  env=dict(os.environ,LAN_TRANSFER_TEST_BASE=str(a.base+100))
- cmd('launcher74',[J/'java.exe','-Dlan.transfer.dev.root='+str(S/'launcher'),'-Dlan.transfer.dev.bind=127.0.0.1','-cp',cp+';'+str(out),'ComponentLifecycle',V/'launcher-images'],env,900)
+ cmd('launcher74',[J/'java.exe','-Dlan.transfer.test=true','-Dlan.transfer.test.hidden=true','-Dlan.transfer.dev.root='+str(S/'launcher'),'-Dlan.transfer.dev.bind=127.0.0.1','-cp',cp+';'+str(out),'ComponentLifecycle',V/'launcher-images'],env,900)
  names=['ASCII','CK0735 Launcher','CK0735 M\u00e1y th\u1eed','\u0110\u1ed3 \u00e1n l\u1eadp tr\u00ecnh m\u1ea1ng','Nh\u00f3m 6 HUTECH','LAN Transfer Pro (Final)','L\u1ed3ng nhau/Th\u01b0 m\u1ee5c c\u00f3 d\u1ea5u']
  for index,name in enumerate(names):
   root=S/'unicode'/name;root.mkdir(parents=True,exist_ok=True);env=dict(os.environ,LAN_TRANSFER_TEST_BASE=str(a.base+200+index*10))

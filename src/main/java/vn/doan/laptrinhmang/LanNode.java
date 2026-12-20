@@ -64,6 +64,13 @@ public final class LanNode implements AutoCloseable {
     private final PeerDiscovery discovery;
     private final String discoveryMessage;
     private final ExecutorService tasks = Executors.newVirtualThreadPerTaskExecutor();
+    // HttpsServer performs the TLS handshake before handle(). SSLStreams can pin a
+    // virtual carrier on JDK21. Isolate TLS exchanges on bounded, lazy platform workers.
+    // The unencrypted HTTP teaching path and other virtual tasks remain unchanged.
+    private final ThreadPoolExecutor tlsExchanges = new ThreadPoolExecutor(0,
+            Math.max(16,Math.min(64,Runtime.getRuntime().availableProcessors()*4)),30,TimeUnit.SECONDS,
+            new SynchronousQueue<>(),Thread.ofPlatform().daemon().name("tls-exchange-",0).factory(),
+            new ThreadPoolExecutor.AbortPolicy());
     // Only whole-archive TLS output needs these bounded platform workers on JDK21.
     private final ThreadPoolExecutor replayResponses = new ThreadPoolExecutor(0,2,30,TimeUnit.SECONDS,
             new SynchronousQueue<>(),Thread.ofPlatform().daemon().name("replay-response-",0).factory(),
@@ -134,7 +141,7 @@ public final class LanNode implements AutoCloseable {
             server = secure;
         }
         pairing.servicePort(port());
-        server.setExecutor(tasks); server.createContext("/", this::handle);
+        server.setExecutor(tls==null?tasks:tlsExchanges); server.createContext("/", this::handle);
         PeerDiscovery listener = null;
         String listenerMessage = "UDP discovery ready";
         try { listener = new PeerDiscovery(bind, port(), scheme(),identity); }
@@ -733,7 +740,7 @@ public final class LanNode implements AutoCloseable {
     }
 
     @Override public void close() {
-        replayResponses.shutdownNow();
+        replayResponses.shutdownNow();tlsExchanges.shutdownNow();
         liveSamples.shutdownNow(); policy.realtime.close(); if(sessionArchive!=null)sessionArchive.close();
         scans.shutdownNow();
         transferQueue.close();
@@ -742,7 +749,7 @@ public final class LanNode implements AutoCloseable {
         synchronized (this) { if (closed) return; closed = true; }
         jobs.values().forEach(DownloadJob::pause); server.stop(0); tasks.shutdownNow();
         if (discovery != null) discovery.close();
-        try { tasks.awaitTermination(10, TimeUnit.SECONDS); replayResponses.awaitTermination(10,TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        try { tasks.awaitTermination(10, TimeUnit.SECONDS); replayResponses.awaitTermination(10,TimeUnit.SECONDS);tlsExchanges.awaitTermination(10,TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         for (var job : jobs.values()) {
             try { job.checkpoint(); } catch (IOException e) { System.err.println("Cannot save statistics on shutdown: " + e.getMessage()); }
         }

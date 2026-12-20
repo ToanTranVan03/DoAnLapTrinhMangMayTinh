@@ -6,8 +6,17 @@ R=Path(__file__).resolve().parents[1];E=R/'CUOI_KY/CK07_3/evidence';E.mkdir(pare
 S=R/'target/ck073-package';P=S/'LAN_TRANSFER_PRO_NHOM_6';O=R/'CUOI_KY/RELEASE/LAN_TRANSFER_PRO_NHOM_6_FINAL_PORTABLE.zip';T=R/'tools/portable-final';JDK=Path(os.environ['CK073_JDK']) if os.environ.get('CK073_JDK') else java_tool('javac').parent.parent
 parser=argparse.ArgumentParser(description='Build the Windows x64 portable from source and a clean vendor runtime ZIP. No automatic download.')
 parser.add_argument('--runtime-archive',type=Path,default=os.environ.get('LAN_TRANSFER_RUNTIME_ARCHIVE'),required=not os.environ.get('LAN_TRANSFER_RUNTIME_ARCHIVE'))
+parser.add_argument('--output',type=Path,help='New staging ZIP under target; never overwrites an existing file')
+parser.add_argument('--version',default='CK07.3')
+parser.add_argument('--evidence-dir',type=Path)
 parser.add_argument('--stage-only',action='store_true',help='Prepare and validate the distribution, without writing or changing a portable ZIP')
-options=parser.parse_args();runtime_archive=Path(options.runtime_archive).resolve()
+options=parser.parse_args()
+if options.output:
+ O=options.output.resolve();assert O.is_relative_to((R/'target').resolve()),'Candidate output must be under target'
+if options.evidence_dir:
+ E=options.evidence_dir.resolve();assert E.is_relative_to(R.resolve());E.mkdir(parents=True,exist_ok=True)
+assert options.version in ['CK07.3','CK07.3.1']
+runtime_archive=Path(options.runtime_archive).resolve()
 assert runtime_archive.is_file(),'Supply a clean Temurin21 Windows x64 JRE ZIP; verify vendor SHA-256 first'
 with zipfile.ZipFile(runtime_archive) as archive:
  candidates=[n for n in archive.namelist() if n.endswith('/release') or n=='release']
@@ -54,7 +63,7 @@ subprocess.run([str(JDK/'bin/javac.exe'),'--release','21','-encoding','UTF-8','-
 subprocess.run([str(JDK/'bin/jar.exe'),'--create','--file',str(P/'app/launcher.jar'),'--main-class','Launcher','-C',str(classes),'.'],check=True)
 hashes={str(p.relative_to(P)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in (P/'app').rglob('*.jar')}
 (P/'app/SHA256SUMS.txt').write_text(''.join(h+'  '+n+'\n' for n,h in sorted(hashes.items())),encoding='utf8')
-version={'product':'LAN Transfer Pro','group':'Nhóm 6','school':'HUTECH','release':'CK07.3','builtUTC':datetime.datetime.now(datetime.timezone.utc).isoformat(),'gitHead':subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip(),'uncommittedSourceIncluded':True,'javaRuntime':re.search('JAVA_VERSION="([^"]+)"',release).group(1),'runtimeImplementor':'Eclipse Adoptium Temurin','runtimeReuse':'Explicit clean vendor runtime input; all runtime/legal retained','jarSHA256':hashes['app/lan-transfer.jar'],'scope':'Windows x64; no physical LAN acceptance claimed'}
+version={'product':'LAN Transfer Pro','group':'Nhóm 6','school':'HUTECH','release':options.version,'builtUTC':datetime.datetime.now(datetime.timezone.utc).isoformat(),'gitHead':subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip(),'uncommittedSourceIncluded':True,'javaRuntime':re.search('JAVA_VERSION="([^"]+)"',release).group(1),'runtimeImplementor':'Eclipse Adoptium Temurin','runtimeReuse':'Explicit clean vendor runtime input; all runtime/legal retained','jarSHA256':hashes['app/lan-transfer.jar'],'scope':'Windows x64; no physical LAN acceptance claimed'}
 (P/'VERSION.txt').write_text(json.dumps(version,ensure_ascii=False,indent=2),encoding='utf8')
 (P/'licenses/THIRD_PARTY.txt').write_text('LAN Transfer Pro – Nhóm 6 – HUTECH\nJava runtime: Eclipse Temurin 21, original legal notices retained under runtime/legal.\nBouncy Castle bcprov 1.87: see packaged license and original JAR.\nSQLite JDBC 3.55.0.0: see packaged licenses and original JAR.\nSQLite native libraries remain inside the signed distribution JAR.\nNo private device keys or application database are distributed.\n',encoding='utf8')
 for name in ['LICENSE','LICENSE.md','LICENSE.txt']:

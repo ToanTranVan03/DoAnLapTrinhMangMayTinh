@@ -45,7 +45,7 @@ for name in ['ck062_animation_unit.cjs','ck064_protocol_unit.cjs']:
  result=subprocess.run(['node','-e',code],cwd=ROOT,capture_output=True);(OUT/(name+'.log')).write_bytes(result.stdout+result.stderr);print(name,result.returncode,flush=True)
  if result.returncode:print(result.stderr.decode(),flush=True);raise SystemExit(result.returncode)
 probe=ROOT/'target/ck06-final-probe'
-prep=subprocess.run(['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File',str(ROOT/'tools/portable/Prepare-TestProbe.ps1'),'-OutputDirectory','target/ck06-final-probe','-JavaHome',str(__import__('java_tools').java_tool().resolve().parent.parent)],cwd=ROOT,capture_output=True);(OUT/'prepare-probe.log').write_bytes(prep.stdout+prep.stderr)
+prep=subprocess.run(['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File',str(ROOT/'tools/portable/Prepare-TestProbe.ps1'),'-OutputDirectory','target/ck06-final-probe','-JavaHome',str(__import__('java_tools').java_tool('jlink').resolve().parent.parent)],cwd=ROOT,capture_output=True);(OUT/'prepare-probe.log').write_bytes(prep.stdout+prep.stderr)
 if prep.returncode:raise SystemExit(prep.returncode)
 code=(ROOT/'scripts/ck062_secure_smoke.py').read_text().replace('CUOI_KY/CK06_2/evidence','CUOI_KY/CK06_FINAL/evidence/regression')
 idx=code.index('  t.api("R","pairing/revoke",');code=code[:idx]+"  archive=t.api('R','replay/start',{'job':id})['id'];time.sleep(1.3);t.api('R','replay/stop',{})\n  check('secure gateway recording API',any(r['id']==archive for r in t.api('R','replay')['sessions']))\n  check('secure gateway replay frames read only',t.api('R','replay/frames?id='+archive)['readOnly'])\n"+code[idx:]

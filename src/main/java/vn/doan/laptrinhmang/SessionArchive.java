@@ -163,7 +163,58 @@ final class SessionArchive implements AutoCloseable {
   st.execute("PRAGMA incremental_vacuum");
  }}
  Map<String,Object> list()throws Exception{return task(()->{var rows=new ArrayList<Object>();try(var c=open();var st=c.createStatement();var rs=st.executeQuery("SELECT s.*,COALESCE(MAX(f.time),0) duration,COUNT(f.seq) frames FROM sessions s LEFT JOIN frames f ON f.session=s.id GROUP BY s.id ORDER BY started DESC LIMIT 24")){while(rs.next())rows.add(Map.of("id",rs.getString("id"),"jobId",rs.getString("job"),"started",rs.getLong("started"),"state",rs.getString("state"),"bytes",rs.getLong("bytes"),"gaps",rs.getLong("gaps"),"duration",rs.getLong("duration"),"frames",rs.getLong("frames")));}return Map.of("sessions",rows,"active",active,"error",error,"queued",writer.getQueue().size(),"droppedPending",dropped.get(),"storage",Map.of("connectionOpens",1,"frameCommits",commits.get(),"commitPolicy","one transaction per frame; synchronous FULL"),"limits",Map.of("bytes",MAX_BYTES,"framesPerSession",MAX_EVENTS,"sessions",MAX_SESSIONS,"days",30));});}
- Map<String,Object> frames(String id)throws Exception{return task(()->{var rows=new ArrayList<Object>();boolean corrupt=false;try(var c=open();var p=c.prepareStatement("SELECT seq,time,json,json_valid(json) FROM frames WHERE session=? ORDER BY seq")){p.setString(1,id);try(var rs=p.executeQuery()){while(rs.next())try{if(rs.getInt(4)!=1)throw new IllegalArgumentException("Invalid JSON");rows.add(Map.of("seq",rs.getInt(1),"time",rs.getLong(2),"event",new Wire.RawJson(rs.getString(3))));}catch(Exception ex){corrupt=true;rows.add(Map.of("seq",rs.getInt(1),"time",rs.getLong(2),"corrupt",true));}}}return Map.of("frames",rows,"corrupt",corrupt,"readOnly",true);});}
+ // Each wrapper (seq, time, event, punctuation) fits in 128 bytes, even for long timestamps.
+ static final long MAX_RESPONSE=MAX_BYTES+128L*MAX_EVENTS+256;
+ static final class ReadFailure extends Exception {
+  final int status;
+  ReadFailure(int status,String detail){super(detail);this.status=status;}
+ }
+
+ Map<String,Object> frames(String id)throws Exception{return frames(id,-1,0);}
+ // Pages pin the high-water mark on first read. Recording can append between calls.
+ Map<String,Object> frames(String id,int after,int through)throws Exception{
+  boolean paged=after>=0;
+  if(after>MAX_EVENTS||through<0||through>MAX_EVENTS||after>through)
+   throw new ReadFailure(400,"Mốc phát lại không hợp lệ.");
+  try{return task(()->{
+   try(var c=open()){
+    int end;
+    try(var meta=c.prepareStatement("SELECT s.bytes,COUNT(f.seq),COALESCE(MAX(f.seq),0) FROM sessions s LEFT JOIN frames f ON f.session=s.id WHERE s.id=? GROUP BY s.id")){
+     meta.setString(1,id);
+     try(var rs=meta.executeQuery()){
+      if(!rs.next())throw new ReadFailure(404,"Không tìm thấy bản ghi.");
+      long count=rs.getLong(2);
+      if(rs.getLong(1)>MAX_BYTES||count>MAX_EVENTS)throw new ReadFailure(413,"Bản ghi vượt giới hạn 32 MiB hoặc 20.000 frame.");
+      if(count!=rs.getLong(3)||through>count)throw new ReadFailure(409,"Bản ghi thiếu frame hoặc đã thay đổi.");
+      end=through==0?(int)count:through;
+     }
+    }
+    var rows=new ArrayList<Object>();
+    int last=Math.max(after,0),bytes=0;
+    boolean corrupt=false;
+    try(var p=c.prepareStatement("SELECT seq,time,json,json_valid(json),length(CAST(json AS BLOB)) FROM frames WHERE session=? AND seq>? AND seq<=? ORDER BY seq LIMIT ?")){
+     p.setString(1,id);p.setInt(2,last);p.setInt(3,end);p.setInt(4,paged?256:MAX_EVENTS);
+     try(var rs=p.executeQuery()){
+      while(rs.next()){
+       int size=rs.getInt(5);
+       if(size<0||size>MAX_FRAME||bytes+size>MAX_BYTES)throw new ReadFailure(413,"Dữ liệu phiên vượt giới hạn.");
+       if(paged&&bytes+size>1024*1024)break;
+       if(rs.getInt(1)!=last+1)throw new ReadFailure(409,"Thứ tự frame không hợp lệ.");
+       last++;bytes+=size;
+       if(rs.getInt(4)!=1){
+        corrupt=true;rows.add(Map.of("seq",last,"time",rs.getLong(2),"corrupt",true));
+       }else rows.add(Map.of("seq",last,"time",rs.getLong(2),"event",new Wire.RawJson(rs.getString(3))));
+      }
+     }
+    }
+    if(!paged)return Map.<String,Object>of("frames",rows,"corrupt",corrupt,"readOnly",true);
+    return Map.<String,Object>of("frames",rows,"corrupt",corrupt,"readOnly",true,"through",end,"next",last);
+   }
+  });}catch(IllegalStateException ex){
+   if(ex.getCause() instanceof ReadFailure failure)throw failure;
+   throw ex;
+  }
+ }
  Map<String,Object> delete(String id)throws Exception{return task(()->{if(id.equals(active))throw new IllegalArgumentException("Stop recording before deletion");try(var c=open();var p=c.prepareStatement("DELETE FROM sessions WHERE id=?")){p.setString(1,id);p.executeUpdate();}return Map.of("ok",true);});}
  public void close(){closed=true;writer.shutdown();try{if(!writer.awaitTermination(5,TimeUnit.SECONDS))writer.shutdownNow();}catch(InterruptedException ex){Thread.currentThread().interrupt();}/* Keep RECORDING marker to make restart gaps explicit. */}
 }

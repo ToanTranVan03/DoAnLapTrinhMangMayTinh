@@ -41,6 +41,8 @@ final class LocalAdminGateway implements AutoCloseable {
             }
             boolean stream=path.equals("/api/events");
             String origin=ex.getRequestHeaders().getFirst("Origin");
+            if(path.startsWith("/api/") && origin!=null &&
+                !List.of("http://"+host).equals(ex.getRequestHeaders().get("Origin"))){send(ex,403,"Same-origin required");return;}
             if(stream&&(ex.getRequestURI().getRawQuery()!=null||"cross-site".equals(ex.getRequestHeaders().getFirst("Sec-Fetch-Site"))||
                 (origin!=null&&!origin.equals("http://"+host)))){send(ex,403,"Same-origin required");return;}
             if(stream&&!eventSlots.tryAcquire()){send(ex,503,"Too many event streams");return;}
@@ -55,7 +57,9 @@ final class LocalAdminGateway implements AutoCloseable {
                 if(value!=null)requestBuilder.header(header,value);
             }
             requestBuilder.header("Origin","https://127.0.0.1:"+securePort);
-            requestBuilder.header("Sec-Fetch-Site","same-origin");
+            // Preserve browser metadata: the backend must enforce its own fetch-site guards.
+            String fetchSite=ex.getRequestHeaders().getFirst("Sec-Fetch-Site");
+            if(fetchSite!=null)requestBuilder.header("Sec-Fetch-Site",fetchSite);
             if(ex.getRequestMethod().equals("POST"))requestBuilder.POST(HttpRequest.BodyPublishers.ofByteArray(request));
             else requestBuilder.GET();
             var response=client.send(requestBuilder.build(),HttpResponse.BodyHandlers.ofInputStream());
@@ -68,6 +72,27 @@ final class LocalAdminGateway implements AutoCloseable {
                     byte[] buffer=new byte[8192];int n;
                     while((n=input.read(buffer))!=-1){output.write(buffer,0,n);output.flush();}
                 }return;
+            }
+            // Legacy single-response reader only. The web UI requests bounded pages.
+            if(path.equals("/api/replay/frames") && ex.getRequestMethod().equals("GET") && response.statusCode()==200){
+                try(var input=response.body()){
+                    long length=response.headers().firstValueAsLong("Content-Length").orElse(-1);
+                    if(length<1||length>SessionArchive.MAX_RESPONSE){
+                        send(ex,413,"Kích thước phản hồi Replay không hợp lệ.");return;
+                    }
+                    for(String header:List.of("Content-Type","Content-Security-Policy","Cache-Control","X-Content-Type-Options","Retry-After"))
+                        response.headers().firstValue(header).ifPresent(value->ex.getResponseHeaders().set(header,value));
+                    ex.sendResponseHeaders(200,length);
+                    try(var output=ex.getResponseBody()){
+                        byte[] buffer=new byte[16384];
+                        while(length>0){
+                            int n=input.read(buffer,0,(int)Math.min(length,buffer.length));
+                            if(n<0)break; // HTTP client detects premature EOF against Content-Length
+                            output.write(buffer,0,n);length-=n;
+                        }
+                    }catch(IOException disconnected){return;}
+                }
+                return;
             }
             byte[] body;
             try(var input=response.body()){body=input.readNBytes(8*1024*1024+1);}

@@ -5,11 +5,10 @@
   </title>
   <!--NODE_ICON--><link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/assets/styles/app.css"><link rel="stylesheet" href="/assets/styles/dashboard.css"><link rel="stylesheet" href="/assets/styles/network.css">
-  <aside>
+  <aside id="appSidebar" aria-label="Điều hướng chính">
     <div class="brand"><i data-i="logo"></i><span>LAN Transfer Pro<small>NHÓM 6</small></span></div>
     <button id="fold" title="Thu gọn hoặc mở rộng"><i data-i="menu"></i><span>Thu gọn</span></button>
-    <small>KHÔNG GIAN LÀM VIỆC</small>
-    <div id="nav" style="display: contents"></div>
+    <nav id="nav" aria-label="Chức năng LAN Transfer Pro"></nav>
     <div class="foot" id="node">Đang kết nối…</div>
   </aside>
   <main>
@@ -32,13 +31,13 @@
       <div id="notice" role="status"></div>
       <div class="metrics" id="metrics"></div>
       <section id="liveDashboard" data-pages="0">
-<div class="liveHeading"><div><small class="eyebrow">LAN TRANSFER PRO · NHÓM 6 – HUTECH</small><h2>Trung tâm truyền tệp</h2><p id="liveNode">Đang đọc thông tin node…</p></div><div class="liveTools"><span id="liveConnection" class="liveBadge">Đang kết nối SSE</span><button id="notificationsOpen" aria-label="Mở thông báo">Thông báo <b id="notificationCount">0</b></button></div></div>
+<div class="liveHeading"><div><small class="eyebrow">LAN TRANSFER PRO · NHÓM 6 – HUTECH</small><h2>Trung tâm truyền tệp</h2><p id="liveNode">Đang đọc thông tin node…</p></div><div class="liveTools"><button data-go="3"><i data-i="server"></i>Chia sẻ tệp</button><button class="primary" data-go="1"><i data-i="file"></i>Truyền tệp</button><button data-go="6"><i data-i="network"></i>Thiết bị trong LAN</button><span id="liveConnection" class="liveBadge">Đang kết nối SSE</span><button id="notificationsOpen" aria-label="Mở thông báo">Thông báo <b id="notificationCount">0</b></button></div></div>
 <div id="liveTotals" class="liveTotals" aria-label="Thống kê toàn node"></div>
 <div class="liveGrid">
 <article class="liveCard liveNetwork"><div class="liveTitle"><h3>Mạng truyền dữ liệu</h3><span class="muted">Quan sát ứng dụng · không phải bắt gói</span></div><div id="liveNetwork"></div><p class="muted">Chỉ tô đường truyền khi số byte mạng tăng. Không có yêu cầu mới không đồng nghĩa thiết bị ngoại tuyến.</p></article>
-<article class="liveCard"><div class="liveTitle"><h3>Phiên đang quan sát</h3><select id="liveJob" aria-label="Chọn phiên tải"></select></div><div id="liveSession"></div></article>
-<article class="liveCard liveRate"><div class="liveTitle"><h3>Biểu đồ quan sát</h3><select id="liveMetric" aria-label="Chỉ số biểu đồ"><option value="payload">Throughput / Goodput</option><option value="retry">Retry / Failover toàn node</option><option value="cps">Khối/s từng nguồn</option><option value="tasks">Tác vụ đang chạy / nguồn</option><option value="response">Thời gian phản hồi / nguồn</option><option value="error">Tỷ lệ lỗi / nguồn</option></select><select id="liveRange" aria-label="Khoảng thời gian"><option value="30">30 giây</option><option value="60" selected>60 giây</option><option value="300">5 phút</option></select></div><div id="liveRate"></div><p class="muted">Cửa sổ backend 5 giây · byte body HTTP/s · không tính phục hồi từ ổ đĩa.</p></article>
-<article class="liveCard"><h3>Đóng góp từng nguồn</h3><div id="liveSources"></div><div id="liveSourceRate"></div></article>
+<article class="liveCard"><div class="liveTitle"><h3>Phiên đang quan sát</h3><select id="liveJob" aria-label="Chọn phiên tải"></select></div><div id="liveSession"></div><button id="finishedHistory" data-go="8" hidden>Xem lịch sử</button><div class="actions"><button data-go="10">Mô phỏng mạng</button><button data-go="7">Hàng đợi tải</button></div></article>
+<article class="liveCard liveRate"><div class="liveTitle"><h3>Chỉ số toàn node</h3><select id="liveMetric" aria-label="Chỉ số biểu đồ"><option value="payload">Throughput / Goodput</option><option value="retry">Retry / Failover toàn node</option><option value="cps">Khối/s từng nguồn</option><option value="tasks">Tác vụ đang chạy / nguồn</option><option value="response">Thời gian phản hồi / nguồn</option><option value="error">Tỷ lệ lỗi / nguồn</option></select><select id="liveRange" aria-label="Khoảng thời gian"><option value="30">30 giây</option><option value="60" selected>60 giây</option><option value="300">5 phút</option></select></div><div id="liveRate"></div><p class="muted">Cửa sổ backend 5 giây · byte body HTTP/s · không tính phục hồi từ ổ đĩa.</p></article>
+<article class="liveCard"><h3>Đóng góp từng nguồn</h3><div id="liveSources"></div><small>Tốc độ nguồn · toàn node</small><div id="liveSourceRate"></div></article>
 <article class="liveCard liveChunks"><div class="liveTitle"><h3>Bản đồ khối</h3><span class="muted">Tối đa 256 ô · nhóm khi tệp lớn</span></div><div id="liveChunks"></div><p id="liveChunkDetail" class="muted">Chọn một ô để xem thông tin quan sát thực tế.</p><div class="chunkLegend">Xám: chưa có · Xanh dương: yêu cầu · Tím: nhận body · Xanh ngọc: xác minh · Cam: ổ đĩa · Đỏ: lỗi</div></article>
 <article class="liveCard"><div class="liveTitle"><h3>Hàng đợi gần đây</h3><button id="liveQueueOpen">Mở hàng đợi</button></div><div id="liveRecentQueue"></div></article>
 <article class="liveCard liveRecent"><h3>Sự kiện ứng dụng gần đây</h3><div id="liveRecentEvents"></div><small>Nhật ký ứng dụng, không thay thế dữ liệu Wireshark.</small></article>
@@ -63,7 +62,7 @@
             <p>Số đo HTTP payload ở cửa sổ 5 giây. Goodput chỉ tính byte hợp lệ nhận qua mạng; không tính khối phục hồi từ đĩa. Độ trễ ứng dụng không phải RTT mạng.</p>
             <div class="queueMetrics" id="perfMetrics"></div>
             <div class="perfCharts"><article><h3>Throughput / Goodput theo thời gian</h3><div id="perfSpeedChart"></div></article><article><h3>Đóng góp byte hợp lệ theo nguồn</h3><div id="perfContribution"></div></article></div>
-            <div class="tableWrap"><table class="perfTable"><thead><tr><th>Thiết bị / địa chỉ</th><th>EWMA tải</th><th>Phản hồi ứng dụng</th><th>Tỷ lệ lỗi</th><th>Khối</th><th>Đóng góp</th><th>Score</th><th>Đang xử lý</th><th>Quan sát</th></tr></thead><tbody id="perfSources"></tbody></table></div>
+            <div class="tableWrap"><table class="perfTable"><thead><tr><th>Thiết bị / địa chỉ</th><th title="Trung bình trượt có trọng số, ưu tiên mẫu mới">EWMA tải</th><th>Phản hồi ứng dụng</th><th>Tỷ lệ lỗi</th><th>Khối</th><th>Đóng góp</th><th title="Điểm đánh giá nguồn của bộ lập lịch">Score</th><th>Đang xử lý</th><th>Quan sát</th></tr></thead><tbody id="perfSources"></tbody></table></div>
             <h3>Tỷ lệ lỗi theo nguồn</h3><div id="perfErrorChart"></div>
             <h3>Giải thích quyết định</h3><p>Các yếu tố chuẩn hóa: tốc độ 35%, phản hồi 15%, thành công 20%, tải 15%, ổn định 5%, lỗi gần đây 10%. Heuristic, không phải AI hay thuật toán tối ưu tuyệt đối. Nguồn mới/nguồn trở lại được thăm dò; quyền luôn do mTLS và backend kiểm tra.</p><div id="perfDecisions" class="perfTimeline"></div>
             <h3>So sánh benchmark đã chạy</h3><label>Nhập summary.json do công cụ benchmark xuất <input id="benchmarkImport" type="file" accept=".json"></label><p id="benchmarkContext">Chưa nhập kết quả benchmark, không có số liệu so sánh.</p><div id="benchmarkChart"></div>
@@ -84,7 +83,7 @@
               <label>Trạng thái <select id="historyState"><option value="">Tất cả</option><option>QUEUED</option><option>DOWNLOADING</option><option>WAITING</option><option>RECOVERY</option><option>PAUSED</option><option>VERIFYING</option><option>COMPLETED</option><option>FAILED</option><option>CANCELLED</option></select></label>
               <label>Cập nhật từ <input id="historyFrom" type="date"></label><label>Đến hết ngày <input id="historyTo" type="date"></label>
               <label>Nguồn/IP <input id="historyDevice" placeholder="Endpoint nguồn"></label>
-              <label>Sắp xếp <select id="historySort"><option value="updatedAt">Mới cập nhật</option><option value="startedAt">Bắt đầu</option><option value="name">Tên</option><option value="size">Dung lượng</option></select></label><button>Lọc</button>
+              <label>Sắp xếp <select id="historySort"><option value="updatedAt">Mới cập nhật</option><option value="startedAt">Bắt đầu</option><option value="name">Tên</option><option value="size">Dung lượng</option></select></label><button>Lọc</button><button type="reset">Đặt lại</button>
             </form>
             <div class="actions"><button id="exportHistoryCsv">Xuất CSV</button><button id="exportHistoryJson">Xuất JSON</button></div>
             <div id="historyItems"></div><div class="queueTools"><button id="historyPrev">Trang trước</button><span id="historyCount"></span><button id="historyNext">Trang sau</button></div>
@@ -123,23 +122,24 @@
               <select aria-label="Chọn phiên tải" id="pick" hidden></select
               ><span class="tag" id="badge"></span>
             </div>
-            <div id="jobs"></div>
+            <div id="jobs"></div><div class="actions"><button data-go="7">Hàng đợi tải</button><button data-go="8">Lịch sử truyền</button></div>
           </section>
           <section id="catalogBox" data-pages="12">
             <div class="row">
               <h2>Tệp từ các nguồn</h2>
               <button id="discover" class="primary"><i data-i="search"></i>Tìm tệp</button>
             </div>
+            <input id="fileFilter" type="search" placeholder="Lọc theo tên hoặc SHA-256" aria-label="Lọc tệp" hidden>
             <div id="catalog">
               <div class="empty">Lưu nguồn rồi tìm tệp. Các bản cùng SHA-256 được gộp lại.</div>
             </div>
           </section>
           <section data-pages="3">
-            <h2>Chia sẻ tệp</h2>
+            <h2>Chọn và công bố tệp</h2>
             <p>Chọn tệp trên máy này. Tệp gốc được giữ nguyên tại vị trí hiện tại.</p>
             <form id="shareForm">
               <div class="file-choice">
-                <button type="button" id="pickFile" class="secondary">
+                <button type="button" id="pickFile" class="primary">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19h16l3-8H6z"/></svg>
                   <span>Chọn tệp</span>
                 </button>
@@ -154,7 +154,7 @@
                 <small id="pickNote" role="status">Chỉ chia sẻ sau khi bạn bấm Công bố tệp.</small>
               </div>
             </form>
-            <div id="shared"></div>
+
             <small class="muted">Để có nhiều nguồn, chia sẻ cùng nội dung tệp trên ít nhất hai node.</small>
           </section>
           <section data-pages="4">
@@ -187,7 +187,7 @@
             </form>
           </section>
           <section data-pages="5">
-            <h2>Kết nối và bảo mật</h2>
+            <h2>Kết nối và bảo mật</h2><small>Chỉ đọc · thiết lập khi khởi động node</small>
             <div class="info" id="networkAddress"></div>
             <p id="transportInfo"></p>
           </section>
@@ -198,7 +198,7 @@
               <h2 id="srcTitle">Nguồn trong LAN</h2>
               <button data-go="2" title="Quản lý nguồn"><i data-i="network"></i></button>
             </div>
-            <div id="sources"></div>
+            <div id="sources"></div><div class="actions"><button data-go="6">Thiết bị trong LAN</button><button data-go="2">Quản lý nguồn</button><button data-go="1">Truyền tệp</button></div>
             <div class="info" id="networkSummary"></div>
           </section>
           <section data-pages="2" id="quick">
@@ -231,6 +231,8 @@
             <h2>Tốc độ tải</h2>
             <div id="chart"></div>
           </section>
+          <section data-pages="3"><h2>Tệp trên máy này</h2><p>Ngừng chia sẻ vẫn giữ tệp gốc.</p><input id="shareQuery" type="search" placeholder="Lọc tên tệp hoặc SHA-256" aria-label="Lọc tệp chia sẻ"><div id="shared"></div></section>
+          <section data-pages="5"><h2>Giao diện và hiển thị</h2><p>LAN Transfer Pro · Nhóm 6 – HUTECH</p><div class="actions"><button id="localTheme">Đổi sáng / tối</button><button id="localNav">Thu / mở menu</button></div></section>
           <section data-pages="35">
             <h2>Thư mục dữ liệu</h2>
             <div class="info" id="root"></div>
@@ -255,6 +257,7 @@
   </dialog>
   <!-- const TOKEN = "__TOKEN__"; --><meta name="lan-token" content="__TOKEN__">
 <script src="/assets/services/session.js" defer></script>
+<script src="/assets/sidebar.js" defer></script>
 <script src="/assets/legacy.js" defer></script>
 <script src="/assets/charts/timeseries.js" defer></script>
 <script src="/assets/pages/dashboard.js" defer></script>

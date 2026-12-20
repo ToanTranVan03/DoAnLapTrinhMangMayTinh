@@ -92,7 +92,8 @@ public final class SecurityLifecycleTest {
             check(secureRequest(b, bTls.context(), "/api/peers", Map.of("peers", "http://127.0.0.1:8080"), true).statusCode() == 400, "HTTPS mode refuses HTTP peer configuration");
             rejects(() -> new Wire.Client(aTls.context()).get("http://127.0.0.1:1", 100), "HTTPS client refuses plaintext transport");
             var found = PeerDiscovery.find(List.of(a.port(), b.port()), other.port());
-            check(found.contains("https://127.0.0.1:" + a.port()) && found.contains("https://127.0.0.1:" + b.port()), "UDP preserves HTTPS scheme");
+            var listenerDiagnostic=LanNode.class.getDeclaredField("discoveryMessage");listenerDiagnostic.setAccessible(true);
+            check(found.contains("https://127.0.0.1:" + a.port()) && found.contains("https://127.0.0.1:" + b.port()), "UDP preserves HTTPS scheme; expected=" + List.of("https://127.0.0.1:" + a.port(), "https://127.0.0.1:" + b.port()) + "; actual=" + found + "; listenerA=" + listenerDiagnostic.get(a) + "; listenerB=" + listenerDiagnostic.get(b));
             Manifest file = a.addShare(create(root, "tls-transfer.bin", 4 * Manifest.CHUNK_SIZE + 19), true);
             check(secureRequest(b, bTls.context(), "/api/peers", Map.of("peers", url(a)), true).statusCode() == 200, "Save HTTPS sources");
             check(secureRequest(b, bTls.context(), "/api/discover", Map.of(), true).body().contains(file.id()), "Discover manifests over TLS");

@@ -52,7 +52,7 @@ window.LanLessons = Object.freeze([
         "state": "ILLUSTRATION"
       },
       {
-        "label": "ACK · ack=y+1",
+        "label": "ACK · seq=x+1, ack=y+1",
         "detail": "R xác nhận phía nguồn. Sequence/acknowledgment theo luồng byte, không phải chỉ số chunk.",
         "direction": "reverse",
         "state": "ILLUSTRATION"
@@ -74,13 +74,13 @@ window.LanLessons = Object.freeze([
     "steps": [
       {
         "label": "GET /peer/index",
-        "detail": "R xin danh mục tệp từ Source.",
+        "detail": "R xin danh mục tệp từ Source. Ví dụ HTTP/1.1 có Host: source-a:8081. Với HTTPS, request nằm trong TLS.",
         "direction": "reverse",
         "state": "ILLUSTRATION"
       },
       {
         "label": "HTTP 200 OK · danh mục",
-        "detail": "Source trả danh mục; đây là phản hồi cho GET /peer/index.",
+        "detail": "Source phản hồi GET /peer/index. Ví dụ Content-Type: application/json, body chứa danh mục tệp.",
         "direction": "forward",
         "state": "ILLUSTRATION"
       },
@@ -148,7 +148,7 @@ window.LanLessons = Object.freeze([
         "state": "ILLUSTRATION"
       },
       {
-        "label": "Encrypted handshake",
+        "label": "EncryptedExtensions · Certificate · CertificateVerify · Finished",
         "detail": "Sau ServerHello, EncryptedExtensions, Certificate, CertificateVerify và Finished của luồng này được bảo vệ. Không vẽ chứng thư TLS 1.3 dưới dạng bản rõ trên dây.",
         "direction": "forward",
         "state": "ILLUSTRATION"
@@ -404,7 +404,7 @@ window.LanLessons = Object.freeze([
       },
       {
         "label": "Cập nhật EWMA",
-        "detail": "Mẫu mới làm thay đổi quan sát; response time ứng dụng không phải TCP RTT.",
+        "detail": "Mẫu mới làm thay đổi quan sát; response time ứng dụng không phải TCP RTT. EWMA mới = 0,75 × giá trị cũ + 0,25 × mẫu mới (sau khởi tạo).",
         "direction": "forward",
         "state": "ILLUSTRATION"
       }
@@ -442,7 +442,7 @@ window.LanLessons = Object.freeze([
       },
       {
         "label": "Khối bị thay đổi",
-        "detail": "Fixture giáo dục thứ hai: hash khác thì loại bỏ, không cộng vào khối hợp lệ.",
+        "detail": "Fixture giáo dục thứ hai: hash khác thì loại bỏ, không cộng vào khối hợp lệ. Loại khối sai và yêu cầu lại trước khi ghép.",
         "direction": "forward",
         "state": "REJECTED"
       },
@@ -462,7 +462,7 @@ window.LanLessons = Object.freeze([
     "steps": [
       {
         "label": "Hai nguồn truyền",
-        "detail": "A/B đang cung cấp các khối ứng dụng trong fixture giáo dục.",
+        "detail": "Hai nguồn gửi song song 12 khối đầu tiên. Mỗi khối trong ví dụ có dung lượng 1 MiB.",
         "direction": "forward",
         "state": "ILLUSTRATION"
       },
@@ -480,7 +480,7 @@ window.LanLessons = Object.freeze([
       },
       {
         "label": "B không phản hồi",
-        "detail": "Khi không có nguồn tiến triển, giữ dữ liệu đã xác minh.",
+        "detail": "WAITING · Giữ 20/32 khối đã xác minh (62,5%). Không nhận thêm byte mạng.",
         "direction": "forward",
         "state": "WAITING"
       },
@@ -492,7 +492,7 @@ window.LanLessons = Object.freeze([
       },
       {
         "label": "Phục hồi ổ đĩa",
-        "detail": "Ví dụ 3/8 khối được kiểm tra lại từ đĩa; không phát chuyển động mạng giả.",
+        "detail": "Kiểm tra lại 20 khối từ đĩa. Chỉ tải tiếp 12 khối thiếu khi B phản hồi.",
         "direction": "disk",
         "state": "RECOVERY"
       },

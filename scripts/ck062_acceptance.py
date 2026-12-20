@@ -18,7 +18,7 @@ def main():
    t.URL[role]="http://127.0.0.1:"+str(t.PORTS[role])
   for role in "ABCDR":t.start(role)
   profile=t.WORK/"chrome"
-  chrome=subprocess.Popen([str(Path(os.environ["ProgramFiles"])/"Google/Chrome/Application/chrome.exe"),"--headless=new","--disable-gpu","--no-first-run","--remote-debugging-port=0","--user-data-dir="+str(profile),t.URL["R"]],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+  chrome=subprocess.Popen([str(Path(os.environ["ProgramFiles"])/"Google/Chrome/Application/chrome.exe"),"--headless=new","--disable-gpu","--disable-background-networking","--disable-component-update","--disable-features=OptimizationGuideModelDownloading,OptimizationHints,MediaRouter","--no-first-run","--remote-debugging-port=0","--user-data-dir="+str(profile),t.URL["R"]],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
   def close():
    if chrome.poll() is None:
     for child in psutil.Process(chrome.pid).children(recursive=True):

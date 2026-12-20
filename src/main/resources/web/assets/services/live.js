@@ -5,8 +5,9 @@ window.LanLive={healthy:false,lastId:"",epoch:"",reconnects:0,frames:0};
  function status(ok,text){live.healthy=ok;badge.textContent=text;badge.className="liveBadge "+(ok?"ok":"warn");if(!ok)LanDashboard.gap();}
  async function snapshot(s){
   if(!Array.isArray(s.jobs))return;
-  if(page===4&&latestStatus)s={...s,jobs:s.jobs.map(j=>({...j,events:latestStatus.jobs.find(old=>old.id===j.id)?.events||[]}))};
-  if(!s.jobsTruncated||page===0)await refresh(s);LanDashboard.event({type:"SNAPSHOT",epoch:live.epoch,timestamp:s.timestamp||Date.now(),payload:s});window.LanNetwork?.snapshot(s,live.epoch);
+  // Compact SSE omits both network and job logs. Fetch full status only on the log page.
+  if(page===4)await refresh();
+  else if(!s.jobsTruncated||page===0)await refresh(s);LanDashboard.event({type:"SNAPSHOT",epoch:live.epoch,timestamp:s.timestamp||Date.now(),payload:s});window.LanNetwork?.snapshot(s,live.epoch);
   if(page===7&&s.queue?.total<=64)loadQueue({...s.queue,items:(s.queue?.items||[]).map(j=>({...j,message:j.state}))});
   if(page===9)loadPerformance({algorithm:s.settings.scheduler,jobs:s.jobs,sources:s.sources,sourceCap:2});
  }

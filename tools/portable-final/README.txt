@@ -21,3 +21,6 @@ Script riêng từng node và HTTP học tập nằm trong scripts (dành cho th
 
 Phạm vi nghiệm thu của bản phát hành: xem báo cáo CK07.3 kèm bàn giao.
 LAN vật lý/NetBeans F6 GUI cần nghiệm thu CK07.4, không đồng nghĩa với loopback.
+
+CK07.3.1 – Điều hướng sidebar
+11 chức năng được xếp trong 5 nhóm. Bấm tiêu đề có mũi tên để đóng/mở nhóm; có thể mở nhiều nhóm. Bấm Thu gọn để chỉ hiện biểu tượng, rê chuột xem tên chức năng. Lựa chọn được lưu trên trình duyệt. Tab/Enter hoặc phím mũi tên điều khiển menu; Home/End đến đầu/cuối, trái/phải đóng/mở nhóm. Khi thiếu chiều cao, cuộn riêng vùng menu; logo và trạng thái kết nối luôn ở vị trí cố định. Chuyển trang không dừng phiên truyền.

@@ -46,13 +46,14 @@
       return result;
     }
     async function action(button, fn) {
-      if (button) button.disabled = true;
+      if (button?.dataset.busy) return;
+      if (button) { button.dataset.busy="true"; button.disabled = true; }
       try {
         await fn();
       } catch (e) {
         notice(e.message, true);
       } finally {
-        if (button) button.disabled = false;
+        if (button) { delete button.dataset.busy; button.disabled = false; }
       }
     }
     $("#findPeers").onclick = (e) =>
@@ -216,7 +217,7 @@
           "</span></button>",
       )
       .join("");
-    document.querySelector('#nav [data-go="0"]').after(document.querySelector('#nav [data-go="10"]'));
+
     let directoryTimer;const observedDeviceNames=new Map();
     async function loadDirectory() {
       const [local, listing] = await Promise.all([api("device-info"), api("devices")]);
@@ -254,8 +255,7 @@
     $("#autoDevices").onchange=e=>action(e.target,async()=>{await api("devices/auto",{enabled:e.target.checked,ports:$("#devicePorts").value});await loadDirectory();});
     $("#deviceQuery").oninput=$("#deviceFilter").onchange=()=>action(null,loadDirectory);
     const deviceNav=document.querySelector('#nav [data-go="6"]');
-    document.querySelector('#nav [data-go="2"]').before(deviceNav);
-    document.querySelector('#nav [data-go="1"]').after(document.querySelector('#nav [data-go="7"]'),document.querySelector('#nav [data-go="8"]'));
+    window.LanSidebar?.mount();
     // Navigation indexes identify pages, independent of visual order.
     async function loadPairing() {
       const state=await api("pairing");
@@ -337,16 +337,37 @@
     $("#acceptPair").onclick=e=>action(e.target,async()=>{await api("pairing/decide",{id:$("#pairDialog").dataset.id,code:$("#confirmCode").value,accept:true});$("#pairDialog").close();await loadPairing();});
     $("#closePair").onclick=()=>$("#pairDialog").close();
     // Pairing refresh is event-driven; live.js owns the single fallback timer.
+    const marked = new Set();
+    $("#catalog").addEventListener("change",e=>{
+      const id=e.target.dataset.enqueueSelect;
+      if(id) e.target.checked ? marked.add(id) : marked.delete(id);
+    });
+    $("#localTheme").onclick=()=>$("#theme").click();
+    $("#localNav").onclick=()=>$("#fold").click();
+    $("#historyFilter").onreset=()=>queueMicrotask(()=>{historyPageNumber=1;action(null,loadHistory);});
+    const filterShares=()=>{
+      const q=$("#shareQuery").value.trim().toLocaleLowerCase("vi");
+      for(const row of document.querySelectorAll("#shared .file")) row.hidden=!row.textContent.toLocaleLowerCase("vi").includes(q);
+    };
+    $("#shareQuery").oninput=filterShares;
+    const fileFilter = $("#fileFilter");
+    fileFilter.oninput = () => {
+      const key = fileFilter.value.trim().toLocaleLowerCase("vi");
+      document.querySelectorAll("#catalog article").forEach(card => {
+        card.hidden = !card.textContent.toLocaleLowerCase("vi").includes(key);
+      });
+    };
     function go(n) {
       clearInterval(directoryTimer);
       if(n===4||n===1&&window.LanDashboard?.state()?.jobsTruncated)action(null,refresh);
       if(n===9)action(null,loadPerformance);
       if(n===7)action(null,loadQueue);if(n===8)action(null,loadHistory);
       if(n===6){action(null,loadPairing);action(null,loadDirectory);}
-      page = n;document.body.dataset.page=n;window.LanNetwork?.navigate(n);
+      window.LanSidebar?.select(n);
+      page = n;document.body.dataset.page=n;if(n===0)window.LanDashboard?.render();window.LanNetwork?.navigate(n);
       $("#metrics").hidden=n===7||n===8||n===9;
       text("h1", demo() ? "Trình diễn" : names[n]);
-      document.querySelectorAll("#nav button").forEach((b, i) => b.classList.toggle("sel", Number(b.dataset.go) === n));
+      document.querySelectorAll("#nav [data-go]").forEach((b, i) => b.classList.toggle("sel", Number(b.dataset.go) === n));
       document
         .querySelectorAll("[data-pages]")
         .forEach((el) => (el.hidden = !(n===10 ? el.dataset.pages==="10" : el.dataset.pages!=="10" && el.dataset.pages.includes(String(n)))));
@@ -355,11 +376,7 @@
       if (latestStatus) paint(latestStatus);
       window.scrollTo(0, 0);
     }
-    $("#fold").onclick = () => {
-      const small = matchMedia("(max-width:1150px)").matches;
-      body.classList.remove(small ? "slim" : "wide");
-      body.classList.toggle(small ? "wide" : "slim");
-    };
+    $("#fold").onclick = () => window.LanSidebar?.toggleSidebar();
     function updateFullscreen(){
       $("#full").hidden = !demo() || !document.fullscreenEnabled;
       $("#full").textContent = document.fullscreenElement ? "Thu nhỏ" : "Toàn màn hình";
@@ -400,11 +417,12 @@
     $("#reload").onclick = () => refresh();
     $("#pick").onchange = (e) => {
       chosen = e.target.value;
+      window.LanDashboard?.select(chosen);
       paint(latestStatus);
     };
     function clearCatalog() {
       catalog = null;
-      put("#catalog", '<div class="empty">Tìm tệp để cập nhật danh sách.</div>');
+      fileFilter.hidden=true; put("#catalog", '<div class="empty">Tìm tệp để cập nhật danh sách.</div>');
       put("#health", "");
     }
     async function clip(t) {
@@ -427,17 +445,20 @@
         notice("Đang liên hệ các nguồn…");
         const result = await api("discover", {});
         catalog = result;
+        fileFilter.hidden = !result.files.length;
         $("#catalog").innerHTML =
           result.files
             .map(
               (
                 f,
-              ) => `<article class="file"><div class="row"><div class="icon">${icon(/\.(png|jpg|gif|webp)$/i.test(f.name) ? "image" : "file")}</div><input type="checkbox" data-enqueue-select="${esc(f.id)}" aria-label="Chọn tệp"><div class="grow"><h3>${esc(f.name)}</h3><small>${size(f.size)} · ${f.chunks} khối · ${f.sources.length} nguồn</small></div><button data-download="${esc(f.id)}">Tải tệp</button><button data-saveas="${esc(f.id)}">Lưu tên khác</button></div>
+              ) => `<article class="file"><div class="row"><div class="icon">${fileGlyph(f.name)}</div><input type="checkbox" data-enqueue-select="${esc(f.id)}" aria-label="Chọn tệp"><div class="grow"><h3 title="${esc(f.name)}">${esc(f.name)}</h3><small>${size(f.size)} · ${f.chunks} khối · ${f.sources.length} nguồn</small></div><button data-download="${esc(f.id)}">Tải tệp</button><button data-saveas="${esc(f.id)}">Lưu tên khác</button></div>
  <div class="row"><small>SHA-256 · ${esc(f.id.slice(0, 12))}…</small><button data-copy="${esc(f.id)}">Sao chép SHA-256</button></div>
  <details><summary>Chi tiết</summary><div class="hash">${esc(f.id)}</div>${f.sources.map(esc).join("<br>")}</details></article>`,
             )
             .join("") || '<div class="empty">Không tìm thấy tệp. Kiểm tra địa chỉ và quyền chia sẻ.</div>';
-        if(result.files.length)$("#catalog").insertAdjacentHTML("afterbegin",'<div class="actions"><button id="enqueueSelected">Thêm các tệp đã chọn</button><button id="selectAllFiles">Chọn tất cả</button></div>');
+        if(result.files.length)$("#catalog").insertAdjacentHTML("afterbegin",'<div class="actions"><button id="enqueueSelected">Thêm các tệp đã chọn</button><button id="selectAllFiles">Chọn tất cả</button><button id="unmark">Bỏ chọn</button></div>');
+        for(const box of document.querySelectorAll("#catalog [data-enqueue-select]"))box.checked=marked.has(box.dataset.enqueueSelect);
+        fileFilter.oninput();
         $("#health").innerHTML = result.health
           .map((p) => "<p>" + esc(p.peer) + " · " + (p.online ? p.files + " tệp" : esc(p.error)) + "</p>")
           .join("");
@@ -458,15 +479,16 @@
           );
         } else if (b.dataset.download) {
           await enqueueFile(b.dataset.download);
-          go(7);
           chosen = b.dataset.download;
+          window.LanDashboard?.select(chosen);
+          go(7);
           notice("Đã bắt đầu tải. Tiến độ được lưu theo từng khối.");
         } else {
           const operation = b.dataset.action;
           if (operation === "cleanup" && !confirm("Dọn các khối tạm và giữ tệp hoàn tất?")) return;
           if (
             operation === "cancel" &&
-            !confirm("Hủy phiên tải này? Phiên sẽ ngừng chia sẻ; xóa phiên để tải lại từ đầu.")
+            !confirm("Hủy phiên tải này? Các khối đã xác minh sẽ được giữ lại.")
           )
             return;
           if (
@@ -546,7 +568,7 @@
       ps.forEach((p, i) => {
         const host = esc(p.peer),
           name = esc(peerName(p.peer)),
-          color = colors(i);
+          color = LanCharts.source(p.peer);
         const last = catalog?.health.find((h) => h.peer === p.peer);
         const pulse = pulses.get(p);
         const age = performance.now() - pulse;
@@ -660,7 +682,7 @@
                   ? ["var(--line)", "Còn thiếu"]
                   : b.verified !== b.total || b.restored || b.requestSources.length !== 1 || i < 0
                     ? ["#7995ab", "Gộp / chưa rõ"]
-                    : [colors(i), peerName(ps[i].peer)];
+                    : [LanCharts.source(ps[i].peer), peerName(ps[i].peer)];
           keys.set(color, label);
           const tip = esc(
             "Khối " +
@@ -704,7 +726,7 @@
         '<p>Trung bình phiên · 60 giây gần nhất</p><svg viewBox="0 0 300 62" preserveAspectRatio="none"><path d="M0 4H300M0 31H300M0 58H300" stroke="var(--line)"/><polyline points="' +
           pts +
           '" stroke="var(--a)" stroke-width="2.5" fill="none"/></svg><div class="row"><b>' +
-          size(j.bytesPerSecond) +
+          size(j.state==="DOWNLOADING" ? j.bytesPerSecond : 0) +
           "/s</b><small>Đỉnh " +
           size(Math.max(0, ...seq.map((p) => p.v))) +
           "/s</small></div>",
@@ -736,7 +758,7 @@
       const idx = focus ? [...focus.parentElement.children].indexOf(focus) : -1;
       put(
         "#jobs",
-        `<article class="job" data-state="${esc(j.state)}"><div class="row file"><div class="icon">${icon("file")}</div><div class="grow"><h3>${esc(j.name)}</h3><p>${size(j.received)} / ${size(j.size)} · ${size(j.bytesPerSecond)}/s TB phiên</p></div><div class="big">${esc(progressLabel(j,Number(pct)))}</div></div>
+        `<article class="job" data-state="${esc(j.state)}"><div class="row file"><div class="icon">${icon("file")}</div><div class="grow"><h3>${esc(j.name)}</h3><p>${size(j.received)} / ${size(j.size)} · ${size(j.state==="DOWNLOADING" ? j.bytesPerSecond : 0)}/s TB phiên · ${Math.floor((j.activeMillis||0)/1000)} s hoạt động${j.etaSeconds>=0&&j.running?" · còn khoảng "+j.etaSeconds+" s":""}</p></div><div class="big">${esc(progressLabel(j,Number(pct)))}</div></div>
  <div class="track" role="progressbar" aria-label="Tiến độ" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
  <div class="row"><small>${j.completedChunks} / ${j.chunks} khối đã xác minh</small><small>${done ? "SHA-256 hợp lệ" : "Thiếu " + (j.chunks - j.completedChunks) + " khối"} · ${(j.activeMillis / 1000).toFixed(1)} s</small></div>
  <div class="actions">${j.state === "COMPLETED" ? '<div class="details">Lưu tại: ' + esc(j.output) + '</div><div class="actions"><button class="secondary" data-job="' + j.id + '" data-action="cleanup" title="Giữ tệp hoàn tất, chỉ xóa các khối tạm">Dọn khối tạm</button></div>' : `<div class="actions">${["CANCELLED", "CANCELLING"].includes(j.state) ? "" : `<button class="secondary" data-job="${j.id}" data-action="${j.running ? "pause" : "resume"}">${j.running ? "Tạm dừng" : "Tiếp tục"}</button>`}</div>`}${jobActions(j)}${j.canProvideChunks ? `<div class="actions">${sharingButton(j.id, j.sharingEnabled)}</div>` : ""}</div>
@@ -826,7 +848,7 @@
       $("#quick").hidden = page !== 2 && (page !== 0 || !!j);
       $("#badge").hidden = !j;
       if (j) job(j, ps);
-      else put("#jobs", "");
+      else put("#jobs", '<p class="muted">Chưa có phiên. Tìm tệp từ nguồn đã lưu rồi chọn Tải tệp.</p>');
       put(
         "#config",
         [
@@ -878,16 +900,7 @@
             (s.transport.mutualTls ? "bật" : "tắt"),
         );
         identifyNode(s.port);
-        put(
-          "#node",
-          '<i class="dot"></i> Đã kết nối · ' +
-            nodeRole(s.port) +
-            "<br><span>" +
-            esc(s.transport.scheme.toUpperCase()) +
-            " · " +
-            esc(location.host) +
-            "</span>",
-        );
+        window.LanSidebar?.identity(window.LanDashboard?.state()?.name || nodeRole(s.port), location.host, true);
         $("#swarmInfo").textContent =
           s.jobs.filter((j) => j.availableForPeers).length +
           " phiên có thể chia sẻ · " +
@@ -917,16 +930,17 @@
           s.shared
             .map(
               (f) =>
-                `<div class="file"><h3>${esc(f.name)}</h3><div class="details">${size(f.size)} · ${f.chunks} khối</div><div class="hash">${f.id}</div><div class="details">${f.sharingEnabled ? "Đang chia sẻ" : "Đã ngừng chia sẻ"}</div><div class="actions">${sharingButton(f.id, f.sharingEnabled)}</div></div>`,
+                `<div class="file"><h3>${fileGlyph(f.name)} ${esc(f.name)}</h3><div class="details">${size(f.size)} · ${f.chunks} khối</div><details><summary>SHA-256 · ${esc(f.id.slice(0,12))}…</summary><div class="hash">${esc(f.id)}</div><button data-copy="${esc(f.id)}">Sao chép SHA-256</button></details><div class="details">${f.sharingEnabled ? "Đang chia sẻ" : "Đã ngừng chia sẻ"}</div><div class="actions">${sharingButton(f.id, f.sharingEnabled)}</div></div>`,
             )
             .join(""),
         );
 
+        filterShares();
         paint(s);
       } catch (e) {
         if (!(e instanceof TypeError && /fetch/i.test(e.message))) console.error(e);
         connected = false;
-        text("#node", "Mất kết nối");
+        window.LanSidebar?.connection(false);
         text("#online", "Mất kết nối");
         notice(
           "Không thể cập nhật. Dữ liệu cũ có thể đã thay đổi. Sau khi khởi động lại node, hãy tải lại trang.",
@@ -950,7 +964,11 @@
 
     let historyPageNumber=1,historyTotal=0;
     const timeText=x=>x?new Date(x).toLocaleString("vi-VN"):"Chưa có";
-    function fileKind(name){const ext=name.split(".").pop().toLowerCase();return ["mp4","mkv","avi","mov"].includes(ext)?"VIDEO":["png","jpg","jpeg","gif","webp"].includes(ext)?"ẢNH":ext==="pdf"?"PDF":["zip","7z","rar"].includes(ext)?"ZIP":["doc","docx","xls","xlsx","ppt","pptx"].includes(ext)?"TÀI LIỆU":"TỆP";}
+    function fileKind(name){
+      const ext=name.split(".").pop().toLowerCase();
+      const kinds={doc:"Word",docx:"Word",xls:"Excel",xlsx:"Excel",ppt:"PowerPoint",pptx:"PowerPoint",png:"Ảnh",jpg:"Ảnh",jpeg:"Ảnh",webp:"Ảnh",gif:"Ảnh",mp4:"MP4",mkv:"Video",mov:"Video",avi:"Video",mp3:"MP3",wav:"Audio",pdf:"PDF",zip:"ZIP",rar:"RAR","7z":"7Z",txt:"TXT",bin:"BIN"};
+      return Object.hasOwn(kinds,ext)?kinds[ext]:"Tệp";
+    }
     async function enqueueFile(id,name){
       const form={id};if(name)form.name=name;
       try{const r=await api("queue/add",form);if(r.duplicate)notice("Nội dung đã có; không tạo phiên trùng.");return r;}
@@ -963,7 +981,11 @@
       }
     }
     function progressLabel(j,percent){if(j.state==="COMPLETED")return "100%";if(j.state==="FAILED"||j.state==="ERROR")return "Thất bại";if(percent>=100)return j.pipeline?.phase==="SAVING"?"Chưa lưu xong":"Đang xác minh";return percent.toFixed(1)+"%";}
-    function fileGlyph(name){const k=fileKind(name);return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM14 2v6h5"/>'+ (k==="VIDEO"?'<path d="m10 12 5 3-5 3z"/>':k==="ẢNH"?'<circle cx="10" cy="12" r="1"/><path d="m8 19 4-5 5 5"/>':k==="ZIP"?'<path d="M11 9h3m-3 3h3m-3 3h3m-3 3h3"/>':'<path d="M9 12h7M9 16h7"/>')+'</svg>';}
+    function fileGlyph(name){
+      const k=fileKind(name);
+      const tag=({Word:"DOC",Excel:"XLS",PowerPoint:"PPT",Ảnh:"IMG",Video:"VID",Audio:"AUD"})[k]||k;
+      return '<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-width="1.6" d="M5 2h14l8 8v20H5zM19 2v9h8"/><text x="16" y="23" text-anchor="middle" font-size="9" font-weight="bold" fill="currentColor" stroke="none">'+tag+'</text></svg>';
+    }
     function compactQueue(){document.querySelectorAll("#queueItems .queueCard > .queueTools").forEach(tools=>{if(tools.querySelector(".queueMore"))return;const other=[...tools.children].slice(1);if(!other.length)return;const details=document.createElement("details");details.className="queueMore";const summary=document.createElement("summary");summary.textContent="Thao tác khác / tùy chọn";details.append(summary);const group=document.createElement("div");group.className="queueTools";other.forEach(x=>group.append(x));details.append(group);tools.append(details);});}
     async function loadQueue(incoming){
       const q=incoming || await api("queue");text("#queueDbError",q.databaseError||"");
@@ -973,7 +995,7 @@
       put("#queueItems",q.items.map(j=>{
         const percent=j.size?Math.min(100,100*j.received/j.size):(j.state==="COMPLETED"?100:0);
         const paused=["PAUSED","RECOVERY","FAILED"].includes(j.state),terminal=["COMPLETED","CANCELLED"].includes(j.state);
-        return '<article class="queueCard" data-state="'+esc(j.state)+'"><div class="row"><div class="grow"><small>'+fileKind(j.name)+'</small><h3><span class="fileGlyph">'+fileGlyph(j.name)+'</span>'+esc(j.name)+'</h3><small>'+size(j.received)+' / '+size(j.size)+' · '+j.completedChunks+'/'+j.chunks+' khối · '+Object.keys(j.sources).length+' nguồn</small></div><span class="tag">'+esc(labels[j.state]||j.state)+'</span><b class="fileProgressLabel">'+esc(progressLabel(j,percent))+'</b></div><div class="queueProgress"><span style="width:'+percent+'%"></span></div><small>Khối đã nhận: '+percent.toFixed(1)+'% · '+size(j.bytesPerSecond)+'/s · '+(j.etaSeconds>=0?'Ước tính '+j.etaSeconds+' giây':'Chưa đủ dữ liệu ước tính')+' · '+esc(j.message)+'</small><div class="queueTools" data-id="'+esc(j.id)+'">'+
+        return '<article class="queueCard" data-state="'+esc(j.state)+'"><div class="row"><div class="grow"><small>'+fileKind(j.name)+'</small><h3><span class="fileGlyph">'+fileGlyph(j.name)+'</span>'+esc(j.name)+'</h3><small>'+size(j.received)+' / '+size(j.size)+' · '+j.completedChunks+'/'+j.chunks+' khối · '+Object.keys(j.sources).length+' nguồn</small></div><span class="tag">'+esc(labels[j.state]||j.state)+'</span><b class="fileProgressLabel">'+esc(progressLabel(j,percent))+'</b></div><div class="queueProgress"><span style="width:'+percent+'%"></span></div><small>Khối đã nhận: '+percent.toFixed(1)+'% · '+size(j.state==="DOWNLOADING" ? j.bytesPerSecond : 0)+'/s · '+(j.etaSeconds>=0?'Ước tính '+j.etaSeconds+' giây':'Chưa đủ dữ liệu ước tính')+' · '+esc(j.message)+'</small><div class="queueTools" data-id="'+esc(j.id)+'">'+
           (!terminal?'<button data-qact="'+(paused?'resume':'pause')+'">'+(paused?'Tiếp tục / thử lại':'Tạm dừng')+'</button><button data-qact="cancel">Hủy</button><button data-qact="top">Đưa lên đầu</button>':'<button data-qact="clear">Bỏ khỏi danh sách</button>')+
           '<label>Ưu tiên <select data-qfield="priority"><option value="0" '+(j.priority===0?'selected':'')+'>Cao</option><option value="1" '+(j.priority===1?'selected':'')+'>Bình thường</option><option value="2" '+(j.priority===2?'selected':'')+'>Thấp</option></select></label><label>Tác vụ lấy khối <select data-qfield="workers">'+[1,2,3,4].map(x=>'<option '+(x===j.workers?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Giới hạn KiB/s <input type="number" min="0" max="1048576" data-qfield="limitKiB" value="'+j.limitKiB+'"></label><button data-qact="configure">Lưu</button></div></article>';
       }).join("")||'<div class="empty">Chưa có tệp. Tìm nguồn hợp lệ và chọn một hoặc nhiều tệp để tải.</div>');
@@ -994,8 +1016,13 @@
       if(!response.ok)throw Error(await response.text());const href=URL.createObjectURL(await response.blob()),a=document.createElement("a");a.href=href;a.download="LAN-Transfer-history."+format;a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
     });
     document.addEventListener("click",e=>{
-      if(e.target.closest("#selectAllFiles"))document.querySelectorAll("[data-enqueue-select]").forEach(x=>x.checked=true);
-      if(e.target.closest("#enqueueSelected"))action(e.target,async()=>{const selected=[...document.querySelectorAll("[data-enqueue-select]:checked")];if(!selected.length)throw Error("Chọn ít nhất một tệp.");for(const x of selected)await enqueueFile(x.dataset.enqueueSelect);go(7);await loadQueue();});
+      if(e.target.closest("#selectAllFiles,#unmark")){
+        const on=!!e.target.closest("#selectAllFiles");
+        document.querySelectorAll("#catalog article:not([hidden]) [data-enqueue-select]").forEach(x=>{
+          x.checked=on;x.dispatchEvent(new Event("change",{bubbles:true}));
+        });
+      }
+      if(e.target.closest("#enqueueSelected"))action(e.target,async()=>{const selected=[...document.querySelectorAll("#catalog article:not([hidden]) [data-enqueue-select]:checked")];if(!selected.length)throw Error("Chọn ít nhất một tệp.");for(const x of selected)await enqueueFile(x.dataset.enqueueSelect);go(7);await loadQueue();});
       const save=e.target.closest("[data-saveas]");if(save)action(save,async()=>{const name=prompt("Tên tệp trong thư mục downloads (không nhập đường dẫn):");if(name){await enqueueFile(save.dataset.saveas,name);go(7);}});
       const bulk=e.target.closest("[data-queue-bulk]");
       if(bulk)action(bulk,async()=>{await api("queue/bulk",{action:bulk.dataset.queueBulk});await loadQueue();});

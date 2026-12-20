@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <actions>
-    <!-- Run and Debug inherit lan.port, lan.bind and lan.data from the selected Maven profile. -->
+    <!-- Run Project always opens the current shared Swing Launcher. Profiles never auto-start HTTP nodes. -->
     <action>
         <actionName>run</actionName>
         <packagings><packaging>jar</packaging></packagings>
@@ -10,9 +10,10 @@
         </goals>
         <properties>
             <exec.vmArgs></exec.vmArgs>
-            <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
-            <exec.appArgs>--port ${lan.port} --bind ${lan.bind} --data ${lan.data}</exec.appArgs>
-            <exec.mainClass>vn.doan.laptrinhmang.Main</exec.mainClass>
+            <exec.executable>powershell.exe</exec.executable>
+            <exec.args>-NoProfile -ExecutionPolicy Bypass -File "${project.basedir}/tools/portable-final/RUN.ps1" -Development -Action menu -DevRoot "${lan.launcher.root}" -JavaHome "${java.home}" -ClassPath "%classpath"</exec.args>
+            <exec.appArgs></exec.appArgs>
+            <exec.mainClass>vn.doan.laptrinhmang.DesktopMain</exec.mainClass>
         </properties>
     </action>
     <action>
@@ -24,9 +25,10 @@
         </goals>
         <properties>
             <exec.vmArgs>-agentlib:jdwp=transport=dt_socket,server=n,address=${jpda.address}</exec.vmArgs>
-            <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
-            <exec.appArgs>--port ${lan.port} --bind ${lan.bind} --data ${lan.data}</exec.appArgs>
-            <exec.mainClass>vn.doan.laptrinhmang.Main</exec.mainClass>
+            <exec.executable>powershell.exe</exec.executable>
+            <exec.args>-NoProfile -ExecutionPolicy Bypass -File "${project.basedir}/tools/portable-final/RUN.ps1" -Development -Action menu -DevRoot "${lan.launcher.root}" -JavaHome "${java.home}" -ClassPath "%classpath" -JvmArgs "${exec.vmArgs}"</exec.args>
+            <exec.appArgs></exec.appArgs>
+            <exec.mainClass>vn.doan.laptrinhmang.DesktopMain</exec.mainClass>
             <jpda.listen>true</jpda.listen>
         </properties>
     </action>

@@ -16,7 +16,7 @@ window.LanNetwork=(()=>{
   return peers.map((endpoint,i)=>{
    const row=rows.get(endpoint)||{},device=snapshot.devices?.find(d=>d.endpoint===endpoint);
    const trusted=device?(snapshot.pairing?.trustedIds||[]).includes(device.deviceId):null;
-   const last=recentStates.get(endpoint),error=last==="SOURCE_UNAVAILABLE"||["BACKOFF","AUTH_DENIED"].includes(row.state);
+   const last=recentStates.get(endpoint),error=last==="SOURCE_UNAVAILABLE"||["BACKOFF","AUTH_DENIED","FAILED"].includes(row.state);
    const freshness=device?device.status==="ONLINE"?"Vừa quan sát":device.status==="STALE"?"Quan sát đã cũ":"Hết hạn quan sát":"Chưa có quan sát UDP";
    const request=device?snapshot.pairing?.requests?.find(q=>q.device===device.deviceId):null;
    const trust=request?.state==="PENDING"?(snapshot.pairing?.automatic?"J-PAKE: chờ đối chiếu":"Ghép nối TLS: chờ đối chiếu"):request?.state==="REVOKED"?"Đã thu hồi":trusted===null?"Chưa gắn được định danh":trusted?"Đã tin cậy":"Chưa tin cậy";
@@ -38,9 +38,9 @@ window.LanNetwork=(()=>{
  function labSource(l,index){if(l.id==="rr")return index===2?1:0;if(l.id==="recovery")return [2,3,6].includes(index)?1:0;return index%(["rarest","adaptive"].includes(l.id)?3:2);}
  function labScene(){
   const l=lessons[lessonIndex],step=l.steps[stepIndex],palette=["#3982f6","#9865ee","#f39a37"],state=step.state;
-  return {mode:"lab",layout:["tcp","http","tls","mtls","jpake"].includes(l.id)?"sequence":l.id==="udp"?"discovery":l.id==="manifest"||l.id==="sha"?"pipeline":"scheduling",lessonId:l.id,step:stepIndex,steps:l.steps,detail:step.detail,title:l.title+" · "+l.english,sources:(["rarest","adaptive"].includes(l.id)?[0,1,2]:["tcp","http","tls","mtls","jpake","sha","manifest"].includes(l.id)?[0]:[0,1]).map((i)=>({name:"Thiết bị mẫu "+String.fromCharCode(65+i),endpoint:"lab:"+i,color:palette[i],trusted:["mtls","jpake"].includes(l.id)&&stepIndex===l.steps.length-1,status:"Mô phỏng · không phải thiết bị phát hiện thật",selected:i===labSource(l,stepIndex),error:l.id==="recovery"?(i===0&&stepIndex>=1||i===1&&[3,4,5].includes(stepIndex)):state==="ERROR"&&i===0})),
+  return {mode:"lab",phase:elapsed/duration(),layout:["tcp","http","tls","mtls","jpake"].includes(l.id)?"sequence":l.id==="udp"?"discovery":l.id==="manifest"||l.id==="sha"?"pipeline":"scheduling",lessonId:l.id,step:stepIndex,steps:l.steps,detail:step.detail,title:l.title+" · "+l.english,sources:(["rarest","adaptive"].includes(l.id)?[0,1,2]:["tcp","http","tls","mtls","jpake","sha","manifest"].includes(l.id)?[0]:[0,1]).map((i)=>({name:"Thiết bị mẫu "+String.fromCharCode(65+i),endpoint:"lab:"+i,color:palette[i],trusted:["mtls","jpake"].includes(l.id)&&stepIndex===l.steps.length-1,status:"Mô phỏng · không phải thiết bị phát hiện thật",selected:i===labSource(l,stepIndex),error:l.id==="recovery"?(i===0&&stepIndex>=1||i===1&&[3,4,5].includes(stepIndex)):state==="ERROR"&&i===0})),
    receiver:"Receiver mẫu R",endpoint:l.protocol+" · bước "+(stepIndex+1)+"/"+l.steps.length,state,progress:step.label,hash:state==="COMPLETED"||state==="VERIFIED"?"Xác minh trong kịch bản giáo dục":"Không phải kết quả kiểm thử thật",
-   disk:state==="RECOVERY"?"Ví dụ: phục hồi 3/8 từ đĩa":"Ổ đĩa minh họa",secure:["tls","mtls","jpake"].includes(l.id)&&stepIndex>=4,security:"MÔ PHỎNG KIẾN THỨC · không kết nối mạng",
+   disk:state==="RECOVERY"?"Ví dụ: phục hồi 20/32 từ đĩa":"Ổ đĩa minh họa",secure:["tls","mtls","jpake"].includes(l.id)&&stepIndex>=4,security:"MÔ PHỎNG KIẾN THỨC · không kết nối mạng",
    footer:"Không ghi SQLite/history/counter Live · "+l.protocol+" · "+(playing?"Đang chạy":"Tạm dừng")};
  }
  function detail(){
@@ -49,6 +49,7 @@ window.LanNetwork=(()=>{
   const j=job(),l=lessons[lessonIndex],step=l.steps[stepIndex];
   $n("#networkPage").dataset.mode=mode;
   $n("#nvScope").textContent=mode==="lab"?"Mô phỏng kiến thức: thông điệp giao thức minh họa, không phải gói tin bắt được hoặc phiên truyền thật.":"Chuyển động minh họa khối dữ liệu ở tầng ứng dụng, không biểu diễn từng gói tin TCP.";
+  if(mode==="lab")sync();
   $n("#nvBadge").textContent=mode==="lab"?"Mô phỏng kiến thức · Protocol Lab":"Trực tiếp · Live Network";
   $n("#nvLessonLabel").hidden=mode!=="lab";$n("#nvLabControls").hidden=mode!=="lab";$n("#nvSessionLabel").hidden=mode!=="live";$n("#nvPortsLabel").hidden=$n("#nvScan").hidden=mode!=="live";
   const explanation=mode==="lab"?step.detail:!snapshot?"Đang chờ snapshot có xác thực.":j?.state==="RECOVERY"?"Minh họa trạng thái đã phục hồi từ snapshot: chỉ dữ liệu đĩa đã xác minh, không tạo sự kiện mạng.":j?.state==="WAITING"?"Chờ nguồn đáp ứng. Các khối hợp lệ được bảo toàn; không có countdown retry nếu backend không công bố.":j?.state==="VERIFYING"?(j.pipeline?.phase==="SAVING"?"Backend đang lưu đầu ra; chưa xác nhận COMPLETED.":"Backend đang ghép và xác minh SHA-256 toàn tệp."):j?.state==="FAILED"?"Backend báo thất bại; đủ khối chưa đồng nghĩa có đầu ra hợp lệ. Xem nhật ký cục bộ để biết lỗi ghép, hash hoặc lưu.":j?.state==="COMPLETED"?"Đầu ra đã được backend xác minh; trạng thái hoàn tất không suy ra chỉ từ đủ số khối.":lastExplanation||"Yêu cầu, nhận body và xác minh là ba giai đoạn riêng; tiến độ luôn lấy từ snapshot.";
@@ -65,7 +66,7 @@ window.LanNetwork=(()=>{
   }
   const items=mode==="lab"?labTimeline:timeline;
   $n("#nvTimeline").innerHTML=items.slice(0,32).map(e=>"<li>"+esc(new Date(e.time).toLocaleTimeString())+" · "+esc(e.text)+"</li>").join("")||"<li>Chưa có sự kiện quan sát.</li>";
-  const bins=mode==="lab"?Array.from({length:8},(_,i)=>{
+  const bins=mode==="lab"?Array.from({length:l.id==="recovery"?32:8},(_,i)=>{
     let verified=0,restored=0,failed=0,active=0;
     if(l.id==="sha"){verified=stepIndex>=3&&i===0?1:0;failed=stepIndex===4&&i===1?1:0;}
     if(l.id==="rarest"){active=stepIndex>=1&&i===1?1:0;verified=stepIndex>=3&&i===1?1:0;}
@@ -73,13 +74,13 @@ window.LanNetwork=(()=>{
     if(l.id==="http")active=stepIndex===5&&i===0?1:0;
     if(l.id==="adaptive")active=stepIndex===2&&i===0?1:0;
     if(l.id==="recovery"){
-     verified=(stepIndex<4&&i<3)||stepIndex>=7?1:0;
-     restored=stepIndex>=5&&i<3?1:0;if(restored)verified=1;
+     verified=i<labCount()?1:0;
+     restored=i<diskCount()?1:0;if(restored)verified=1;
     }
     return {from:i,to:i+1,total:1,verified,restored,failed,active};
    }):(j?.chunkBins||[]);
-  $n("#nvChunks").innerHTML=bins.slice(0,256).map(b=>'<span class="'+(b.failed?"bad":b.restored?"disk":b.verified===b.total?"valid":b.active?"request":"")+'" title="'+b.from+"–"+(b.to-1)+" · xác minh "+b.verified+"/"+b.total+" · đĩa "+num(b.restored)+'"></span>').join("");
-  $n("#nvProgress").textContent=mode==="lab"?"Khối minh họa (fixture) up to 8":j?num(j.completedChunks)+"/"+j.chunks+" khối thật":"Chưa có phiên";
+  $n("#nvChunks").innerHTML=bins.slice(0,256).map(b=>'<span tabindex="0" class="'+(b.failed?"bad":b.restored?"disk":b.verified===b.total?"valid":b.active?"request":"")+'" title="'+b.from+"–"+(b.to-1)+" · xác minh "+b.verified+"/"+b.total+" · đĩa "+num(b.restored)+'"></span>').join("");
+  $n("#nvProgress").textContent=mode==="lab"?l.id==="recovery"?labCount()+"/32 · từ đĩa "+diskCount():"Khối minh họa":j?num(j.completedChunks)+"/"+j.chunks+" khối thật":"Chưa có phiên";
   const all=sources(j);$n("#nvSourcesPage").textContent=mode==="live"?"Nguồn "+(sourcePage+1)+"/"+Math.max(1,Math.ceil(all.length/4)):"Nguồn mẫu";
   $n("#nvSourcesPrev").disabled=mode==="lab"||sourcePage===0;$n("#nvSourcesNext").disabled=mode==="lab"||(sourcePage+1)*4>=all.length;
   $n("#nvAccessible").textContent=mode==="lab"?l.title+" · "+step.label+" · Mô phỏng kiến thức":all.slice(sourcePage*4,sourcePage*4+4).map(s=>s.name+": "+s.status+"; "+s.freshness).join(" | ")||"Chưa có thiết bị quan sát.";
@@ -124,7 +125,7 @@ window.LanNetwork=(()=>{
    case "CHUNK_VERIFIED":counters.verifiedEvents++;if(animate)engine.verified(p.source,p.chunk);lastExplanation="Khối "+p.chunk+" đã xác minh và commit checkpoint.";break;
    case "CHUNK_REJECTED":counters.rejectedEvents++;lastExplanation="Khối "+p.chunk+" bị loại do kiểm tra, không cộng hợp lệ.";if(animate)engine.reject(p.source,p.chunk);break;
    case "SOURCE_UNAVAILABLE":recentStates.set(p.source,e.type);lastExplanation="Request lỗi: "+p.reasonCategory+"; không kết luận thiết bị đã tắt.";if(animate)engine.reject(p.source,p.chunk);break;
-   case "SOURCE_RECOVERED":recentStates.set(p.source,"SOURCE_RECOVERED");if(animate)engine.emit("body",p.source,p.chunk,"Kết nối lại");lastExplanation="Nguồn có khối hợp lệ sau lỗi đã quan sát: "+p.source;break;
+   case "SOURCE_RECOVERED":recentStates.set(p.source,"SOURCE_RECOVERED");lastExplanation="Nguồn có khối hợp lệ sau lỗi đã quan sát: "+p.source;break;
    case "SCHEDULING_DECISION":selectedSources.set(p.source,Date.now()+1500);lastExplanation=p.selectionReason||"Backend chưa công bố lý do lựa chọn.";break;
    case "FAILOVER_ATTEMPT":lastExplanation="Backend thử chuyển nguồn cho khối "+p.chunk+"; đợi kết quả xác minh.";if(animate)engine.emit("request",p.source,p.chunk);break;
    case "RETRY":lastExplanation="Yêu cầu lại khối "+p.chunk+" theo counter backend.";break;
@@ -141,16 +142,34 @@ window.LanNetwork=(()=>{
   engine.clear();
   stepIndex=Math.max(0,Math.min(lessons[lessonIndex].steps.length-1,index));elapsed=0;
   const l=lessons[lessonIndex],s=l.steps[stepIndex];push(l.title+" · "+s.label,Date.now(),true);
-  render();if(emit&&s.message!==false){if(l.id==="udp"&&stepIndex===0)engine.wave();if(l.id==="recovery"){
-    if(stepIndex===0){engine.emit("body","lab:0",0,s.label);engine.emit("body","lab:1",1,s.label);}
-    else if([1,3].includes(stepIndex))engine.emit("error","lab:"+labSource(l,stepIndex),stepIndex,s.label);
-    else if([2,6].includes(stepIndex))engine.emit("body","lab:1",stepIndex,s.label);
-    else if(stepIndex===5)engine.emit("disk",null,null,s.label);
-   }else engine.emit(s.direction==="disk"?"disk":s.direction==="reverse"?"request":s.state==="REJECTED"?"error":"body","lab:"+labSource(l,stepIndex),stepIndex,s.label);}
+  detail();sync();engine.setScene(labScene());if(!playing)engine.freeze();
  }
- engine.onTick=dt=>{if(mode!=="lab"||!playing)return;elapsed+=dt*num($n("#nvSpeed").value);if(elapsed>=2600){if(stepIndex<lessons[lessonIndex].steps.length-1)labStep(stepIndex+1);else{playing=false;engine.playing=false;render();}}};
- function play(){playing=true;engine.playing=true;engine.resume();engine.wake();}
- function pause(){playing=false;engine.playing=false;engine.freeze();}
+ const duration=()=>lessons[lessonIndex].id==="recovery"?4250:2600;
+ const labCount=()=>[0,12,12,20,20,20,20,32][stepIndex]+(stepIndex===0?2*Math.floor(6*elapsed/duration()):Math.floor(([0,0,8,0,0,0,12,0][stepIndex]||0)*elapsed/duration()));
+ const diskCount=()=>stepIndex===5?Math.floor(20*elapsed/duration()):stepIndex>5?20:0;
+ const scrub=document.createElement("input");
+ scrub.type="range";scrub.id="labTime";scrub.setAttribute("aria-label","Thời gian toàn bài");scrub.min=0;
+ $n("#nvLessonProgress").append(scrub);
+ function sync(){
+  scrub.max=duration()*lessons[lessonIndex].steps.length-1;
+  scrub.value=duration()*stepIndex+elapsed;
+  $n("#nvStepText").textContent=(stepIndex+1)+"/"+lessons[lessonIndex].steps.length+" · "+(+scrub.value/1000).toFixed(1)+" s";
+ }
+ scrub.oninput=()=>{const ms=+scrub.value;pause();labStep(Math.floor(ms/duration()));elapsed=ms%duration();engine.setScene(labScene());detail();sync();};
+ engine.onTick=dt=>{
+  if(mode!=="lab"||!playing)return;
+  const before=labCount()+diskCount();
+  elapsed+=dt*num($n("#nvSpeed").value);
+  if(elapsed>=duration()){
+   if(stepIndex<lessons[lessonIndex].steps.length-1){const rest=elapsed-duration();labStep(stepIndex+1);elapsed=rest;}
+   else{elapsed=duration()-1;playing=false;engine.playing=false;engine.scene=labScene();}
+  }
+  engine.scene.phase=elapsed/duration();
+  if(lessons[lessonIndex].id==="recovery"&&before!==labCount()+diskCount())detail();
+  sync();
+ };
+ function play(){if(elapsed>=duration()-1&&stepIndex===lessons[lessonIndex].steps.length-1)labStep(0);playing=true;engine.scene=labScene();engine.playing=true;engine.resume();engine.wake();}
+ function pause(){playing=false;engine.playing=false;if(mode==="lab")engine.scene=labScene();engine.freeze();}
  $n("#nvScan").onclick=e=>{if(mode!=="live")return;action(e.target,async()=>{await api("devices/refresh",{ports:$n("#nvPorts").value});});};
  $n("#nvMode").onchange=e=>{pause();engine.clear();mode=e.target.value;LanReplay.activate(mode==="replay"&&isShown());engine.setVisible(mode!=="replay"&&isShown());detail();render();if(mode==="lab")labStep(stepIndex,false);};
  $n("#nvLesson").innerHTML=lessons.map((l,i)=>'<option value="'+i+'">'+esc(l.title+" · "+l.english)+'</option>').join("");
@@ -160,16 +179,29 @@ window.LanNetwork=(()=>{
  $n("#nvPlay").onclick=play;$n("#nvPause").onclick=pause;
  $n("#nvNext").onclick=()=>{pause();labStep(stepIndex+1);};$n("#nvPrev").onclick=()=>{pause();labStep(stepIndex-1);};$n("#nvReset").onclick=()=>{pause();engine.clear();labStep(0);};
  $n("#nvStepSeek").oninput=e=>{pause();labStep(num(e.target.value));};
- $n("#nvSpeed").onchange=()=>{elapsed=0;};$n("#nvExplainToggle").onchange=render;
+ $n("#nvSpeed").add(new Option("1.5×","1.5"),3);$n("#nvExplainToggle").onchange=render;
  $n("#nvSourcesPrev").onclick=()=>{sourcePage--;engine.clear();render();};$n("#nvSourcesNext").onclick=()=>{sourcePage++;engine.clear();render();};
- addEventListener("keydown",e=>{if(!active||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.code==="Space"){e.preventDefault();if(mode==="lab")(playing?pause:play)();else if(mode==="replay")LanReplay.toggle();}if(mode==="lab"&&["ArrowRight","ArrowLeft"].includes(e.code)){e.preventDefault();pause();labStep(stepIndex+(e.code==="ArrowRight"?1:-1));}if(e.code==="KeyF")$n("#nvPresentation").click();});
+ addEventListener("keydown",e=>{if(!active||/BUTTON|INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.code==="Space"){e.preventDefault();if(mode==="lab")(playing?pause:play)();else if(mode==="replay")LanReplay.toggle();}if(mode==="lab"&&["ArrowRight","ArrowLeft"].includes(e.code)){e.preventDefault();pause();labStep(stepIndex+(e.code==="ArrowRight"?1:-1));}if(e.code==="KeyH"&&document.body.classList.contains("networkShow"))$n("#networkPage").classList.toggle("hidePanels");if(e.code==="Home"&&mode==="lab"){e.preventDefault();pause();labStep(0);}if(e.code==="Escape"&&document.body.classList.contains("networkShow")&&!document.fullscreenElement)$n("#nvPresentation").click();if(e.code==="KeyF")$n("#nvPresentation").click();});
  $n("#nvPresentation").ondblclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.();};
- $n("#nvPresentation").onclick=()=>{document.body.classList.toggle("networkShow");$n("#nvPresentation").textContent=document.body.classList.contains("networkShow")?"Thu gọn":"Phóng rộng";if(mode==="replay")LanReplay.render();else engine.draw(performance.now());};
- function navigate(n){active=n===10;if(!active){clearTimeout(renderTimer);renderTimer=0;pause();document.body.classList.remove("networkShow");$n("#nvPresentation").textContent="Phóng rộng";}engine.setVisible(mode!=="replay"&&isShown());LanReplay.activate(mode==="replay"&&isShown());if(active)render();}
+ const full=document.createElement("button");full.title="H để ẩn/hiện bảng điều khiển khi phóng rộng";full.textContent="Toàn màn hình";full.id="labFull";
+ $n("#nvPresentation").after(full);
+ full.onclick=()=>{if(document.fullscreenElement)return document.exitFullscreen();if(!document.body.classList.contains("networkShow"))$n("#nvPresentation").click();document.documentElement.requestFullscreen?.().catch(()=>notice("Dùng F11"));};
+ document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("networkShow"))$n("#nvPresentation").click();});
+ $n("#nvChunks").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();e.target.click();}};
+ $n("#nvChunks").onclick=e=>{if(e.target.title)$n("#nvProgress").textContent="Khối "+e.target.title;};
+ $n("#nvPresentation").onclick=()=>{document.body.classList.toggle("networkShow");$n("#networkPage").classList.remove("hidePanels");$n("#nvPresentation").textContent=document.body.classList.contains("networkShow")?"Thu gọn":"Phóng rộng";if(mode==="replay")LanReplay.render();else engine.draw(performance.now());};
+ $n("#finishedHistory").parentElement.querySelector('[data-go="10"]').addEventListener("click",()=>{
+  const id=$n("#liveJob").value;
+  if(id&&snapshot?.jobs.some(j=>j.id===id)){
+   selected=id;engine.clear();sourcePage=0;$n("#nvSession").value=id;
+   $n("#nvMode").value="live";$n("#nvMode").dispatchEvent(new Event("change"));
+  }
+ });
+ function navigate(n){active=n===10;if(active&&mode==="live")LanReplay.refresh().catch(()=>{});if(!active){$n("#networkPage").classList.remove("hidePanels");clearTimeout(renderTimer);renderTimer=0;pause();document.body.classList.remove("networkShow");$n("#nvPresentation").textContent="Phóng rộng";}engine.setVisible(mode!=="replay"&&isShown());LanReplay.activate(mode==="replay"&&isShown());if(active)render();}
  function visibility(){if(document.hidden){clearTimeout(renderTimer);renderTimer=0;pause();engine.setVisible(false);LanReplay.activate(false);}else{engine.setVisible(active&&mode!=="replay");LanReplay.activate(active&&mode==="replay");render();}}
  document.addEventListener("visibilitychange",visibility);
  const themeObserver=new MutationObserver(()=>{if(active){if(mode==="replay")LanReplay.render();else engine.draw(performance.now());}});themeObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
  function preference(){if(reduced.matches){$n("#nvMotion").value="reduced";engine.setMotion("reduced");}}reduced.addEventListener("change",preference);preference();
  addEventListener("pagehide",()=>{clearTimeout(renderTimer);pause();engine.setVisible(false);LanReplay.activate(false);document.removeEventListener("visibilitychange",visibility);reduced.removeEventListener("change",preference);themeObserver.disconnect();},{once:true});
- return {snapshot:snapshotChanged,event,navigate,stats:()=>({...engine.stats(),mode,lesson:lessons[lessonIndex].id,step:stepIndex,playing,timeline:timeline.length,seen:seen.size,...counters}),lessons:()=>lessons.map(l=>({id:l.id,steps:l.steps.length})),selected:()=>selected};
+ return {snapshot:snapshotChanged,event,navigate,stats:()=>({...engine.stats(),mode,lesson:lessons[lessonIndex].id,step:stepIndex,playing,elapsed,timeline:timeline.length,seen:seen.size,...counters}),lessons:()=>lessons.map(l=>({id:l.id,steps:l.steps.length})),selected:()=>selected};
 })();

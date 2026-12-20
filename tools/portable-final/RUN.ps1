@@ -1,10 +1,14 @@
 ﻿param(
     [Parameter(Mandatory=$true)][ValidateSet('menu','start','stop','stop-all','check','ip','learn','status','downloads')][string]$Action,
-    [string]$Role = ''
+    [string]$Role = '',
+    [switch]$Development,
+    [string]$JavaHome = '',
+    [string]$ClassPath = '',
+    [string]$DevRoot = '',
+    [string]$JvmArgs = ''
 )
 $ErrorActionPreference = 'Stop'
-try {
-    $original = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')).TrimEnd('\')
+function Resolve-LanTransferRunRoot([string]$original) {
     $runRoot = $original
     if ($original -match '[^\x00-\x7F]') {
         # A junction supplies an ASCII image path for JVM DLL loading; it copies no data.
@@ -44,16 +48,50 @@ try {
                 break
             } catch { $alias = $null }
         }
-        if (!$alias) { throw 'Khong tao duoc alias runtime. Hay giai nen vao thu muc ca nhan co ten khong dau.' }
+        if (!$alias) { throw 'Khong tao duoc alias runtime an toan. Kiem tra quyen ghi thu muc tam va tinh day du cua bo chay; khong can doi ten thu muc.' }
         $runRoot = $alias
     }
+    return $runRoot
+}
+try {
+    $original = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')).TrimEnd('\')
+    if ($Development) { $OutputEncoding = [Text.UTF8Encoding]::new($false); [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) }
+    if ($Development) { $original = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')).TrimEnd('\') }
+    $runRoot = Resolve-LanTransferRunRoot $original
     Push-Location -LiteralPath $runRoot
     try {
         [Environment]::CurrentDirectory = $runRoot
-        $java = Join-Path $runRoot 'runtime\bin\java.exe'
-        if (!(Test-Path -LiteralPath $java)) { throw 'Hay giai nen toan bo ZIP, giu nguyen thu muc runtime.' }
-        $javaArgs = @('-Dstdout.encoding=UTF-8','-Dstderr.encoding=UTF-8','-jar','app/launcher.jar',$Action)
-        if ($Role) { $javaArgs += $Role }
+        if ($Development) {
+            if (!$JavaHome -or !$ClassPath) { throw 'Run Project can JDK va classpath tu Maven.' }
+            $jdkRoot = Resolve-LanTransferRunRoot ([IO.Path]::GetFullPath($JavaHome).TrimEnd('\'))
+            $java = Join-Path $jdkRoot 'bin\java.exe'
+            if (!(Test-Path -LiteralPath $java)) { throw 'Khong tim thay java.exe cua JDK NetBeans.' }
+            $cp = $ClassPath.Replace('\','/')
+            $projectPrefix = $original.Replace('\','/')
+            $replacement = $runRoot.Replace('\','/')
+            $cp = [regex]::Replace($cp, [regex]::Escape($projectPrefix) + '(?=/|;|$)', [Text.RegularExpressions.MatchEvaluator]{ param($m) $replacement }, [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+            $entries = @($cp -split ';' | ForEach-Object {
+                if ($_ -match '[^\x00-\x7F]') {
+                    $parent = Split-Path -Parent $_
+                    $leaf = Split-Path -Leaf $_
+                    Join-Path (Resolve-LanTransferRunRoot ([IO.Path]::GetFullPath($parent))) $leaf
+                } else { $_ }
+            })
+            $bootstrapStart = ([DateTimeOffset]([Diagnostics.Process]::GetCurrentProcess().StartTime)).ToUnixTimeMilliseconds()
+            $javaArgs = @('-Dstdout.encoding=UTF-8','-Dstderr.encoding=UTF-8',('-Dlan.transfer.bootstrap.pid=' + $PID),('-Dlan.transfer.bootstrap.start=' + $bootstrapStart))
+            if ($JvmArgs) { $javaArgs += @($JvmArgs -split '\s+' | Where-Object { $_ }) }
+            if ($DevRoot) {
+                [IO.Directory]::CreateDirectory($DevRoot) | Out-Null
+                $javaArgs += '-Dlan.transfer.dev.root=' + (Resolve-LanTransferRunRoot ([IO.Path]::GetFullPath($DevRoot)))
+            }
+            $javaArgs += @('-Dlan.transfer.dev.bind=127.0.0.1','-classpath',($entries -join ';'),'vn.doan.laptrinhmang.DesktopMain')
+            if ($Action -ne 'menu') { $javaArgs += $Action; if ($Role) { $javaArgs += $Role } }
+        } else {
+            $java = Join-Path $runRoot 'runtime\bin\java.exe'
+            if (!(Test-Path -LiteralPath $java)) { throw 'Hay giai nen toan bo ZIP, giu nguyen thu muc runtime.' }
+            $javaArgs = @('-Dstdout.encoding=UTF-8','-Dstderr.encoding=UTF-8','-jar','app/launcher.jar',$Action)
+            if ($Role) { $javaArgs += $Role }
+        }
         & $java @javaArgs
         $result = $LASTEXITCODE
     } finally { Pop-Location }

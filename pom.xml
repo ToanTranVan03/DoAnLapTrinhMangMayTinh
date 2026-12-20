@@ -11,14 +11,15 @@
         <maven.compiler.release>21</maven.compiler.release>
         <skipTests>false</skipTests>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <exec.mainClass>vn.doan.laptrinhmang.Main</exec.mainClass>
+        <exec.mainClass>vn.doan.laptrinhmang.DesktopMain</exec.mainClass>
         <exec.vmArgs></exec.vmArgs>
+        <lan.launcher.root>${project.build.directory}/desktop</lan.launcher.root>
         <lan.port>8080</lan.port>
         <lan.data>data</lan.data>
         <lan.bind>127.0.0.1</lan.bind>
-        <exec.appArgs>--port ${lan.port} --bind ${lan.bind} --data ${lan.data}</exec.appArgs>
-        <exec.executable>${java.home}/bin/java</exec.executable>
-        <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
+        <exec.appArgs></exec.appArgs>
+        <exec.executable>powershell.exe</exec.executable>
+        <exec.args>-NoProfile -ExecutionPolicy Bypass -File "${project.basedir}/tools/portable-final/RUN.ps1" -Development -Action menu -DevRoot "${lan.launcher.root}" -JavaHome "${java.home}" -ClassPath "%classpath"</exec.args>
     </properties>
     <profiles>
         <profile>
@@ -175,6 +176,8 @@
 <execution><id>ck064-replay-identity-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.ReplayIdentityTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
 <execution><id>ck073-portable-path-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.PortablePathTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
 <execution><id>ck06-final-connection-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.RecorderConnectionTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+<execution><id>ck0736-gateway-metadata-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.GatewayMetadataTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+<execution><id>desktop-entry-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.DesktopEntryPointTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
 </executions>
             </plugin>
             <plugin>

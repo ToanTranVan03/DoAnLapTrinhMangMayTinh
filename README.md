@@ -1,47 +1,32 @@
 # LAN Transfer Pro – Nhóm 6 – HUTECH
 
-Hệ thống truyền tệp phân tán đa nguồn trong mạng LAN, có khả năng tiếp tục khi nguồn hoặc máy nhận mất kết nối. Dự án môn Lập trình mạng máy tính. Nhánh phát triển: **feature/final-project**; bản giữa kỳ được giữ trên main và tag `midterm-group6-v1`.
+Hệ thống truyền tệp phân tán đa nguồn trong mạng LAN, tiếp tục tải khi nguồn hoặc máy nhận mất kết nối. Nhánh phát triển: **feature/final-project**. `main` và tag `midterm-group6-v1` giữ phiên bản giữa kỳ.
 
-CK01–CK06 đã hoàn thành. CK07.1–CK07.2 hoàn thành trong phạm vi một laptop; CK07.3 đã có Portable được kiểm thử từ ZIP. **CK07.4 còn chờ LAN vật lý, NetBeans F6 GUI, Wireshark và quan sát trực tiếp launcher/FileDialog. CK08 chưa triển khai.**
-
-## Kiến trúc
-
-```mermaid
-flowchart LR
- A[Node A] -->|HTTPS / mTLS: manifest, bitmap, chunk| R[Node R]
- B[Node B] -->|HTTPS / mTLS: chunk đa nguồn| R
- A <-.->|UDP Discovery| R
- B <-.->|UDP Discovery| R
- R --> C[Checkpoint và tệp nhận]
- R --> DB[(SQLite: queue, history, replay)]
- UI[Web quản trị cục bộ] <-->|API có token và SSE| G[LocalAdminGateway]
- G <--> R
- R --> V[Live Network / Protocol Lab / Guided Demo]
-```
-
-Mỗi node có thể gửi và nhận. A/B/R là vai trò demo; mỗi kho dữ liệu có định danh và khóa riêng. Phát hiện thiết bị không đồng nghĩa cấp quyền truy cập.
-
-## Chức năng và giao thức
-
-- UDP Discovery và danh bạ thiết bị; deviceId bền, instanceId thay mỗi lần chạy.
-- TCP và bắt tay ba bước; HTTP Request/Response cho học tập cô lập. Chế độ bảo mật dùng HTTPS/TLS 1.3, mTLS, ghép nối J-PAKE qua Bouncy Castle, ghim danh tính khóa và thu hồi tin cậy. Không tự hạ xuống HTTP.
-- Manifest, Availability Bitmap, chia khối, đa luồng/đa nguồn, SHA-256 từng khối và toàn tệp. Round-robin, Rarest-first, Adaptive/EWMA, giới hạn băng thông, retry/failover, WAITING, checkpoint và recovery.
-- SQLite queue/history, hàng đợi nhiều tệp, mở thư mục tệp hoàn tất; chọn tệp Windows hoặc nhập đường dẫn, giữ nguồn tại vị trí gốc.
-- Dashboard/SSE có xác thực, Live Network Animation, 12 Protocol Lab, Recording opt-in, Session Replay chỉ đọc, Guided Demo 20 chương và Presentation Mode sáng/tối.
-
-Live và Replay chỉ dùng dữ liệu thực; kiến thức mô phỏng có nhãn riêng. Chunk ứng dụng khác packet TCP. Mọi giao thức giữa kỳ và khả năng thực nghiệm Wireshark được kế thừa.
-
-## Build bằng Java 21 và Maven
-
-Cài **JDK 21** đầy đủ, đặt `JAVA_HOME`, đưa Maven lên PATH. Maven tải BC/SQLite từ dependency trong pom.xml ở lần build đầu. Frontend không cần npm hoặc CDN.
+## Clone và build
 
 ```powershell
+git clone --branch feature/final-project --single-branch https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh.git
+cd DoAnLapTrinhMangMayTinh
 mvn clean package
 ```
 
-Maven chạy các lớp kiểm thử main với assertions tùy chỉnh; không dùng dòng Surefire `Tests run: 0` làm tổng. Mốc CK07.3 đạt **653 assertions**. Java build không phụ thuộc Python, .build, runtime Portable hoặc dữ liệu riêng. NetBeans mở Maven project tại thư mục clone, chọn JDK21, UTF-8; xem [hướng dẫn NetBeans](CUOI_KY/CK06_FINAL/HUONG_DAN_NETBEANS.md).
+Cần **JDK 21+ đầy đủ** (đã kiểm thử với JDK21; NetBeans22/JDK22 có kiểm thử CLI), Maven và Windows để chạy Launcher. Đặt `JAVA_HOME` trỏ tới JDK. Maven tải Bouncy Castle và SQLite từ dependency trong [pom.xml](pom.xml); không cần sao chép `.build`, target, runtime, database hoặc khóa từ máy khác. Frontend sử dụng tài nguyên nội bộ, không cần npm/CDN. Build đầu cần truy cập kho Maven; sau khi dependency đã có có thể dùng `mvn -o package`.
 
-Chọn RunSourceA / RunSourceB / RunReceiverR rồi F6 theo cấu hình có sẵn. Các profile F6 hiện hành phục vụ chế độ HTTP học tập; không gọi đó là thử mTLS. Muốn chạy bảo mật từ terminal, mở một terminal riêng cho từng dòng:
+Suite dùng lớp Java có assertions tự đếm, không lấy `Surefire Tests run: 0` làm tổng. Mốc RECOVERY-FINAL đạt **681 assertions Java**, cộng kiểm tra ổ đĩa/Engine riêng. Có thể dùng `powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test`; danh sách lớp Java đã đồng bộ với Maven.
+
+## Mở NetBeans và chạy F6
+
+1. File → Open Project → chọn thư mục clone chứa `pom.xml`.
+2. Chọn JDK đầy đủ trong Project Properties → Build → Compile; dùng UTF-8.
+3. Clean and Build, chọn cấu hình **RunDefault**, nhấn F6.
+4. F6 mở Launcher Swing qua [DesktopMain.java](src/main/java/vn/doan/laptrinhmang/DesktopMain.java) và bootstrap [RUN.ps1](tools/portable-final/RUN.ps1). Launcher được biên dịch từ [Launcher.java](tools/portable-final/Launcher.java), không cần Portable/JAR cũ.
+5. Chọn Loopback khi thử một laptop, khởi động A/B/R rồi bấm **Mở quản trị**. Đóng Run/F6 không được làm phát sinh node ngoài cơ chế quản lý của Launcher.
+
+Xem [hướng dẫn F6 và tái tạo project](docs/HUONG_DAN_NETBEANS_HIEN_HANH.md). RunSourceA/RunSourceB/RunReceiverR là cấu hình tương thích cũ, không dùng tên có khoảng trắng. Người dùng đã báo mở F6 và A/B/R thành công; không coi báo cáo đó là quan sát GUI tự động của bộ kiểm thử.
+
+## Chạy backend bằng terminal
+
+Mỗi dòng chạy trong một terminal riêng, từ thư mục project đã build:
 
 ```powershell
 java -jar target/lan-transfer.jar --auto-secure true --bind 0.0.0.0 --port 8081 --data data-A
@@ -49,43 +34,42 @@ java -jar target/lan-transfer.jar --auto-secure true --bind 0.0.0.0 --port 8082 
 java -jar target/lan-transfer.jar --auto-secure true --bind 0.0.0.0 --port 8083 --data data-R
 ```
 
-| Vai trò | Quản trị tại máy đó | Peer HTTPS/mTLS và UDP | Ghép nối |
-|---|---|---:|---:|
+| Vai trò | Web quản trị cục bộ | Peer HTTPS/mTLS, UDP | Ghép nối |
+|---|---|---|---|
 | A | http://localhost:8081 |18081|28081|
 | B | http://localhost:8082 |18082|28082|
 | R | http://localhost:8083 |18083|28083|
 
-Chỉ dùng LAN riêng tin cậy. Trên R, nguồn từ máy khác có dạng `https://<IPv4-máy-nguồn>:18081`. Không công khai cổng quản trị hoặc tắt Firewall. [Hướng dẫn một, hai, ba laptop](CUOI_KY/CK07_FINAL/TRIEN_KHAI.md).
+`localhost` luôn là máy đang thao tác. Nguồn trên laptop khác có dạng `https://<IPv4-LAN>:18081`. Quản trị vẫn giới hạn trên máy cục bộ; không mở quản trị ra Internet hoặc tắt Firewall. Mỗi thư mục dữ liệu tự sinh danh tính và khóa riêng; không dùng chung khóa giữa các máy. HTTP học tập được bật chủ động trong Launcher để dùng dữ liệu mẫu cô lập; chế độ bảo mật không tự hạ cấp HTTP.
 
-## Tái tạo Portable Windows x64
+## Kiến trúc và chức năng
 
-Repository cung cấp source launcher và công cụ đóng gói, **không chứa ZIP/runtime/dữ liệu người dùng**. Cần JDK21, Python3 và một archive Temurin21 Windows x64 sạch đã đối chiếu checksum nhà cung cấp. Không cần ZIP Portable cũ. Thực hiện trên Windows:
-
-```powershell
-mvn clean package
-python scripts/ck073_package.py --runtime-archive "C:\thu-muc-runtime\Temurin21-Windows-x64-JRE.zip"
+```mermaid
+flowchart LR
+ A[Node A] -->|HTTPS / mTLS: manifest, bitmap, chunk| R[Node R]
+ B[Node B] -->|Chunk đa nguồn| R
+ A <-.->|UDP Discovery| R
+ B <-.->|UDP Discovery| R
+ UI[Web quản trị cục bộ] <-->|API token / SSE| G[LocalAdminGateway]
+ G <--> R
+ R --> DB[(SQLite queue / history / replay)]
+ R --> C[Checkpoint và tệp nhận]
 ```
 
-Thay đường dẫn mẫu bằng archive của bạn. Script từ chối ghi đè ZIP hiện có. `--stage-only` chỉ chuẩn bị/kiểm tra bộ chạy, không tạo ZIP. Thành phẩm mới mặc định ở CUOI_KY/RELEASE; runtime/legal và giấy phép dependency được giữ. Không yêu cầu Maven/NetBeans/Java riêng trên máy nhận Portable. [Chi tiết tái tạo](CUOI_KY/CK07_FINAL/TAI_TAO.md).
+- Backend: TCP, UDP Discovery, HTTP Request/Response, HTTPS/TLS1.3/mTLS; ghép nối J-PAKE bằng Bouncy Castle, danh tính bền vững, danh bạ LAN, thiết bị tin cậy và thu hồi quyền tại backend.
+- Truyền tệp: chia khối, đa luồng/đa nguồn, Manifest/Availability Bitmap, Round-robin, Rarest-first, Adaptive, retry/failover, WAITING, checkpoint/recovery và SHA-256 từng khối/toàn tệp.
+- 11 trang Web: Tổng quan, Truyền tệp, Hàng đợi, Lịch sử, Chia sẻ, Thiết bị LAN, Nguồn LAN, Hiệu năng, Nhật ký, Mô phỏng mạng, Cài đặt.
+- Live Network từ dữ liệu thật; 12 Protocol Lab/67 bước; Recording opt-in, SQLite Session Replay, Guided Demo20 chương, fullscreen và sáng/tối. Mô phỏng kiến thức có nhãn riêng; chunk ứng dụng khác packet TCP. Wireshark được dùng riêng để phân tích gói tin thật.
+- Launcher Swing: A/B/R, chọn card mạng/loopback, quản lý tiến trình và xung đột cổng, thư mục nhận, hướng dẫn offline, bootstrap đường dẫn Unicode/khoảng trắng.
 
-## Kiểm thử và kết quả
+## Kiểm thử và giới hạn
 
-| Nhóm | Kết quả đã ghi nhận | Phạm vi |
-|---|---|---|
-| CK07.1 | 20/20 chọn phiên UI; soak 1.801,815s, 88 phiên hash đúng; 25 tình huống sự cố | Một laptop, có log FAIL/INTERRUPTED lịch sử |
-| CK07.2 | 105 benchmark thuật toán; 23 lượt tải JVM; 12 kiểm tra bảo mật; 282 assertions chọn lọc | HTTP loopback, nguồn Python trong benchmark; tải JVM thật riêng |
-| CK07.3 | 653 assertions; ZIP cuối 29 kiểm tra tích hợp +18 runtime/entrypoint; 168 assertions lặp trên JRE phân phối | Ba JVM và các bản giải nén sạch trên một laptop |
-| Portable 128MiB | 128/128 khối, phục hồi14 khối, nguồn A6/B122, SHA-256 A/B/R khớp | HTTPS/mTLS loopback, chưa LAN vật lý |
+RECOVERY-FINAL có Web352/352, Launcher74 checks, Unicode7/7, Replay32MiB/20.000frame, truyền16/128/256MiB với hash A/B/R, soak1.802,728s/576mẫu không lỗi JavaScript. Đây là nhiều JVM trên một laptop; không thay thế nghiệm thu LAN vật lý hoặc thao tác NetBeans GUI. Bản sửa sau cứu hộ gồm Replay nguyên khối TLS bị timeout và nhật ký mất vị trí cuộn.
 
-Không cộng assertions, test case, cặp benchmark và số phiên thành một chỉ số. CK05/CK07.2 không chứng minh Adaptive luôn nhanh nhất. Recording CK06-FINAL có dữ liệu lịch sử riêng; không trộn với phép đo thời gian CK07.2. [Kết quả và giới hạn](CUOI_KY/CK07_FINAL/KIEM_THU.md).
+Kiểm tra source tree mới bằng `python scripts/verify_source_tree.py --mode full --base 30220` sau Maven build. Cần Python3.12+, Node.js và Chrome; dependency QA trong [requirements-ck07.txt](scripts/requirements-ck07.txt). Script tạo dữ liệu/cổng riêng dưới target, không dùng dữ liệu demo. `--mode smoke` dùng cho clone sau push. Bộ kiểm tra component Swing không phải native GUI acceptance. Những script CK cũ giữ nguồn tái tạo lịch sử; các bước làm báo cáo hoặc phân tích evidence cũ có thể cần dữ liệu local đã ghi rõ trong script, không phải dependency của ứng dụng.
 
-Harness mở rộng dùng Python và Chrome; Node cần cho regression chọn phiên bằng mock. Cài tùy chọn bằng `python -m pip install -r scripts/requirements-ck07.txt`; trong PowerShell đặt `$env:PYTHONUTF8="1"` trước khi chạy harness. Xem [tái tạo kiểm thử](CUOI_KY/CK07_FINAL/TAI_TAO.md) trước khi chạy soak/benchmark vì có chi phí thời gian và dung lượng. Không có lệnh tự quay video trong luồng kiểm thử CK07.
+Benchmark CK05 là HTTP loopback với nguồn Python; benchmark RECOVERY-FINAL dùng Java A/B/R HTTPS/mTLS loopback,64MiB,20cặp/nhóm+warm-up. Recording median chênh theo cặp khoảng+7,4%, biến thiên lớn; mở Replay trong lúc tải có chi phí. Không đại diện LAN vật lý, không khẳng định Adaptive luôn nhanh nhất hoặc zero overhead.
 
-## Cấu trúc và giới hạn
+GitHub lưu source/cấu hình/test, không lưu khóa riêng, dữ liệu nhận/chia sẻ, SQLite thực, backup, runtime, Portable, raw capture hoặc tài liệu cá nhân. Clone mới tự tạo trạng thái runtime; GitHub không phải backup dữ liệu cá nhân. Chưa đóng gói Portable cuối kỳ hoặc chuyển CK07.3.7 trong checkpoint Git này.
 
-- src/main/java, src/main/resources/web: backend và frontend offline.
-- src/test/java: hồi quy chức năng, bảo mật, SQLite và đường dẫn Portable.
-- scripts: harness và công cụ đóng gói; tools/portable-final: launcher/HTML/README/bootstrap.
-- CUOI_KY/CK07_FINAL: tài liệu kỹ thuật công khai. Báo cáo đầy đủ, Office, raw evidence, media và bộ chạy ở máy cá nhân được giữ ngoài Git.
-
-Metadata SQLite chưa mã hóa ở tầng ứng dụng. Cần bảo vệ thư mục data/khóa bằng quyền hệ điều hành. Chưa nghiệm thu GUI launcher/FileDialog bằng công cụ native, F6 GUI, Wireshark và LAN nhiều laptop cho mốc cuối kỳ. Không tuyên bố production-ready hoặc zero overhead từ mẫu loopback nhỏ. [PROJECT_STATUS](PROJECT_STATUS.md).
+Giới hạn QA: ép `ActiveProcessorCount=2` cho fixture nhiều TLS node cùng một JVM có thể làm carrier bị giữ trong handshake trên JDK21 Windows. Suite Maven được xác minh với CPU thực, heap giới hạn; ba JVM kiểm thử ứng dụng vẫn có thể giới hạn riêng từng JVM. Không tăng timeout hoặc coi profile ép hai CPU là đã đạt. Dữ liệu FAIL lịch sử và điều kiện tái hiện được giữ trong checkpoint kỹ thuật.

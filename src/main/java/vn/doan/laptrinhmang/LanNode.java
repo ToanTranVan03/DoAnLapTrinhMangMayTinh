@@ -64,6 +64,10 @@ public final class LanNode implements AutoCloseable {
     private final PeerDiscovery discovery;
     private final String discoveryMessage;
     private final ExecutorService tasks = Executors.newVirtualThreadPerTaskExecutor();
+    // Only whole-archive TLS output needs these bounded platform workers on JDK21.
+    private final ThreadPoolExecutor replayResponses = new ThreadPoolExecutor(0,2,30,TimeUnit.SECONDS,
+            new SynchronousQueue<>(),Thread.ofPlatform().daemon().name("replay-response-",0).factory(),
+            new ThreadPoolExecutor.AbortPolicy());
     // Giới hạn số phản hồi peer đang xử lý để bộ nhớ byte[] không tăng theo số client.
     private final Semaphore peerRequests = new Semaphore(16);
     private final Map<String, Shared> shared = new ConcurrentHashMap<>();
@@ -368,7 +372,20 @@ public final class LanNode implements AutoCloseable {
                 String method=exchange.getRequestMethod();
                 if(method.equals("GET")){
                     if(path.equals("/api/replay")){sendJson(exchange,sessionArchive.list());return;}
-                    if(path.equals("/api/replay/frames")){var q=Wire.form(Objects.toString(exchange.getRequestURI().getRawQuery(),""));sendJson(exchange,sessionArchive.frames(q.getOrDefault("id","")));return;}
+                    if(path.equals("/api/replay/frames")){var q=Wire.form(Objects.toString(exchange.getRequestURI().getRawQuery(),""));
+                        try{
+                            String id=q.getOrDefault("id","");
+                            if(q.containsKey("after")){
+                                int after=Integer.parseInt(q.get("after"));
+                                if(after<0)throw new NumberFormatException();
+                                sendJson(exchange,sessionArchive.frames(id,after,Integer.parseInt(q.getOrDefault("through","0"))));
+                            }else sendLegacyReplay(exchange,id);
+                        }catch(SessionArchive.ReadFailure failure){
+                            send(exchange,failure.status,"application/json",Wire.json(Map.of("error",failure.getMessage())));
+                        }catch(NumberFormatException invalid){
+                            send(exchange,400,"application/json",Wire.json(Map.of("error","Mốc phát lại không hợp lệ.")));
+                        }
+                        return;}
                 }
                 if(!method.equals("POST")){send(exchange,405,"application/json",Wire.json(Map.of("error","Method not allowed")));return;}
                 if(!List.of(scheme()+"://"+exchange.getRequestHeaders().getFirst("Host")).equals(exchange.getRequestHeaders().get("Origin"))){send(exchange,403,"application/json",Wire.json(Map.of("error","Origin required")));return;}
@@ -699,7 +716,24 @@ public final class LanNode implements AutoCloseable {
         if (body.length == 0) { ex.sendResponseHeaders(status, -1); return; }
         ex.sendResponseHeaders(status, body.length); ex.getResponseBody().write(body);
     }
+    private void sendLegacyReplay(HttpExchange exchange,String id) throws Exception {
+        Future<Void> response;
+        try {
+            response=replayResponses.submit(()->{sendJson(exchange,sessionArchive.frames(id));return null;});
+        } catch(RejectedExecutionException busy) {
+            send(exchange,503,"application/json",Wire.json(Map.of("error","Replay response busy; retry later")));return;
+        }
+        try {response.get();}
+        catch(InterruptedException interrupted){response.cancel(true);Thread.currentThread().interrupt();throw interrupted;}
+        catch(ExecutionException failed){
+            if(failed.getCause() instanceof Exception cause)throw cause;
+            if(failed.getCause() instanceof Error cause)throw cause;
+            throw new IOException("Replay response failed",failed.getCause());
+        }
+    }
+
     @Override public void close() {
+        replayResponses.shutdownNow();
         liveSamples.shutdownNow(); policy.realtime.close(); if(sessionArchive!=null)sessionArchive.close();
         scans.shutdownNow();
         transferQueue.close();
@@ -708,7 +742,7 @@ public final class LanNode implements AutoCloseable {
         synchronized (this) { if (closed) return; closed = true; }
         jobs.values().forEach(DownloadJob::pause); server.stop(0); tasks.shutdownNow();
         if (discovery != null) discovery.close();
-        try { tasks.awaitTermination(10, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        try { tasks.awaitTermination(10, TimeUnit.SECONDS); replayResponses.awaitTermination(10,TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         for (var job : jobs.values()) {
             try { job.checkpoint(); } catch (IOException e) { System.err.println("Cannot save statistics on shutdown: " + e.getMessage()); }
         }

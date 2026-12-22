@@ -77,3 +77,5 @@ Benchmark FINAL-VERIFY có **360 lượt hợp lệ**: 315 non-E giữ lại the
 GitHub lưu source/cấu hình/test, không lưu khóa riêng, dữ liệu nhận/chia sẻ, SQLite thực, backup, runtime, Portable, raw capture hoặc tài liệu cá nhân. Clone mới tự tạo trạng thái runtime; GitHub không phải backup dữ liệu cá nhân. Chưa đóng gói Portable cuối kỳ hoặc chuyển CK07.3.7 trong checkpoint Git này.
 
 Giới hạn QA: ép `ActiveProcessorCount=2` cho fixture nhiều TLS node cùng một JVM có thể làm carrier bị giữ trong handshake trên JDK21 Windows. Suite Maven được xác minh với CPU thực, heap giới hạn; ba JVM kiểm thử ứng dụng vẫn có thể giới hạn riêng từng JVM. Không tăng timeout hoặc coi profile ép hai CPU là đã đạt. Dữ liệu FAIL lịch sử và điều kiện tái hiện được giữ trong checkpoint kỹ thuật.
+
+Đã clone trực tiếp GitHub tại `8bedb87`, clean build và chạy Launcher/A/B/R mTLS, UI, tệp mẫu 4 MiB với hash độc lập A/B/R khớp; 74 backend class giống bản đã nghiệm thu. Build kiểm chứng dùng cache dependency Maven khai báo trong pom, không dùng target/classes/JAR hoặc dữ liệu ứng dụng gốc. Native GUI vẫn cần nghiệm thu theo hướng dẫn F6.

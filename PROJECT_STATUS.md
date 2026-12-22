@@ -522,5 +522,5 @@ Các thay đổi tài liệu giữa kỳ cũ được giữ ngoài commit source
 - Benchmark: 315 non-E giữ lại theo audit + 45 E mới = 360 hợp lệ; có đủ chứng cứ nguồn trở lại/đóng góp, 63 nhóm và 147 kiểm tra biểu đồ. Profile HTTP loopback có forwarder Java, giới hạn E 1/8/16 MiB/s; không suy ra LAN vật lý hoặc Adaptive luôn nhanh hơn.
 - Soak mới 1801.340329 giây, 576 mẫu, 0 lỗi JS/Console, SSE peak 1. Tệp 16/128/256 MiB hoàn tất, hash A/B/R độc lập khớp; checkpoint trước dừng 32, sau phục hồi 33, cuối 128 (A60/B68).
 - Backup nguyên bản 283/283 và 15 video giữ hash. Raw/ảnh/DB/khóa/backup/checkpoint riêng không đưa lên Git. Chưa tạo Portable, ZIP, video, hồ sơ Office hoặc CK07.3.7.
-- Staged source đã clean build/smoke PASS, 74 class backend giống bản đo; Launcher và truyền 4 MiB A/B/R mTLS/hash đạt. Clone GitHub sẽ kiểm chứng sau push, chưa ghi PASS remote ở mốc này. Chi tiết: [tiến độ kỹ thuật](docs/progress/PROMPT_CK07_3_6_FINAL_VERIFY.md).
+- Commit source 8bedb87 đã push/fetch khớp remote; clone trực tiếp GitHub target trống đã clean build, Launcher, UI và A/B/R mTLS/tệp 4 MiB/hash PASS, 74 class khớp bản đo. CONDITIONALLY READY do native GUI còn chờ; commit ghi nhận chỉ đổi tài liệu. Chi tiết: [tiến độ kỹ thuật](docs/progress/PROMPT_CK07_3_6_FINAL_VERIFY.md).
 <!-- /CK0736-FINAL-VERIFY-PUBLIC -->

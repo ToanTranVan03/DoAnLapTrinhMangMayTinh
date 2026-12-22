@@ -44,7 +44,7 @@ Mã: [Wire](../../src/main/java/vn/doan/laptrinhmang/Wire.java), [LanNode](../..
 | DPI Swing mô phỏng | PASS: 30 tổ hợp | 6 độ phân giải × 100/125/150/175/200%; không đổi DPI Windows |
 | F6 GUI / FileDialog / Explorer / DPI native | BLOCKED-NATIVE | Kênh desktop không khả dụng; không dùng headless hoặc liệt kê thư mục thay Explorer |
 
-45/45 E cuối và 147 kiểm tra nhập summary/biểu đồ/bộ lọc đã PASS; 360 dòng hợp lệ không trùng được tổng hợp thành 63 nhóm. Layout/zoom mô phỏng 2.112/2.112 PASS. Soak mới đã PASS; staged source đã build/smoke PASS; clone GitHub còn chờ sau push.
+45/45 E cuối và 147 kiểm tra nhập summary/biểu đồ/bộ lọc đã PASS; 360 dòng hợp lệ không trùng được tổng hợp thành 63 nhóm. Layout/zoom mô phỏng 2.112/2.112 PASS. Soak mới đã PASS; staged source đã build/smoke PASS; clone GitHub tại 8bedb87 đã clean build/smoke PASS.
 
 ## Quy tắc benchmark và nguồn gốc dữ liệu
 
@@ -124,7 +124,7 @@ QA bổ sung dành cho Windows: Python 3.12+, dependency [requirements-ck07.txt]
 
 Chưa nghiệm thu native GUI; file picker hiện chọn một tệp, không chọn thư mục. Không tuyên bố LAN vật lý. Cảnh báo restart/gap có thật trong bản ghi lịch sử được giữ nguyên, không tạo frame bù. Không triển khai CK07.3.7.
 
-Tự động nghiệm thu loopback và staged source đã đạt; còn clone GitHub sau push. Native vẫn BLOCKED-NATIVE. Chưa chuyển CK07.3.7.
+Tự động nghiệm thu loopback và staged source đã đạt; clone GitHub đã được kiểm chứng. Native vẫn BLOCKED-NATIVE. Chưa chuyển CK07.3.7.
 
 ## Danh sách tệp trong phạm vi công khai
 
@@ -160,4 +160,12 @@ Chỉ danh sách này; giữ nguyên các chỉnh sửa/xóa Office cũ, tài li
 
 Đã lấy 296 tệp source/config/script trực tiếp từ Git index thành fixture riêng, không overlay source/JAR cũ. Clean Maven PASS; Launcher admin 45, component lifecycle 74, backend/UI smoke 4 MiB qua A/B/R mTLS PASS, hai nguồn cùng đóng góp và hash A/B/R độc lập khớp. So sánh đủ 74 backend class với bản đã đo: giống hệt. Chỉ cập nhật mô tả kết quả sau phép build; source/config/test không thay đổi.
 
-25 tệp staged đúng danh sách, UTF-8 hợp lệ, diff --check sạch, không có file xóa hoặc bí mật được phát hiện. Remote trước commit bằng local c8e11cf; main và tag giữa kỳ giữ nguyên. Kiểm chứng clone remote còn chờ, chưa ghi PASS trước khi thực hiện.
+25 tệp staged đúng danh sách, UTF-8 hợp lệ, diff --check sạch, không có file xóa hoặc bí mật được phát hiện. Remote trước commit bằng local c8e11cf; main và tag giữa kỳ giữ nguyên. Sau push đã kiểm chứng clone remote như phần dưới, không dùng bản build ứng dụng gốc.
+
+## Kiểm chứng GitHub sau push
+
+Commit source: `8bedb8745a3ee6ed930be960adbfa23f00ad0af3` — **Khắc phục phát hiện nguồn HTTPS, Replay và kiểm chứng CK07.3.6**. Push đúng feature/final-project; fetch đối chiếu local/remote trùng nhau, main và tag giữa kỳ không đổi.
+
+Clone thực từ GitHub (không clone local), target chưa tồn tại trước build. Maven clean package chạy đủ suite Java PASS; Launcher admin 45/component 74, smoke backend/UI, A/B/R mTLS và tệp 4 MiB với hai nguồn đóng góp, hash A/B/R độc lập khớp. Toàn bộ 74 class backend clone giống bản đã đo. Cache Maven chỉ chứa dependency/plugin khai báo; không lấy source/classes/JAR/dữ liệu/khóa ứng dụng từ project chính để chạy.
+
+Commit ghi nhận này chỉ thay README, PROJECT_STATUS phần công khai và tài liệu tiến độ, không sửa source/config/test. Kết luận **CONDITIONALLY READY**: toàn bộ phần nghiệm thu khả thi trên một laptop đã đạt; F6 GUI/FileDialog/Explorer/DPI native còn BLOCKED-NATIVE. Không tuyên bố LAN vật lý và chưa triển khai CK07.3.7.

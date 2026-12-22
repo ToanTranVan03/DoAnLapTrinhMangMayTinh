@@ -31,6 +31,18 @@ public class SessionArchiveTest {
    try(var c=DriverManager.getConnection("jdbc:sqlite:"+a.file.toAbsolutePath());var st=c.createStatement()){st.executeUpdate("UPDATE sessions SET bytes="+SessionArchive.MAX_BYTES+" WHERE id='"+cap+"'");}
    a.observe(event("cap","CHUNK_RECEIVED","limit",Map.of("chunk",0)));ok(a.list().get("active").equals(""));ok(Wire.json(a.list()).contains("LIMIT_REACHED"));
   }
+  Path shortRoot=Files.createTempDirectory(Path.of("target"),"ck-final-short-recording-");String shortId;
+  try(var a=new SessionArchive(shortRoot)){
+   shortId=(String)a.start("short").get("id");
+   a.observe(event("missing-first","SNAPSHOT","",Map.of("jobs",List.of())));
+   a.observe(event("present-immediately","SNAPSHOT","",Map.of("jobs",List.of(Map.of("id","short","state","DOWNLOADING","chunks",2,"completedChunks",0)))));
+   ok(Wire.json(a.frames(shortId)).contains("present-immediately"));
+   a.snapshot(Map.of("jobs",List.of(Map.of("id","short","state","COMPLETED","chunks",2,"completedChunks",2,"sources",Map.of("http://private-source",2),"pipeline",Map.of("outputVerified",true)))));
+   a.stop();String complete=Wire.json(a.frames(shortId));
+   ok(complete.contains("COMPLETED"));ok(complete.contains("sourceIdentity"));ok(complete.contains("sourceChunks"));ok(complete.contains("outputVerified\":true"));ok(!complete.contains("private-source"));
+   ok(((Number)((Map<?,?>)((List<?>)a.list().get("sessions")).get(0)).get("gaps")).intValue()==0);
+  }
+  try(var a=new SessionArchive(shortRoot)){ok(!Wire.json(a.frames(shortId)).contains("RECORDING_RESTART"));}
   System.out.println("SESSION ARCHIVE TESTS PASSED ("+checks+" assertions)");
  }
 }

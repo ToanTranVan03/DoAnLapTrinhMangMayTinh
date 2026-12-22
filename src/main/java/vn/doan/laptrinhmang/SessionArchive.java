@@ -65,7 +65,15 @@ final class SessionArchive implements AutoCloseable {
   if(closed||active.isEmpty()||e==null)return;
   try{writer.execute(()->{try{record(e);}catch(Exception ex){error="ARCHIVE_WRITE_FAILED";dropped.incrementAndGet();}});}catch(RejectedExecutionException ex){dropped.incrementAndGet();}
  }
- @SuppressWarnings("unchecked") private void record(Map<String,Object> raw)throws Exception{
+ String selectedJob(){return active.isEmpty()?"":job;}
+ /** Capture an actual selected-job DTO at opt-in/stop, independent of dashboard sampling. */
+ void snapshot(Map<String,Object> state)throws Exception{task(()->{
+  try{record(Map.of("id","snapshot:"+UUID.randomUUID(),"type","SNAPSHOT","timestamp",System.currentTimeMillis(),"payload",state),true);}
+  catch(Exception ex){error="ARCHIVE_WRITE_FAILED";dropped.incrementAndGet();throw ex;}
+  return null;
+ });}
+ private void record(Map<String,Object> raw)throws Exception{record(raw,false);}
+ @SuppressWarnings("unchecked") private void record(Map<String,Object> raw,boolean forceSnapshot)throws Exception{
   if(active.isEmpty())return;
   long lost=dropped.getAndSet(0);
   if(lost>0){try(var c=open();var p=c.prepareStatement("UPDATE sessions SET gaps=gaps+? WHERE id=?")){p.setLong(1,lost);p.setString(2,active);p.executeUpdate();}append("gap:"+UUID.randomUUID(),"RECORDING_GAP",Map.of("missingAtLeast",lost),System.currentTimeMillis());}
@@ -73,11 +81,12 @@ final class SessionArchive implements AutoCloseable {
   String id=Objects.toString(raw.get("jobId"),"");Map<String,Object> payload=(Map<String,Object>)raw.getOrDefault("payload",Map.of());
   long now=((Number)raw.getOrDefault("timestamp",System.currentTimeMillis())).longValue();
   if(type.equals("SNAPSHOT")){
-   if(now-lastSnapshot<1000)return;lastSnapshot=now;
+   if(!forceSnapshot && now-lastSnapshot<1000)return;
    for(var device:DashboardState.maps(payload.get("devices"))){String endpoint=Objects.toString(device.get("endpoint"),"");if(!endpoint.isEmpty()&&deviceObservations.size()<64){var next=DashboardState.pick(device,"deviceId","instanceId","status");if(!Objects.equals(deviceObservations.get(endpoint),next))aliases.keySet().removeIf(k->k.startsWith(endpoint+"|"));deviceObservations.put(endpoint,next);}}
    List<?> jobs=(List<?>)payload.getOrDefault("jobs",List.of());
    Object found=jobs.stream().filter(x->x instanceof Map<?,?> m&&job.equals(m.get("id"))).findFirst().orElse(null);
    if(!(found instanceof Map<?,?> m))return;
+   lastSnapshot=now; // A dashboard snapshot missing the selected job must not consume its sampling slot.
    var clean=cleanJob(m);append(Objects.toString(raw.get("id")),"SNAPSHOT",Map.of("jobs",List.of(clean),"peers",aliases.values().stream().distinct().toList(),"name","Receiver R","sources",List.of(),"devices",List.of(),"pairing",Map.of(),"transport",Map.of(),"sourceIdentity",sourceIdentities(),"deviceId",Objects.toString(payload.get("deviceId"),""),"instanceId",Objects.toString(payload.get("instanceId"),"")),now);return;
   }
   if(!job.equals(id))return;

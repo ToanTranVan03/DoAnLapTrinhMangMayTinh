@@ -19,7 +19,7 @@ public class ComponentLifecycle {
    count(0);image("04_Launcher_0");check(Launcher.DEVELOPMENT,"shared approved Launcher in development mode");
    if(args.length>1&&args[1].equals("crash")){Launcher.start("A","127.0.0.1");System.out.println("CRASH_READY");Thread.sleep(120000);return;}
    // Close/reopen same Swing view. This is component lifecycle, not native mouse/F6 GUI evidence.
-   for(int i=0;i<20;i++){
+   for(int i=0;i<Math.max(20,Integer.getInteger("lan.transfer.test.viewCycles",20));i++){
     CountDownLatch closed=new CountDownLatch(1);edt(()->{Launcher.frame.addWindowListener(new WindowAdapter(){public void windowClosed(WindowEvent e){closed.countDown();}});Launcher.frame.dispose();return null;});
     check(closed.await(5,TimeUnit.SECONDS),"windowClosed latch "+i);open();count(0);check(Launcher.monitor!=null&&!Launcher.monitor.isShutdown(),"reopened monitor "+i);
    }

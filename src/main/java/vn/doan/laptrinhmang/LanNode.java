@@ -207,6 +207,19 @@ public final class LanNode implements AutoCloseable {
             policy.realtime.publish("SAMPLING_UNAVAILABLE","",Map.of("reason","Snapshot temporarily unavailable"));
         }
     }
+    private void captureRecordingSnapshot(String id) throws Exception {
+        var selected = jobs.get(id);
+        if (selected == null) return;
+        // The dashboard can be stale or omit completed jobs beyond its eight-row cap.
+        // Archive the requested job from authoritative state, never a fabricated event.
+        var state = new LinkedHashMap<String,Object>();
+        state.put("jobs",List.of(DashboardState.job(jobJson(selected))));
+        state.put("devices",devices.snapshot().stream().limit(64).toList());
+        state.put("deviceId",identity.deviceId.toString());
+        state.put("instanceId",identity.instanceId.toString());
+        DashboardState.bound(state);
+        sessionArchive.snapshot(state);
+    }
     public int port() { return server.getAddress().getPort(); }
     public Path root() { return root; }
     public String scheme() { return tls == null ? "http" : "https"; }
@@ -247,9 +260,21 @@ public final class LanNode implements AutoCloseable {
         }
     }
     synchronized Manifest addShare(Path value, boolean save) throws IOException {
-        Path path = value.toRealPath();
-        if (!Files.isRegularFile(path)) throw new IllegalArgumentException("Chọn một tệp thông thường");
-        var manifest = Manifest.create(path);
+        final Path path;
+        try { path = value.toRealPath(); }
+        catch (NoSuchFileException | AccessDeniedException invalid) {
+            throw new IllegalArgumentException("Tệp không tồn tại hoặc không đủ quyền đọc");
+        }
+        if (!Files.isRegularFile(path) || !Files.isReadable(path))
+            throw new IllegalArgumentException("Chọn một tệp thông thường có quyền đọc");
+        final Manifest manifest;
+        try { manifest = Manifest.create(path); }
+        catch (IOException unreadable) {
+            // Reading the selected local input is a client-side publication error.
+            // Persistence errors below retain their server-error semantics.
+            throw new IllegalArgumentException("Không thể đọc tệp để công bố. Kiểm tra tệp bị khóa, quyền đọc hoặc thay đổi trong khi đọc. "
+                    + Objects.toString(unreadable.getMessage(), ""), unreadable);
+        }
         var next = new HashMap<>(shared);
         next.entrySet().removeIf(entry -> entry.getValue().path.equals(path));
         next.put(manifest.id(), new Shared(path, manifest));
@@ -399,8 +424,8 @@ public final class LanNode implements AutoCloseable {
                 byte[] raw=exchange.getRequestBody().readNBytes(2049);if(raw.length>2048){send(exchange,413,"application/json","{}");return;}
                 var f=Wire.form(new String(raw,StandardCharsets.UTF_8));Object answer;
                 switch(path){
-                    case "/api/replay/start" -> {String id=required(f,"job");if(!jobs.containsKey(id))throw new IllegalArgumentException("Unknown transfer");answer=sessionArchive.start(id);policy.realtime.publish("SNAPSHOT","",liveState);}
-                    case "/api/replay/stop" -> answer=sessionArchive.stop();
+                    case "/api/replay/start" -> {String id=required(f,"job");if(!jobs.containsKey(id))throw new IllegalArgumentException("Unknown transfer");answer=sessionArchive.start(id);captureRecordingSnapshot(id);policy.realtime.publish("SNAPSHOT","",liveState);}
+                    case "/api/replay/stop" -> {captureRecordingSnapshot(sessionArchive.selectedJob());answer=sessionArchive.stop();}
                     case "/api/replay/delete" -> answer=sessionArchive.delete(required(f,"id"));
                     default -> throw new IllegalArgumentException("Unknown replay operation");
                 }

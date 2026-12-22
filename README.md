@@ -12,7 +12,7 @@ mvn clean package
 
 Cần **JDK 21+ đầy đủ** (đã kiểm thử với JDK21; NetBeans22/JDK22 có kiểm thử CLI), Maven và Windows để chạy Launcher. Đặt `JAVA_HOME` trỏ tới JDK. Maven tải Bouncy Castle và SQLite từ dependency trong [pom.xml](pom.xml); không cần sao chép `.build`, target, runtime, database hoặc khóa từ máy khác. Frontend sử dụng tài nguyên nội bộ, không cần npm/CDN. Build đầu cần truy cập kho Maven; sau khi dependency đã có có thể dùng `mvn -o package`.
 
-Suite dùng lớp Java có assertions tự đếm, không lấy `Surefire Tests run: 0` làm tổng. Mốc RECOVERY-FINAL đạt **681 assertions Java**; bản Launcher Final bổ sung 12 assertions TLS, tổng **693 assertions Java**, cộng kiểm tra ổ đĩa/Engine riêng. Có thể dùng `powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test`; danh sách lớp Java đã đồng bộ với Maven.
+Suite dùng lớp Java có assertions tự đếm, không lấy `Surefire Tests run: 0` làm tổng. Clean build FINAL-VERIFY ngày 22/12/2026 đạt **1.079 assertions Java và 17 ca DeviceRegistry** qua 22 lớp thực thi Maven; Disk 10 và Engine 8 được kiểm tra riêng. Bài NTFS ACL tùy chọn chỉ chạy trên sandbox Windows, không thay đổi quyền project. Có thể dùng `powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test`; danh sách lớp Java đã đồng bộ với Maven.
 
 ## Mở NetBeans và chạy F6
 
@@ -66,11 +66,13 @@ flowchart LR
 
 ## Kiểm thử và giới hạn
 
-RECOVERY-FINAL có Web352/352, Launcher74 checks, Unicode7/7, Replay32MiB/20.000frame, truyền16/128/256MiB với hash A/B/R, soak1.802,728s/576mẫu không lỗi JavaScript. Đây là nhiều JVM trên một laptop; không thay thế nghiệm thu LAN vật lý hoặc thao tác NetBeans GUI. Bản sửa sau cứu hộ gồm Replay nguyên khối TLS bị timeout và nhật ký mất vị trí cuộn.
+FINAL-VERIFY ngày 22/12/2026: Web **352/352**, layout/zoom mô phỏng **2.112/2.112**, Disk **10/10**, Engine **8/8**, 12 Protocol Lab/67 bước, Guided Demo 20 chương, Replay 20 phiên và fixture 32 MiB/20.000 sự kiện. Launcher: 45 admin + 94 lifecycle checks, 30 chu kỳ CLI, Unicode 7/7 với classpath hiện hành; ACL/khóa Windows thật 27 kiểm tra. Soak mới **1.801,340 giây/576 mẫu**, 0 lỗi JavaScript/Console, SSE đồng thời tối đa 1; truyền 16/128/256 MiB, SHA-256 độc lập A/B/R khớp. Đây là các JVM trên một laptop; **F6 GUI, FileDialog, Explorer và DPI Windows native còn BLOCKED-NATIVE**, không thay bằng PASS CLI.
 
 Kiểm tra source tree mới bằng `python scripts/verify_source_tree.py --mode full --base 30220` sau Maven build. Cần Python3.12+, Node.js và Chrome; dependency QA trong [requirements-ck07.txt](scripts/requirements-ck07.txt). Script tạo dữ liệu/cổng riêng dưới target, không dùng dữ liệu demo. `--mode smoke` dùng cho clone sau push. Bộ kiểm tra component Swing không phải native GUI acceptance. Những script CK cũ giữ nguồn tái tạo lịch sử; các bước làm báo cáo hoặc phân tích evidence cũ có thể cần dữ liệu local đã ghi rõ trong script, không phải dependency của ứng dụng.
 
 Benchmark CK05 là HTTP loopback với nguồn Python; benchmark RECOVERY-FINAL dùng Java A/B/R HTTPS/mTLS loopback,64MiB,20cặp/nhóm+warm-up. Recording median chênh theo cặp khoảng+7,4%, biến thiên lớn; mở Replay trong lúc tải có chi phí. Không đại diện LAN vật lý, không khẳng định Adaptive luôn nhanh nhất hoặc zero overhead.
+
+Benchmark FINAL-VERIFY có **360 lượt hợp lệ**: 315 non-E giữ lại theo audit bytecode và 45 E mới (3 thuật toán × 16/128/256 MiB × 5). E dùng HTTP loopback, forwarder tới nguồn Java thật và giới hạn receiver 1/8/16 MiB/s để quan sát phục hồi; không dùng kết quả này để xếp hạng tốc độ LAN hay mTLS. Mỗi lượt có chứng cứ nguồn trở lại và đóng góp sau trở lại. Hai JAR đo được ghi riêng; P95 không ước lượng ở nhóm n=5/10. Chi tiết, số liệu và giới hạn: [kết quả FINAL-VERIFY](docs/progress/PROMPT_CK07_3_6_FINAL_VERIFY.md).
 
 GitHub lưu source/cấu hình/test, không lưu khóa riêng, dữ liệu nhận/chia sẻ, SQLite thực, backup, runtime, Portable, raw capture hoặc tài liệu cá nhân. Clone mới tự tạo trạng thái runtime; GitHub không phải backup dữ liệu cá nhân. Chưa đóng gói Portable cuối kỳ hoặc chuyển CK07.3.7 trong checkpoint Git này.
 

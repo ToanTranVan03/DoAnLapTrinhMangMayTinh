@@ -50,11 +50,19 @@ final class Wire {
         connection.setConnectTimeout(2000); connection.setReadTimeout(6000);
         connection.setInstanceFollowRedirects(false);
         try {
+            // A zero-length response may release HttpsURLConnection before its
+            // status is returned (JDK21). Retain the authenticated certificate
+            // while connected; do not skip hostname, TLS or peer-pin validation.
+            java.security.cert.X509Certificate peerCertificate = null;
+            if (connection instanceof HttpsURLConnection secure && verifier != null) {
+                secure.connect();
+                peerCertificate = (java.security.cert.X509Certificate) secure.getServerCertificates()[0];
+            }
             int status=connection.getResponseCode();
             if(observer!=null)observer.headers((System.nanoTime()-requestedAt)/1e6);
             if (status != 200) throw new HttpFailure(status);
-            if(connection instanceof HttpsURLConnection secure && verifier!=null)
-                try{verifier.verify(url,(java.security.cert.X509Certificate)secure.getServerCertificates()[0]);}catch(IOException denied){throw new AuthFailure(denied.getMessage());}
+            if(peerCertificate!=null)
+                try{verifier.verify(url,peerCertificate);}catch(IOException denied){throw new AuthFailure(denied.getMessage());}
             try (var body = connection.getInputStream()) {
                 byte[] bytes;
                 if (limiter == null && session==null && observer==null) bytes = body.readNBytes(maxBytes + 1);

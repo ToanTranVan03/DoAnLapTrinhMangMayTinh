@@ -65,6 +65,26 @@ public final class SecurityLifecycleTest {
         try { attempt.run(); } catch (IOException e) { check(true, message); return; }
         throw new AssertionError(message);
     }
+    // Port 0 reserves TCP only; discovery additionally needs the same numeric UDP port.
+    private static LanNode tlsDiscoveryNode(Path root, TlsSettings tls) throws Exception {
+        var diagnostic = LanNode.class.getDeclaredField("discoveryMessage");
+        diagnostic.setAccessible(true);
+        String last = "";
+        for (int attempt = 0; attempt < 32; attempt++) {
+            int port = 20000 + java.util.concurrent.ThreadLocalRandom.current().nextInt(24000);
+            var address = new InetSocketAddress("127.0.0.1", port);
+            try (var tcp = new ServerSocket(); var udp = new DatagramSocket(null)) {
+                tcp.bind(address); udp.bind(address);
+            } catch (BindException busy) { last = busy.toString(); continue; }
+            LanNode node;
+            try { node = new LanNode("127.0.0.1", port, root, tls); }
+            catch (BindException race) { last = race.toString(); continue; }
+            node.start(); last = String.valueOf(diagnostic.get(node));
+            if (last.equals("UDP discovery ready")) return node;
+            node.close();
+        }
+        throw new AssertionError("No joint TCP/UDP fixture port: " + last);
+    }
     private static void tls(Path root) throws Exception {
         Path aKey = identity(root, "a", "dns:localhost,ip:127.0.0.1");
         Path bKey = identity(root, "b", "dns:localhost,ip:127.0.0.1");
@@ -75,10 +95,9 @@ public final class SecurityLifecycleTest {
         var bTls = TlsSettings.load(bKey, ab, PASSWORD, true);
         var otherTls = TlsSettings.load(otherKey, ab, PASSWORD, false);
         var expanded = TlsSettings.load(aKey, abc, PASSWORD, false);
-        try (var a = new LanNode("127.0.0.1", 0, root.resolve("tls-a"), aTls);
-             var b = new LanNode("127.0.0.1", 0, root.resolve("tls-b"), bTls);
-             var other = new LanNode("127.0.0.1", 0, root.resolve("tls-other"), otherTls)) {
-            a.start(); b.start(); other.start();
+        try (var a = tlsDiscoveryNode(root.resolve("tls-a"), aTls);
+             var b = tlsDiscoveryNode(root.resolve("tls-b"), bTls);
+             var other = tlsDiscoveryNode(root.resolve("tls-other"), otherTls)) {
             var dashboard = secureRequest(a, aTls.context(), "/", null, false);
             check(dashboard.statusCode() == 200 && dashboard.body().contains("LAN Transfer"), "HTTPS dashboard is served");
             check(Set.of("TLSv1.2", "TLSv1.3").contains(dashboard.sslSession().orElseThrow().getProtocol()), "Modern TLS was negotiated");

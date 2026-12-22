@@ -298,7 +298,7 @@ final class DownloadJob {
             Thread.currentThread().interrupt(); state = "PAUSED"; message = "Đã dừng; khối đã ghi vẫn còn trên đĩa";
         } catch (Exception e) {
             if (pause || cancelled) { state = "PAUSED"; message = "Đã dừng và giữ tiến độ"; }
-            else { state = "ERROR"; message = "Lỗi: " + (e.getCause() == null ? e.getMessage() : e.getCause().getMessage()); log(message); }
+            else { state = "ERROR"; message = "Lỗi: " + failureMessage(e); log(message); }
         } finally {
             synchronized (this) {
                 if (cancelled) { state = "CANCELLED"; message = "Đã hủy; có thể xóa phiên để dọn các khối tạm"; }
@@ -308,6 +308,17 @@ final class DownloadJob {
                 policy.sources.jobEnded(manifest.id());
             }
         }
+    }
+    // Keep OS permission errors actionable without changing retry or checkpoint behavior.
+    private static String failureMessage(Throwable error) {
+        Throwable cause = error;
+        for (int depth = 0; depth < 16 && cause != null; depth++) {
+            if (cause instanceof AccessDeniedException)
+                return "Không đủ quyền truy cập tệp hoặc thư mục. Kiểm tra quyền đọc/ghi rồi nhấn Tiếp tục; các khối đã xác minh vẫn được giữ lại.";
+            if (cause.getCause() == null || cause.getCause() == cause) break;
+            cause = cause.getCause();
+        }
+        return String.valueOf(cause == null ? error.getMessage() : cause.getMessage());
     }
     private boolean fetch(int index, List<String> sources) throws IOException, InterruptedException {
         try { return fetchObserved(index, sources); }

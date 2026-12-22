@@ -3,8 +3,15 @@ import os,sys,json,subprocess,time,hashlib,psutil,requests,shutil
 R=Path(__file__).resolve().parents[1];S=R/'target/netbeans-validation';V=R/'CUOI_KY/CK07_3_6_NETBEANS/evidence';J=Path('C:/Program Files/Java/jdk-21/bin');M=S/'maven-final';rows=[];base=34330
 names=['ASCII','CK0735 Launcher','CK0735 Máy thử','Đồ án lập trình mạng','Nhóm 6 HUTECH','LAN Transfer Pro (Final)','Lồng nhau/Thư mục có dấu/Người dùng Nhóm 6']
 def link(source,dest):
+ fixture=(S/'paths-final').resolve()
+ assert fixture.is_relative_to(S.resolve()) and dest.resolve().is_relative_to(fixture), 'Outside owned Unicode fixture'
+ assert not dest.is_symlink(), 'No symlink replacement'
  dest.parent.mkdir(parents=True,exist_ok=True)
+ # Maven clean creates new files. An existing hardlink may still refer to the old build.
+ if dest.exists() and not os.path.samefile(source,dest):
+  assert dest.is_file();dest.unlink()
  if not dest.exists():os.link(source,dest)
+ assert os.path.samefile(source,dest), 'Classpath fixture must use current build bytes'
 def ready(url):
  end=time.monotonic()+20
  while time.monotonic()<end:
@@ -34,7 +41,7 @@ for index,name in enumerate(names):
    return requests.get(url+'/api/'+path,headers={'X-Lan-Token':token},timeout=5).json()
   before=api('device-info');q=requests.get(url+'/assets/animation/engine.js');expected=(R/'src/main/resources/web/assets/animation/engine.js').read_bytes();assert q.content==expected
   action('stop','A');action('start','A');ready(url);after=api('device-info');assert before['deviceId']==after['deviceId'] and before['instanceId']!=after['instanceId']
-  action('stop','A');rows.append({'pathCase':name,'status':'PASS','runtime':'installed fixed JDK21','classpathAndCwd':'physical Unicode test layout using hardlinks; no runtime copy','deviceIdPersistent':True,'instanceIdRotated':True,'frontendByteExact':True})
+  action('stop','A');rows.append({'pathCase':name,'status':'PASS','runtime':'installed fixed JDK21','classpathAndCwd':'physical Unicode test layout using hardlinks; no runtime copy','deviceIdPersistent':True,'instanceIdRotated':True,'frontendByteExact':True,'classpathMirrorsCurrentBuild':True,'backendClasses':len(list((M/'classes').rglob('*.class')))})
  finally:
   try:action('stop-all')
   finally:

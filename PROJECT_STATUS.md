@@ -512,3 +512,15 @@ Git index/branch/HEAD/main/tag giữ nguyên; **87 staged deletions cũ chưa t�
 Đã clean build từ staged Git tree ngoài project:681assertions;Engine8/storage10/Launcher74,7UnicodeDevRoot,Web352,Protocol12/67,Guided20,Replay32MiB/20.000frame và20catalog độc lập PASS. Không dùng target/JAR/khóa/database cũ. Đồng bộ build.ps1 với Maven; có verify_source_tree.py và hướng dẫn F6 công khai. Giữ FAIL giới hạn2CPU của fixture TLS chung JVM; CPU thực PASS,không tăngtimeout. Lượt catalog tức thời FAIL thiếu response được giữ lịch sử; harness nay quan sát healthonline trướcassert,không sửa sản phẩm.
 
 Các thay đổi tài liệu giữa kỳ cũ được giữ ngoài commit source. Không nghiệp vụ mới/Portable/ZIP/Office/video/CK07.3.7. Native F6 người dùng báo chạy thành công, chưa có quan sát GUI tự động; LAN vật lý chưa nghiệm thu lại. Chi tiết tái tạo và giới hạn: [ghi chú Git](docs/progress/PROMPT_CK07_3_6_GIT.md). Trạng thái commit/remote thực tế phải kiểm Git log và receipt checkpoint, không dùng mô tả dự kiến thay bằng chứng push.
+
+<!-- CK0736-FINAL-VERIFY-PUBLIC -->
+## CK07.3.6-FINAL-VERIFY — 22/12/2026
+
+- Sửa phát hiện nguồn HTTPS rỗng, phân loại lỗi đường dẫn/tệp khóa, snapshot Replay phiên ngắn, nhãn benchmark và thông báo quyền truy cập. Giữ thuật toán, giao thức và xác thực.
+- Clean Maven: 1.079 assertions + 17 ca DeviceRegistry; Disk 10, Engine 8, Web 352, layout/zoom mô phỏng 2.112; Lab 12/67, Guided 20, Replay 20 và fixture 32 MiB/20.000 sự kiện đều PASS.
+- Launcher 45 admin + 94 lifecycle checks, 30 chu kỳ CLI; Unicode 7/7 đúng 74 class hiện hành; ACL/khóa Windows 27 kiểm tra PASS. F6 GUI/FileDialog/Explorer/DPI Windows native: BLOCKED-NATIVE.
+- Benchmark: 315 non-E giữ lại theo audit + 45 E mới = 360 hợp lệ; có đủ chứng cứ nguồn trở lại/đóng góp, 63 nhóm và 147 kiểm tra biểu đồ. Profile HTTP loopback có forwarder Java, giới hạn E 1/8/16 MiB/s; không suy ra LAN vật lý hoặc Adaptive luôn nhanh hơn.
+- Soak mới 1801.340329 giây, 576 mẫu, 0 lỗi JS/Console, SSE peak 1. Tệp 16/128/256 MiB hoàn tất, hash A/B/R độc lập khớp; checkpoint trước dừng 32, sau phục hồi 33, cuối 128 (A60/B68).
+- Backup nguyên bản 283/283 và 15 video giữ hash. Raw/ảnh/DB/khóa/backup/checkpoint riêng không đưa lên Git. Chưa tạo Portable, ZIP, video, hồ sơ Office hoặc CK07.3.7.
+- Staged source đã clean build/smoke PASS, 74 class backend giống bản đo; Launcher và truyền 4 MiB A/B/R mTLS/hash đạt. Clone GitHub sẽ kiểm chứng sau push, chưa ghi PASS remote ở mốc này. Chi tiết: [tiến độ kỹ thuật](docs/progress/PROMPT_CK07_3_6_FINAL_VERIFY.md).
+<!-- /CK0736-FINAL-VERIFY-PUBLIC -->

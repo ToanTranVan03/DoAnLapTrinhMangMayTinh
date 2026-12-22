@@ -28,6 +28,10 @@ public final class FilePickerTest {
                 try { LocalFilePicker.describe(path); throw new AssertionError("invalid file"); }
                 catch (IllegalArgumentException expected) { check(true, "invalid file rejected"); }
             }
+            for (Path invalid : List.of(dir.resolve("missing-share.bin"), dir)) {
+                var rejected = request(node, "/api/share", Map.of("path", invalid.toString()), true);
+                check(rejected.statusCode() == 400, "invalid manual share is a client error, not HTTP 500");
+            }
             for (String type : List.of("mp4", "mkv", "png", "mp3", "pdf", "docx", "xlsx", "pptx", "zip", "bin")) {
                 String name = "Tệp kiểm thử có dấu." + type;
                 Path file = Files.writeString(dir.resolve(name), "fixture " + type);

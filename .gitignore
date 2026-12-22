@@ -121,3 +121,8 @@ replay_pid*
 
 # Local Launcher acceptance receipts and component images.
 /CUOI_KY/CK07_3_6_LAUNCHER_FINAL/
+
+# Private final verification checkpoints, backups and generated QA artifacts.
+/CUOI_KY/CK07_3_6_FINAL_FIX/
+/CUOI_KY/CK07_3_6_FINAL_VERIFY/
+/.ck0736-*-pom.xml

@@ -973,7 +973,7 @@
     go(0);
     refresh();
     setInterval(()=>{if(window.LanLive?.healthy){
-      if(page===4||page===1&&window.LanDashboard?.state()?.jobsTruncated)refresh();
+      if(page===3||page===4||page===1&&window.LanDashboard?.state()?.jobsTruncated)refresh();
       if(page===7&&window.LanDashboard?.state()?.queue?.total>64)action(null,loadQueue);
     }}, 5000);
 

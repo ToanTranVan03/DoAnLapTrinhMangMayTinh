@@ -96,4 +96,8 @@ Chạy `Main` trực tiếp vẫn hỗ trợ `--data`; phải chọn đường d
 
 ## Nghiệm thu source sau Safe Build
 
-Ngày 23/12/2026, Clean/Build offline trong sandbox đạt **1.102 assertions Java + 17 ca DeviceRegistry**. Dashboard đã bổ sung regression tại 8, 9 và 20 phiên cho WAITING/RECOVERY, giữ cap 8 chi tiết và tổng node. Tài liệu [build và demo từ source](docs/HUONG_DAN_BUILD_VA_DEMO.md) dùng đường dẫn tương đối; bộ Word/PDF riêng được lưu local. Native GUI và LAN vật lý chưa được quy đổi thành PASS bằng CLI. Kết quả clone GitHub của mốc mới sẽ được ghi sau khi xác minh; các SHA clone trước ở trên là lịch sử.
+Ngày 23/12/2026, Clean/Build offline trong sandbox đạt **1.102 assertions Java + 17 ca DeviceRegistry**. Dashboard đã bổ sung regression tại 8, 9 và 20 phiên cho WAITING/RECOVERY, giữ cap 8 chi tiết và tổng node. Tài liệu [build và demo từ source](docs/HUONG_DAN_BUILD_VA_DEMO.md) dùng đường dẫn tương đối; bộ Word/PDF riêng được lưu local. Native GUI và LAN vật lý chưa được quy đổi thành PASS bằng CLI. Kết quả clone mốc hiện tại được ghi ở mục tiếp theo; các SHA clone trước ở trên là lịch sử.
+
+
+### Xác minh khôi phục từ GitHub — 23/12/2026
+Clone trực tiếp nhánh feature/final-project tại `8c767f5f70b89628380a881d3fcc1fca8c5a0611`, không chép source từ project gốc. Dùng JDK 21 và Maven cache có sẵn: `mvn -o clean package` BUILD SUCCESS, 1.102 assertions Java + 17 kiểm tra danh bạ. Audit Safe Build 11/11; Launcher CLI, ba backend mới, ghép nối mTLS và truyền 8 MiB đều PASS (A=4/B=4 khối). SHA-256 độc lập: `56d5e8ce84ba7413942a15af38c12abb88170694604b734c219997a68725cc94`. Trình duyệt headless xác nhận SSE và 12 Lab. Đây là kiểm thử loopback/CLI, chưa thay thế nghiệm thu NetBeans F6 GUI hay LAN vật lý. Không tạo Portable; dữ liệu sandbox được dọn sau khi giữ receipt.

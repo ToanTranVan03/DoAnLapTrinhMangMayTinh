@@ -672,4 +672,8 @@ Trạng thái: **CONDITIONALLY READY**, chưa chuyển CK11. Bộ [hướng dẫ
 - Bộ tài liệu riêng V3 có 7 Word/PDF (101 trang), 50 tình huống, 41 sự cố, đầy đủ 12 Lab và 20 chương; V2 giữ nguyên. Kịch bản 2 phút không ép failover/recovery.
 - GUI F6, FileDialog, Explorer, DPI Windows và Wireshark GUI: BLOCKED do kênh desktop native không khả dụng; LAN vật lý: NOT RUN trong lượt này.
 - Hướng dẫn build công khai: [docs/HUONG_DAN_BUILD_VA_DEMO.md](docs/HUONG_DAN_BUILD_VA_DEMO.md). Chỉ stage source/config/test/tài liệu kỹ thuật thuộc phạm vi; giữ ngoài commit các xóa Office cũ và dữ liệu riêng.
-- Xác minh clone GitHub sạch: đang chờ commit/push; chưa đánh dấu PASS.
+- Xác minh clone trực tiếp GitHub tại 8c767f5: clean package PASS (1.102 assertions + 17 DeviceRegistry), Launcher CLI, ba JVM mTLS, tải 8 MiB A=4/B=4 khối và SHA-256 độc lập khớp; SSE và 12 Lab mở được. Không sao chép source từ project gốc.
+
+
+### Xác minh khôi phục từ GitHub — 23/12/2026
+Clone trực tiếp nhánh feature/final-project tại `8c767f5f70b89628380a881d3fcc1fca8c5a0611`, không chép source từ project gốc. Dùng JDK 21 và Maven cache có sẵn: `mvn -o clean package` BUILD SUCCESS, 1.102 assertions Java + 17 kiểm tra danh bạ. Audit Safe Build 11/11; Launcher CLI, ba backend mới, ghép nối mTLS và truyền 8 MiB đều PASS (A=4/B=4 khối). SHA-256 độc lập: `56d5e8ce84ba7413942a15af38c12abb88170694604b734c219997a68725cc94`. Trình duyệt headless xác nhận SSE và 12 Lab. Đây là kiểm thử loopback/CLI, chưa thay thế nghiệm thu NetBeans F6 GUI hay LAN vật lý. Không tạo Portable; dữ liệu sandbox được dọn sau khi giữ receipt.

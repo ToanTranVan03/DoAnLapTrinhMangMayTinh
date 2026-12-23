@@ -704,3 +704,5 @@ Clone trực tiếp nhánh feature/final-project tại `8c767f5f70b89628380a881d
 - Maven clean verify offline đạt 1.102 assertions và 17 ca đánh số; giả lập lỗi ghi 10/10. ZIP ứng viên qua CRC/manifest, EXE, A/B/R, truyền đa nguồn, failover, WAITING, Recovery, SHA-256, Lab, Guided và Replay trên loopback.
 - ZIP cũ: soak 1.200,485 giây thực đo, 20 hash đúng, 40/40 mẫu SSE. Live 20/20 lượt và kịch bản phục hồi đạt; nguyên nhân timeout lịch sử chưa đủ bằng chứng kết luận.
 - Lưu hai lượt FAIL lịch sử; 11 trang còn thiếu kiểm thử sâu một số chức năng. GUI Windows native và LAN nhiều laptop chưa nghiệm thu; CONDITIONALLY READY.
+- Sau restart Receiver, đã tái hiện tab dùng token cũ khiến Replay đọc thất bại trước khi SSE làm mới. Sửa API chỉ làm mới token cùng origin và thử lại GET tối đa một lần; POST không tự lặp. Kiểm thử token 5/5, ba lần restart và POST trái phép đều đạt trên ZIP ứng viên.
+- Sau sửa token, Live đạt lại 20/20 lượt và failover/WAITING/Recovery trên ZIP ứng viên; thêm sáu thao tác UI với tệp thật đều đạt, gồm tải đa nguồn và bật/tắt chia sẻ. Các thao tác con còn lại chưa được coi là đạt.

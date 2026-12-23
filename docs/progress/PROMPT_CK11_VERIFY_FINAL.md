@@ -8,3 +8,6 @@ Ngày: 23/12/2026. Mục tiêu: nghiệm thu Portable và xử lý lỗi khởi 
 - ZIP cũ: soak 1.200,485 giây thực đo, 20 tệp hash đúng và 40/40 mẫu SSE. Live 20/20 lượt và kịch bản failover/recovery đạt. Kết quả soak thuộc ZIP cũ; không suy diễn nguyên nhân timeout lịch sử.
 - Giới hạn: kiểm thử sâu một số chức năng con của 11 trang chưa hoàn tất; GUI Windows native, DPI, FileDialog, Explorer và LAN nhiều máy chưa nghiệm thu. Minh chứng chi tiết lưu cục bộ trong CUOI_KY/08_PORTABLE/VERIFY_FINAL; không đưa log, ZIP, runtime, dữ liệu thử hoặc khóa lên Git.
 - Bước tiếp: kiểm tra ZIP phát hành từ commit, hoàn tất các ca UI còn lại và nghiệm thu trực tiếp trên Windows/LAN trước khi kết luận sẵn sàng hoàn toàn.
+
+- Khắc phục race Replay sau restart: [legacy.js](../../src/main/resources/web/assets/legacy.js) chỉ làm mới token cùng origin và thử lại GET một lần khi token thực sự đổi; không tự lặp POST. [Kiểm thử token](../../scripts/test_admin_token_retry.js) 5/5, ba lần restart với token cũ và kiểm tra POST trái phép đạt. Maven clean verify offline đã chạy lại thành công.
+- Hồi quy sau sửa: Live 20/20 lượt cùng failover/WAITING/Recovery; sáu thao tác UI bổ sung đạt, gồm tải đa nguồn qua giao diện, bật/tắt chia sẻ, xử lý đường dẫn thiếu và kiểm tra nhật ký. Không coi đây là bao phủ toàn bộ 11 trang.

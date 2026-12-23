@@ -36,11 +36,26 @@
       $("#notice").className = "notice" + (error ? " error" : "");
     }
     async function api(path, data) {
-      const r = await fetch("/api/" + path, {
+      const sentToken = TOKEN;
+      const request = (token) => fetch("/api/" + path, {
         method: data === undefined ? "GET" : "POST",
-        headers: { "X-Lan-Token": TOKEN, "Content-Type": "application/x-www-form-urlencoded" },
+        headers: { "X-Lan-Token": token, "Content-Type": "application/x-www-form-urlencoded" },
         body: data === undefined ? undefined : new URLSearchParams(data),
       });
+      let r = await request(sentToken);
+      if (data === undefined && r.status === 403) {
+        try {
+          if (TOKEN === sentToken) {
+            const page = await fetch("/", { cache: "no-store" });
+            if (page.ok) {
+              const doc = new DOMParser().parseFromString(await page.text(), "text/html");
+              const renewed = doc.querySelector('meta[name="lan-token"]')?.content;
+              if (renewed) TOKEN = renewed;
+            }
+          }
+          if (TOKEN !== sentToken) r = await request(TOKEN);
+        } catch (_) { /* Keep the original authorization error on refresh failure. */ }
+      }
       const result = await r.json();
       if (!r.ok) throw Error(result.error || "HTTP " + r.status);
       return result;

@@ -1,5 +1,23 @@
 # Trạng thái đồ án LAN Transfer
 
+## 21/12/2026 — CK07.3.6-VIDEO-AUDIT-FINAL
+
+- Xuất 5 MP4 bổ sung 09–13 và bản ghép 13 phần **475 giây (07:55)**; 1920×1080/H.264/yuv420p/CFR30, không âm thanh; ffprobe và giải mã đạt. Giữ nguyên hash 9 video cũ.
+- UDP thấy 2 đối tác loopback, ghép nối thật; ba thuật toán cùng tệp 16 MiB mỗi thuật toán 1 lượt, A8/B8/hash đúng; queue pause/resume/cancel và truyền HTTPS/mTLS/SHA có receipt. Không suy rộng thành LAN vật lý hoặc benchmark kết luận thuật toán tốt nhất.
+- **09 PARTIAL/BLOCKED**: không quay được FileDialog/Explorer native do công cụ desktop mất kết nối; dùng đường dẫn tay, mở thư mục/PNG nhận thật trong Chrome. Không đánh dấu đạt đủ yêu cầu chọn tệp.
+- Quan sát POST /api/discover lỗi 500 "connection not yet open" khi một nguồn còn trống; chưa kết luận nguyên nhân, không sửa source. Có dữ liệu ở cả hai nguồn thì lượt quay truyền được.
+- Đã dọn sandbox do nhiệm vụ tạo; source 91 tệp không đổi, không commit/push/ZIP/Portable/Office. [Chi tiết, giới hạn và timeline](docs/progress/PROMPT_CK07_3_6_VIDEO_AUDIT_FINAL.md). Chưa CK07.3.7.
+
+
+## 21/12/2026 — CK07.3.6-VIDEO-AUDIT
+
+- Hoàn tất 8 MP4 riêng và 1 bản tổng hợp **360 giây**, 1920×1080, H.264, CFR 30, không âm thanh. Giữ nguyên hash 01–06; quay tiếp 07–08 từ ứng dụng thật.
+- Ba JVM loopback; Protocol Lab/Guided là mô phỏng tích hợp, chương 19 và Replay dùng archive thật. Native F6 chưa quay; Launcher dùng DesktopMain tương đương. Raw web 25 FPS xuất CFR 30, không nội suy.
+- Giải mã toàn bộ 9 video, đối chiếu hash source 91 tệp không đổi; bản ghép không có luồng âm thanh hoặc khoảng đen từ 0,5 giây. Không commit/push/Portable.
+- Đầu ra giữ riêng tại `D:\LAN_TRANSFER_PRO_VIDEO_AUDIT`; đã dừng tiến trình thử và dọn dữ liệu nhị phân tạm, giữ video, raw footage, archive và receipt.
+- [Chi tiết kiểm chứng, giới hạn và bước tiếp](docs/progress/PROMPT_CK07_3_6_VIDEO_AUDIT.md). Chờ duyệt video, chưa chuyển CK07.3.7.
+
+
 ## 21/12/2026 — CK07.3.6-LAUNCHER-FINAL
 
 - Hoàn thiện nút **Mở tất cả trang quản trị**: ready/owned A→B→R, URL cổng thực, worker ngoài EDT, chống nhấp trùng; giữ mở riêng và không tự bật node từ thao tác mở.
@@ -513,6 +531,18 @@ Git index/branch/HEAD/main/tag giữ nguyên; **87 staged deletions cũ chưa t�
 
 Các thay đổi tài liệu giữa kỳ cũ được giữ ngoài commit source. Không nghiệp vụ mới/Portable/ZIP/Office/video/CK07.3.7. Native F6 người dùng báo chạy thành công, chưa có quan sát GUI tự động; LAN vật lý chưa nghiệm thu lại. Chi tiết tái tạo và giới hạn: [ghi chú Git](docs/progress/PROMPT_CK07_3_6_GIT.md). Trạng thái commit/remote thực tế phải kiểm Git log và receipt checkpoint, không dùng mô tả dự kiến thay bằng chứng push.
 
+
+## CK07.3.6-FINAL-FIX — Kết quả QA cuối
+
+- Ngày: 2026-12-21T23:33:32+07:00; **CONDITIONALLY READY**, chưa chuyển CK07.3.7.
+- Bốn lỗi sản phẩm đã sửa/retest; Java 1.096 kiểm tra, disk 10, Engine 8; Web 352/352, layout CDP 2.112/2.112, Lab 12/67, Guided 20.
+- Replay 20/20; benchmark 360 lượt hợp lệ, 45 E cũ giữ riêng do thiếu chứng cứ timing; soak mới 1802.897 giây và ba tệp đúng SHA-256.
+- Native F6 GUI/FileDialog/Explorer/DPI còn BLOCKED-NATIVE; chưa kiểm ACL thật. Không coi CLI/CDP là nghiệm thu native.
+- Không commit/push/Portable/Office/video; giữ thay đổi ngoài phạm vi.
+- [Báo cáo](CUOI_KY/CK07_3_6_FINAL_FIX/BAO_CAO_FINAL_FIX.md) · [Progress](docs/progress/PROMPT_CK07_3_6_FINAL_FIX.md) · [Checkpoint](CUOI_KY/CK07_3_6_FINAL_FIX/CHECKPOINT.md).
+
+
+
 <!-- CK0736-FINAL-VERIFY-PUBLIC -->
 ## CK07.3.6-FINAL-VERIFY — 22/12/2026
 
@@ -524,3 +554,122 @@ Các thay đổi tài liệu giữa kỳ cũ được giữ ngoài commit source
 - Backup nguyên bản 283/283 và 15 video giữ hash. Raw/ảnh/DB/khóa/backup/checkpoint riêng không đưa lên Git. Chưa tạo Portable, ZIP, video, hồ sơ Office hoặc CK07.3.7.
 - Commit source 8bedb87 đã push/fetch khớp remote; clone trực tiếp GitHub target trống đã clean build, Launcher, UI và A/B/R mTLS/tệp 4 MiB/hash PASS, 74 class khớp bản đo. CONDITIONALLY READY do native GUI còn chờ; commit ghi nhận chỉ đổi tài liệu. Chi tiết: [tiến độ kỹ thuật](docs/progress/PROMPT_CK07_3_6_FINAL_VERIFY.md).
 <!-- /CK0736-FINAL-VERIFY-PUBLIC -->
+
+
+<!-- CK0736-VIDEO-REFRESH -->
+## CK07.3.6-VIDEO-REFRESH — 22/12/2026
+
+Đã xuất bốn video quay lại, tổng hợp 13 phần dài 485 giây và hai mẫu giọng Việt neural kèm hai preview. Replay 16/16 khối, A8/B8, hash khớp, không khoảng trống; benchmark đối chiếu 360 lượt/45 lượt E. Source, 15 video cũ và Git index giữ nguyên.
+
+FileDialog/Explorer native chưa xác minh do desktop pipe không khả dụng; dùng phương án đường dẫn/Chrome đã cho phép. Có hai giọng NamMinh và HoaiMy, chưa có giọng nam thứ hai độc lập và chưa khẳng định giọng miền Nam. Chờ người dùng duyệt giọng; chưa làm voice toàn bộ video. Không commit/push, không sửa Office hoặc Portable.
+
+[Tiến độ kỹ thuật](docs/progress/PROMPT_CK07_3_6_VIDEO_REFRESH.md) · [Video và MP3](DEMO_VIDEO_NHOM_6/CK07.3.6-VIDEO-REFRESH/README_REFRESH.md).
+
+
+<!-- CK0736-VOICE-V2 -->
+## CK07.3.6-VOICE-V2 — 22/12/2026
+
+Đã hoàn tất hai mẫu giọng V2 local và preview khoảng30giây theo yêu cầu bổ sung. Giữ nguyên audio/script đầu vào, source và video. Dữ liệu giọng, mô hình, venv và cấu hình chỉ lưu riêng tại D:/VOICE_NHOM_6, không đưa vào Git. Đã xử lý tương thích DLL CPU bằng build lại cùng phiên bản cho AVX2. Kiểm tra tự động PASS; chờ người dùng nghe duyệt, chưa tạo voice toàn bộ video. Không commit/push.
+
+[Tiến độ kỹ thuật](docs/progress/PROMPT_CK07_3_6_VOICE_V2.md).
+
+
+## CK07.4-VIDEO-VOICE-FINAL — 22/12/2026
+
+Đã xuất hai videoV2 dài485giây,13audio riêng,MP3/WAV,126phụ đề và kịch bản. Giải mã/CFR/âm lượng/hash đạt kỹ thuật; đã kiểm tra khung hình và sửa lệch Live RECOVERY. **Chờ nghe duyệt phát âm/ngữ điệu; ASR còn nhận nhầm.** Không sửa source, commit/push, Portable/ZIP/Office. [Tiến độ](docs/progress/PROMPT_CK07_4_VIDEO_VOICE_FINAL.md) · [Bàn giao](DEMO_VIDEO_NHOM_6/CK07.4-VIDEO-VOICE-FINAL/BAN_GIAO.md).
+
+
+## CK08.3-REPORT-REBUILD — 22/12/2026
+
+Đã hoàn thiện Word/PDF chính 59 trang (từ 129), 40 hình/cụm, 24 bảng và 23 tài liệu tham khảo; đủ 11 chức năng, 12 Lab/67 bước và 20 chương Guided. Có ma trận Excel, CSV benchmark 360 lượt/63 nhóm và phụ lục mã nguồn đầy đủ riêng 218 trang. Đã cập nhật field bằng Word, render/kiểm tra bố cục và bảo toàn hash source/video/bản gốc; không sửa sản phẩm hoặc Git index, không commit/push. Còn thông tin cá nhân cần điền, nghiệm thu native/LAN và xác nhận hình thức in phụ lục; không coi là đã hoàn tất những mục đó.
+
+[Tiến độ kỹ thuật](docs/progress/PROMPT_CK08_3_REPORT_REBUILD.md) · [Bàn giao/kiểm tra](CUOI_KY/CK08_3_REPORT_REBUILD/05_KIEM_TRA/KET_QUA_KIEM_TRA_DINH_DANG.md) · [Checkpoint](CUOI_KY/CK08_3_REPORT_REBUILD/05_KIEM_TRA/CHECKPOINT.md).
+
+## CK08-FINAL — 22/12/2026
+
+Hoàn thiện đúng bản 59 trang thành Word/PDF 63 trang, 47 hình, 27 bảng nội dung và 23 nguồn; bìa theo mẫu NHÓM5 nhưng nội dung Nhóm 6/CMP180, đủ thông tin thành viên đã xác minh. Đã đối chiếu từng hình 73/73 và bảng 39/39 bản 129, bổ sung bảy hình/ba bảng cần thiết; ma trận FINAL 11 sheet, thumbnail và backup bản trước sửa. Phụ lục nguồn 218 trang giữ riêng, 60 hash nguồn khớp. Word cập nhật field, PDF render và kiểm tra bố cục; benchmark 360 lượt/63 nhóm tính đối chiếu lại, không chạy đo mới. Source 97 hash, Git index/main/tag và hai video voice bảo toàn; không commit/push. Còn giảng viên/năm học/ngày ký/chữ ký, xác nhận cách đóng phụ lục và nghiệm thu native/LAN hiện tại. Dừng chờ duyệt CK08-FINAL.
+
+[Tiến độ](docs/progress/PROMPT_CK08_FINAL_BAO_CAO.md) · [Bàn giao](CUOI_KY/CK08_FINAL_BAO_CAO_NHOM_6/04_KET_QUA_RA_SOAT_FINAL.md) · [Checkpoint](CUOI_KY/CK08_FINAL_BAO_CAO_NHOM_6/_kiem_tra/CHECKPOINT.md).
+
+## CK09 — PowerPoint cuối kỳ (22/12/2026)
+
+Đã tạo bài theo template HUTECH gốc: 30 slide chính + 5 Hidden, 35 Notes; dự kiến nói 14 phút 15 giây, video có sẵn 8 phút 05 giây mở riêng. Có 17 ảnh giao diện hiện hành đủ 11 chức năng, 11 slide sơ đồ native và 1 chart native/workbook với 9 trung vị E-return đối chiếu raw 360 lượt/63 nhóm. Đã mở/lưu/render bằng PowerPoint COM, xem toàn bộ slide, xuất PDF 35 trang, 35 PNG và thumbnail 6 trang; Excel đối chiếu 8 sheet. 26 kiểm tra bàn giao PASS, không phải kiểm thử sản phẩm mới.
+
+97 hash source/cấu hình, template/hồ sơ và video gốc bảo toàn; Git index/main/tag/HEAD không đổi. Không sửa báo cáo CK08-FINAL, source hoặc video; không commit/push/ZIP/Portable. Tên giảng viên để trống; chưa nghiệm thu máy chiếu/Presenter View/Edit Data GUI hoặc F6/LAN vật lý mới. D còn khoảng 9,239 GiB. Dừng CK09 chờ duyệt, chưa chuyển CK10.
+
+[Tiến độ](docs/progress/PROMPT_CK09_POWERPOINT_CUOI_KY.md) · [Bàn giao/QC](CUOI_KY/CK09_POWERPOINT_CUOI_KY_NHOM_6/06_KET_QUA_KIEM_TRA_POWERPOINT.md) · [PowerPoint](CUOI_KY/CK09_POWERPOINT_CUOI_KY_NHOM_6/01_LAN_TRANSFER_PRO_NHOM_6_FINAL.pptx).
+
+## CK09-FINAL — PowerPoint FINAL V2 (22/12/2026)
+
+Đã tinh chỉnh trực tiếp bản CK09 và sao lưu nguyên vẹn: giữ 30 chính + 5 Hidden, 35 Notes, 17 ảnh nguồn, dự kiến nói 14:15 chưa tính video 8:05. Nâng sơ đồ kiến trúc/giao thức, tách restart R thành nhánh riêng khỏi Failover; phóng vùng ảnh UI, tăng chart/nhãn số, slide demo có Play/08:05; soak hiện ≈30 phút, 576 mẫu, 0 lỗi, số chính xác trong Notes. Có 27 hiệu ứng Fade theo bấm trên 7 slide; đã chạy 27/27 click trong windowed Slide Show PowerPoint COM; 35 chuyển cảnh Fade 0,4 giây, không tự chuyển.
+
+Đã xem cả 35 slide, sửa chồng chữ/crop; PDF 35 trang, PNG 35 Full HD, thumbnail 6 trang, so sánh 16 trang. 30 kiểm tra tài liệu PASS; chart/workbook khớp raw benchmark có sẵn. Source/báo cáo/template/video/CK09 cũ và Git index/main/tag/HEAD giữ nguyên, không commit/push; không tạo ZIP/Portable/video hoặc chạy test truyền tệp mới. D còn khoảng 9,323 GiB. Tên giảng viên để trống; máy chiếu/Presenter View/Edit Data GUI cần nhóm tự thử, F6/LAN hiện hành chưa thay trạng thái. Dừng CK09-FINAL chờ duyệt.
+
+[Tiến độ](docs/progress/PROMPT_CK09_FINAL_POWERPOINT.md) · [Bàn giao/QC](CUOI_KY/CK09_FINAL_POWERPOINT_NHOM_6/06_KET_QUA_KIEM_TRA_FINAL.md) · [PPTX V2](CUOI_KY/CK09_FINAL_POWERPOINT_NHOM_6/01_POWERPOINT_LAN_TRANSFER_PRO_NHOM_6_FINAL_V2.pptx).
+
+
+## CK10-FINAL – Kịch bản và bộ phản biện (22/12/2026)
+
+Đã soạn 9 Word/PDF (145 trang), 120 câu phản biện/12 chủ đề, 60 câu nhanh, 20 trích code, Excel phân công và 4 tài liệu cá nhân. Phân công Toàn 1–7, Huy 8–15, Tú 16–23, Vũ 24–30. A dự kiến 22:55, B 14:43 gồm video/chuyển phần; cần tập đo thực tế. Đã mở Word, xuất PDF, render/kiểm tra bố cục; ZIP CRC/hash đúng 20 tài liệu. 113 tệp đầu vào bảo vệ không đổi; không sửa source/PPT/report/video, không commit/push, chưa CK11. Không nghiệm thu lại F6 GUI hay LAN vật lý trong giai đoạn tài liệu.
+
+[Chi tiết và giới hạn](docs/progress/PROMPT_CK10_FINAL_THUYET_TRINH_PHAN_BIEN.md) · [Bộ CK10](CUOI_KY/CK10_FINAL_THUYET_TRINH_PHAN_BIEN_NHOM_6/08_KET_QUA_KIEM_TRA_TAI_LIEU.md)
+
+
+## CK10.3 – Hướng dẫn demo trực tiếp một laptop (22/12/2026)
+
+Đã tạo 7 Word/PDF tổng 87 trang (chính 41, sổ tay 3, checklist 1), 50 tình huống, 34 mục xử lý sự cố, Excel 10 sheet, 21 ảnh và ZIP tài liệu 37 tệp/9,164 MiB đã kiểm CRC/hash. Source/cấu hình và hồ sơ cũ 127 hash nguyên vẹn; Git index/HEAD/main/tag không đổi.
+
+Lượt nhẹ mới: 3 JVM loopback riêng, J-PAKE/mTLS, Unicode 4 KiB một nguồn; đa nguồn 16 MiB A4/B12, WAITING và RECOVERY 10/16, cuối 16/16/hash A/B/R khớp. Chrome headless mở UI/Lab/Guided, ảnh A/B thật; ghi phiên và mở Replay, chưa full play/seek. Npcap/dumpcap liệt kê được loopback, chưa capture mới. F6 GUI/FileDialog/Explorer/máy chiếu chưa xác minh native. Không chạy benchmark/soak/hồi quy lớn, không sửa source hay video; không commit/push. Đã dọn sandbox/DB/khóa test và dừng đúng tiến trình của lượt này; D còn9,833 GiB.
+
+[Chi tiết](docs/progress/PROMPT_CK10_3_HUONG_DAN_DEMO_TRUC_TIEP.md) · [Bộ tài liệu và giới hạn](CUOI_KY/CK10_3_HUONG_DAN_DEMO_TRUC_TIEP_NHOM_6/10_KET_QUA_KIEM_TRA.md). Nhóm tự tập native và đo thời gian; dừng CK10.3 chờ duyệt, chưa CK11.
+
+## CK10-CLEANUP — Kiểm toán dung lượng (22/12/2026)
+
+Đã dọn 1,417 tệp dư thừa (2.113 GiB logic); NTFS project giảm khoảng 1.914 GiB, D còn 11.736 GiB tại mốc đo. 47,493 hash tệp giữ lại khớp; HEAD/index/main/tag/branch/worktree giữ nguyên. Biên dịch 35 Java chính, HTTP/UI 2 JVM loopback và tải nhỏ/hash, Launcher CLI check đều đạt; không phải F6 GUI/LAN vật lý mới. Giữ SQLite/checkpoint, demo, rescue backup, runtime cần thiết, các bản FINAL và 13 clip/giọng chính thức. Bản 59/129 gốc và PPT V1/assets còn phụ thuộc authoring nên giữ. 15 mục xem xét riêng; chưa xác định thêm dung lượng xóa an toàn. Không commit/push/Portable/video, dừng CK10-CLEANUP.
+
+[Chi tiết](docs/progress/PROMPT_CK10_CLEANUP.md) · [Kiểm toán](CUOI_KY/CK10_CLEANUP/01_TONG_KET_DON_DẸP.md).
+
+
+## CK10-CLEANUP-FINAL — Dọn chọn lọc (22/12/2026)
+
+Đã dọn 3,433 tệp fixture cũ, 1,254 SQLite trong 112 sandbox được dọn chọn lọc; NTFS giảm thêm 2.190 GiB, tổng hai đợt khoảng 4.104 GiB, D còn 13.926 GiB tại mốc đo. Boundary nhiều kích thước và dense 20.000 frame được phân biệt, chỉ xóa dữ liệu nhân tạo có script tái tạo; giữ receipt/JSON/benchmark/source. 44,060 hash còn giữ khớp; Git HEAD/index/branch/main/tag không đổi. Smoke mới biên dịch 35 Java, HTTP/UI 2 JVM loopback, tải nhỏ/hash đạt; ba mẫu 16/128/256 MiB A/B/R vẫn hoàn tất/hash đúng. Giữ Launcher/data có lịch sử, NetBeans, TLS, recovery-final, runtime/model, FINAL và hai ZIP còn nội dung chưa khớp. Không sửa source, không Clean project, không commit/push/Portable/video; chưa CK11.
+
+[Chi tiết](docs/progress/PROMPT_CK10_CLEANUP_FINAL.md) · [Báo cáo và CSV đợt 2](CUOI_KY/CK10_CLEANUP/07_KET_QUA_DON_CHON_LOC_DOT_2.md).
+
+
+## CK10-SAFE-BUILD — Dữ liệu bền vững ngoài Clean (23/12/2026)
+
+CONDITIONALLY READY. Đã chuyển F6 data sang app-state/desktop và bảo toàn 466 thành phần target không tái tạo ở local-state/legacy-target; runtime Temurin 21.0.13.1, rescue và dữ liệu cũ giữ riêng. Backup chọn lọc độc lập tại D:/LAN_TRANSFER_BACKUPS/CK10_SAFE_BUILD_20261223, 8.121 tệp/2,653 GiB và source-before; không sao toàn project.
+
+Ba chu kỳ sandbox có dữ liệu và một Clean/Build gốc thật PASS. Maven Clean trở về default output với followSymLinks=false; NetBeans Clean/Build/Rebuild khai báo rõ clean/package/clean package, F6 vẫn DesktopMain/Launcher. Bổ sung guard persistent root/canonical junction, default Main chạy từ vùng Clean, legacy DB và working directory; build PowerShell dùng cache có checksum/-Offline. Source Launcher/RUN/guide giữ nguyên byte, đã tách hardlink để bảo vệ fixture.
+
+Source cuối: 22 lớp Maven, 1.090 assertions +17 ca DeviceRegistry; Disk10, Engine8, ACL27, UI352, Lab12/67, Guided20, Replay, đa nguồn 2/16/128/256 MiB, WAITING/Recovery/hash và sáu Unicode + một cross-drive đều đạt. Giữ log bất lợi/harness errors đã xử lý; không tăng timeout. 12 SQLite integrity/ledger bảo toàn; 25.560 tệp bảo vệ và 8.121 backup đã đối chiếu, thêm audit media/Office/benchmark. Probe-only metadata/PKCS12 được ghi dấu vết và hoàn nguyên snapshot lạnh, khóa/tập trust không đổi.
+
+F6 GUI native chưa nghiệm thu mới: Computer Use báo native pipe unavailable. CLI/Chrome loopback không thay thế GUI hoặc LAN vật lý. Hướng dẫn yêu cầu dừng node trước Clean và mở lại project/RunDefault. Sandbox mới đã dọn, giữ receipt/ảnh; không đổi Word/PDF/PPT/video, không Portable/ZIP, không commit/push hoặc index/refs.
+
+[Hồ sơ và 18 câu trả lời](CUOI_KY/99_LUU_TRU_KY_THUAT/CK10_SAFE_BUILD/01_TONG_KET_SAFE_BUILD.md) · [F6](CUOI_KY/99_LUU_TRU_KY_THUAT/CK10_SAFE_BUILD/05_HUONG_DAN_NETBEANS.md) · [Nhật ký](docs/progress/PROMPT_CK10_SAFE_BUILD.md). Dung lượng cuối ghi trong final-state.json; mốc trước project lấy từ CK10-ORGANIZE, không giả số đo đầu lượt.
+
+
+## CK10.3 FINAL ngày 23/12/2026
+
+Trạng thái: **CONDITIONALLY READY**, chưa chuyển CK11. Bộ [hướng dẫn demo FINAL V2](CUOI_KY/06_HUONG_DAN_DEMO/CK10_3_FINAL_V2/10_TONG_KET_KIEM_THU.md) tách riêng, giữ nguyên CK10.3 gốc, CK08/CK09/CK10-FINAL, video và backup Safe-Build.
+
+- Xác nhận và sửa lỗi Dashboard khi hơn 8 phiên: snapshot chỉ ưu tiên `running` làm WAITING/RECOVERY rơi khỏi danh sách. `DashboardState.visibleJobs` giữ ưu tiên việc chưa kết thúc và phiên mới; `LanNode` dùng hàm này, giữ giới hạn/allowlist/tổng số.
+- Clean/Build CLI sau sửa: 1.096 assertions Java + 17 ca DeviceRegistry, thêm 6 assertions snapshot. Launcher 45 logic + 74 component; UI 660/660 tổ hợp viewport tương đương zoom, 12 Protocol Lab/67 bước, Guided 20 chương và chương 19 nạp 57 frame thật.
+- Ba JVM loopback cổng riêng; tải 16/128/256 MiB, hai nguồn cùng đóng góp; failover hai chiều, WAITING tự thử lại, restart/checkpoint/khối hỏng/SHA-256; Replay play/pause/seek/speed/end/play-again và restart. SSE sau sửa: 60 mẫu trong 182,59 giây giữ đúng phiên khi lịch sử >8.
+- Capture CLI riêng: TCP stream 24, frame 194/195/196 là SYN/SYN-ACK/ACK; UDP và TLS có thật. Không đồng nhất CLI với GUI hoặc loopback với LAN vật lý.
+- Cấu hình demo 2/5/10 phút đo harness lần lượt 18,822 / 68,347 / 127,775 giây; không phải thời lượng thuyết trình người dùng. Chưa chạy lại 360 benchmark và không sửa kết quả cũ.
+- 7 Word + 7 PDF, 69 trang, 50 tình huống đủ 9 trường, 41 sự cố, Excel nghiệm thu, ảnh mới và ZIP chỉ tài liệu. Sổ tay 2 trang, checklist 1 trang. Portal chuyển link demo sang V2.
+- BLOCKED native: NetBeans F6, FileDialog, Explorer, DPI Windows; cần [nghiệm thu trực tiếp](CUOI_KY/06_HUONG_DAN_DEMO/CK10_3_FINAL_V2/13_CHECKLIST_NGHIEM_THU_THU_CONG.md). Wireshark GUI/LAN vật lý/thời lượng nói còn chưa xác minh.
+- Đã dừng đúng tiến trình và dọn sandbox của lượt này sau lưu receipt; không động dữ liệu thật, không thay Firewall, không stage/commit/push; stat cache index bị git status làm mới, xem báo cáo sai lệch, không Portable. Chi tiết trong [nhật ký](docs/progress/PROMPT_CK10_3_FINAL.md).
+
+
+## CK10-FINAL-VERIFY-GIT — 23/12/2026
+- Clean package trong sandbox source hiện tại: 1.102 assertions Java và 17 kiểm tra DeviceRegistry đạt. Thêm 6 assertions cho WAITING/RECOVERY ở 8, 9 và 20 phiên.
+- Ba JVM Launcher A/B/R trên loopback, mTLS: tệp 16/128/256 MiB hoàn thành, cả hai nguồn có đóng góp và SHA-256 độc lập khớp. Hai lượt 128 MiB phục hồi 58 khối sau restart R.
+- 12 Protocol Lab/67 bước, 20 chương Guided Demo (chương 19 dùng archive thật 568 frame), Replay và 660 bố cục trình duyệt đạt. Không phải nghiệm thu LAN vật lý hoặc F6 native.
+- Một lượt harness thất bại do lấy UI và backend ở hai thời điểm khác nhau khi retry; giữ log bất lợi, sửa phép quan sát đồng thời rồi chạy lại đạt, không tăng timeout.
+- Bộ tài liệu riêng V3 có 7 Word/PDF (101 trang), 50 tình huống, 41 sự cố, đầy đủ 12 Lab và 20 chương; V2 giữ nguyên. Kịch bản 2 phút không ép failover/recovery.
+- GUI F6, FileDialog, Explorer, DPI Windows và Wireshark GUI: BLOCKED do kênh desktop native không khả dụng; LAN vật lý: NOT RUN trong lượt này.
+- Hướng dẫn build công khai: [docs/HUONG_DAN_BUILD_VA_DEMO.md](docs/HUONG_DAN_BUILD_VA_DEMO.md). Chỉ stage source/config/test/tài liệu kỹ thuật thuộc phạm vi; giữ ngoài commit các xóa Office cũ và dữ liệu riêng.
+- Xác minh clone GitHub sạch: đang chờ commit/push; chưa đánh dấu PASS.

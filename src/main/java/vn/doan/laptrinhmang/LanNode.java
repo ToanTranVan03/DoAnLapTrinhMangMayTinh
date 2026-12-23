@@ -184,8 +184,7 @@ public final class LanNode implements AutoCloseable {
                 safe.add(job);
             }
             observedStates.keySet().retainAll(jobs.keySet());
-            safe.sort(Comparator.comparing(j->!Boolean.TRUE.equals(j.get("running"))));
-            state.put("jobs",safe.stream().limit(8).toList());state.put("jobCount",all.size());
+            state.put("jobs",DashboardState.visibleJobs(safe));state.put("jobCount",all.size());
             state.put("jobsTruncated",safe.size()>8);
             state.put("nodeStats",Map.of("jobs",all.size(),"completed",complete,"validBytes",valid,"throughput",throughput,"goodput",goodput,
                 "scope","all retained jobs; rates: process HTTP payload 5-second window, disk recovery excluded",

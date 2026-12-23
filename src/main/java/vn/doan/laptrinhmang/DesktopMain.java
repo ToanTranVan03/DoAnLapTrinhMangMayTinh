@@ -22,6 +22,33 @@ public final class DesktopMain {
             if(Files.isRegularFile(p.resolve("pom.xml"))&&Files.isRegularFile(p.resolve("tools/portable-final/Launcher.java")))return p;
         throw new IOException("Không tìm thấy project. Run Project từ thư mục chứa pom.xml.");
     }
+    /** Resolve through existing ancestors so a junction cannot put durable state in target. */
+    static Path physicalPath(Path path) throws IOException {
+        Path absolute=path.toAbsolutePath().normalize(), ancestor=absolute;
+        while(ancestor!=null&&!Files.exists(ancestor))ancestor=ancestor.getParent();
+        return ancestor==null?absolute:ancestor.toRealPath().resolve(ancestor.relativize(absolute)).normalize();
+    }
+    static Path dataRoot(Path project) throws IOException {
+        Path root=Path.of(System.getProperty("lan.transfer.dev.root",project.resolve("app-state/desktop").toString()));
+        if(!root.isAbsolute())root=project.resolve(root);
+        root=root.toAbsolutePath().normalize();
+        Path physical=physicalPath(root);
+        if(physical.startsWith(physicalPath(project.resolve("target")))||physical.startsWith(physicalPath(project.resolve(".build"))))
+            throw new IOException("Dữ liệu Launcher phải nằm ngoài target và .build; chọn app-state/desktop hoặc thư mục bền vững khác.");
+        Path legacy=project.resolve("target/desktop");
+        if(physical.equals(physicalPath(project.resolve("app-state/desktop")))&&Files.isDirectory(legacy.resolve("data"))&&!Files.exists(root.resolve("data")))
+            throw new IOException("Còn dữ liệu tại target/desktop. Hãy sao lưu và di chuyển có kiểm chứng trước khi chạy; không tạo database trống thay thế.");
+        return root;
+    }
+    static Path runningProject() throws IOException {
+        String explicit=System.getProperty("lan.transfer.project");
+        if(explicit!=null)return projectRoot(Path.of(explicit));
+        try{return projectRoot(Path.of(System.getProperty("user.dir")));}
+        catch(IOException absent){
+            try{return projectRoot(Path.of(DesktopMain.class.getProtectionDomain().getCodeSource().getLocation().toURI()));}
+            catch(Exception fallback){absent.addSuppressed(fallback);throw absent;}
+        }
+    }
     private static void watchBootstrap() {
         long pid=Long.getLong("lan.transfer.bootstrap.pid",-1),start=Long.getLong("lan.transfer.bootstrap.start",-1);
         if(pid<1||start<0)return;
@@ -37,10 +64,10 @@ public final class DesktopMain {
     }
     public static void main(String[] args) throws Exception {
         watchBootstrap();
-        Path project=projectRoot(Path.of(System.getProperty("user.dir")));
+        Path project=runningProject();
         Path source=project.resolve("tools/portable-final/Launcher.java");
+        Path root=dataRoot(project);
         Path output=project.resolve("target/desktop-classes");Files.createDirectories(output);
-        Path root=Path.of(System.getProperty("lan.transfer.dev.root",project.resolve("target/desktop").toString())).toAbsolutePath().normalize();
         Files.createDirectories(root);Files.createDirectories(root.resolve("state"));
         var compiler=ToolProvider.getSystemJavaCompiler();
         if(compiler==null||Runtime.version().feature()<21)throw new IOException("Run Project cần JDK 21 trở lên, không dùng JRE.");

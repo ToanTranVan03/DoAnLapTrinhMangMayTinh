@@ -13,7 +13,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <exec.mainClass>vn.doan.laptrinhmang.DesktopMain</exec.mainClass>
         <exec.vmArgs></exec.vmArgs>
-        <lan.launcher.root>${project.build.directory}/desktop</lan.launcher.root>
+        <lan.launcher.root>${project.basedir}/app-state/desktop</lan.launcher.root>
         <lan.port>8080</lan.port>
         <lan.data>data</lan.data>
         <lan.bind>127.0.0.1</lan.bind>
@@ -58,7 +58,11 @@
     <build>
         <finalName>lan-transfer</finalName>
         <plugins>
-<plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-clean-plugin</artifactId><version>3.2.0</version><configuration><excludeDefaultDirectories>true</excludeDefaultDirectories><filesets><fileset><directory>${project.build.directory}/classes</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/test-classes</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/generated-sources</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/generated-test-sources</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/maven-status</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/maven-archiver</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/surefire-reports</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}/lib</directory><followSymlinks>false</followSymlinks></fileset><fileset><directory>${project.build.directory}</directory><includes><include>lan-transfer.jar</include></includes><followSymlinks>false</followSymlinks></fileset></filesets></configuration></plugin>
+<plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId><version>3.2.0</version>
+                <configuration><followSymLinks>false</followSymLinks></configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version>
                 <executions><execution><id>portable-dependencies</id><phase>package</phase><goals><goal>copy-dependencies</goal></goals>

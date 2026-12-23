@@ -12,17 +12,17 @@ mvn clean package
 
 Cần **JDK 21+ đầy đủ** (đã kiểm thử với JDK21; NetBeans22/JDK22 có kiểm thử CLI), Maven và Windows để chạy Launcher. Đặt `JAVA_HOME` trỏ tới JDK. Maven tải Bouncy Castle và SQLite từ dependency trong [pom.xml](pom.xml); không cần sao chép `.build`, target, runtime, database hoặc khóa từ máy khác. Frontend sử dụng tài nguyên nội bộ, không cần npm/CDN. Build đầu cần truy cập kho Maven; sau khi dependency đã có có thể dùng `mvn -o package`.
 
-Suite dùng lớp Java có assertions tự đếm, không lấy `Surefire Tests run: 0` làm tổng. Clean build FINAL-VERIFY ngày 22/12/2026 đạt **1.079 assertions Java và 17 ca DeviceRegistry** qua 22 lớp thực thi Maven; Disk 10 và Engine 8 được kiểm tra riêng. Bài NTFS ACL tùy chọn chỉ chạy trên sandbox Windows, không thay đổi quyền project. Có thể dùng `powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test`; danh sách lớp Java đã đồng bộ với Maven.
+Suite dùng lớp Java có assertions tự đếm, không lấy `Surefire Tests run: 0` làm tổng. Bản CK10-SAFE-BUILD ngày 23/12/2026 đạt **1.090 assertions Java và 17 ca DeviceRegistry** qua 22 lớp thực thi Maven; Disk 10 và Engine 8 được kiểm tra riêng. Bài NTFS ACL tùy chọn chỉ chạy trên sandbox Windows, không thay đổi quyền project. Có thể dùng `powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test`; danh sách lớp Java đã đồng bộ với Maven.
 
 ## Mở NetBeans và chạy F6
 
 1. File → Open Project → chọn thư mục clone chứa `pom.xml`.
 2. Chọn JDK đầy đủ trong Project Properties → Build → Compile; dùng UTF-8.
-3. Clean and Build, chọn cấu hình **RunDefault**, nhấn F6.
+3. Dừng các node/Launcher trước khi Clean. Chọn **Clean and Build**, chọn cấu hình **RunDefault**, nhấn F6.
 4. F6 mở Launcher Swing qua [DesktopMain.java](src/main/java/vn/doan/laptrinhmang/DesktopMain.java) và bootstrap [RUN.ps1](tools/portable-final/RUN.ps1). Launcher được biên dịch từ [Launcher.java](tools/portable-final/Launcher.java), không cần Portable/JAR cũ.
 5. Chọn Loopback khi thử một laptop → **Chạy A / B / R trên máy này** → **Mở tất cả trang quản trị**. Nút mới chỉ mở các node A/B/R thuộc Launcher đang sẵn sàng, theo thứ tự A, B, R; vẫn có thể bấm **Mở quản trị** từng máy. F6 không tự khởi động node.
 
-Xem [hướng dẫn F6 và tái tạo project](docs/HUONG_DAN_NETBEANS_HIEN_HANH.md). RunSourceA/RunSourceB/RunReceiverR là cấu hình tương thích cũ, không dùng tên có khoảng trắng. Người dùng đã báo mở F6 và A/B/R thành công; không coi báo cáo đó là quan sát GUI tự động của bộ kiểm thử.
+Xem [hướng dẫn F6 sau Safe Build](docs/HUONG_DAN_BUILD_VA_DEMO.md). Hướng dẫn F6 cũ được giữ để đối chiếu lịch sử. RunSourceA/RunSourceB/RunReceiverR là cấu hình tương thích cũ, không dùng tên có khoảng trắng. Người dùng đã báo mở F6 và A/B/R thành công; không coi báo cáo đó là quan sát GUI tự động của bộ kiểm thử.
 
 Nút mở trang chạy ngoài EDT, chống nhấp trùng trong cùng đợt; không mở HTTP học tập hoặc cổng peer/ghép nối. Trình duyệt mặc định quyết định mở cửa sổ/tab mới hay dùng lại. Nên giữ một tab mỗi node: nhiều tab Receiver cùng giữ SSE có thể làm yêu cầu khác chờ kết nối HTTP. Đóng tab trùng trước khi demo; Launcher không đọc hoặc đóng tab trình duyệt cá nhân.
 
@@ -79,3 +79,21 @@ GitHub lưu source/cấu hình/test, không lưu khóa riêng, dữ liệu nhậ
 Giới hạn QA: ép `ActiveProcessorCount=2` cho fixture nhiều TLS node cùng một JVM có thể làm carrier bị giữ trong handshake trên JDK21 Windows. Suite Maven được xác minh với CPU thực, heap giới hạn; ba JVM kiểm thử ứng dụng vẫn có thể giới hạn riêng từng JVM. Không tăng timeout hoặc coi profile ép hai CPU là đã đạt. Dữ liệu FAIL lịch sử và điều kiện tái hiện được giữ trong checkpoint kỹ thuật.
 
 Đã clone trực tiếp GitHub tại `8bedb87`, clean build và chạy Launcher/A/B/R mTLS, UI, tệp mẫu 4 MiB với hash độc lập A/B/R khớp; 74 backend class giống bản đã nghiệm thu. Build kiểm chứng dùng cache dependency Maven khai báo trong pom, không dùng target/classes/JAR hoặc dữ liệu ứng dụng gốc. Native GUI vẫn cần nghiệm thu theo hướng dẫn F6.
+
+
+## Dữ liệu bền vững và Clean/Build
+
+Launcher phát triển lưu dữ liệu tại `app-state/desktop/data/A`, `B`, `R`; SQLite, checkpoint, Replay, danh tính và quyền tin cậy nằm trong từng thư mục node. `state`, `logs` và hướng dẫn offline ở cùng `app-state/desktop`. `target` chỉ chứa đầu ra tái tạo. Không xóa thủ công `app-state`, `local-state`, `.build` hoặc các thư mục dữ liệu cũ.
+
+NetBeans có action tường minh: Clean → `clean`, Build → `package`, Clean and Build → `clean package`. Maven Clean hoạt động bình thường và không đi theo symbolic link. Dừng node và đóng Launcher trước khi Clean để giải phóng classpath; dữ liệu tải dở vẫn được bảo toàn. Khi dependency đã có, dùng `mvn -o clean package`; `build.ps1 -Offline` dùng cache Maven đã kiểm SHA-256 và không tải mạng. Có thể kiểm tra cấu hình bằng `python scripts/safe_build_audit.py` (không bắt buộc Python để build Maven).
+
+Runtime Temurin đầy đủ được giữ tại `local-state/legacy-target/CK0736 Launcher/runtime`, kèm `legal` và `release`. Bộ Launcher thử cũ và ba phiên lịch sử của nó được giữ riêng ở cùng thư mục; không gộp vào dữ liệu F6 hiện tại. F6 dùng JDK đầy đủ do NetBeans chọn, không dùng runtime cũ trong `target`. Các thư mục `data-netbeans-*`, `data-vscode`, `demo-data`, `demo-practice`, `.tls` được giữ nguyên khi có.
+
+Chạy `Main` trực tiếp vẫn hỗ trợ `--data`; phải chọn đường dẫn bền vững ngoài vùng build. Khi không truyền `--data`, ứng dụng từ chối tạo dữ liệu mặc định trong `target`/`.build`. Launcher cũng từ chối data root thuộc hai vùng này, kể cả junction, và không tự tạo DB trống thay cho bộ dữ liệu cũ chưa chuyển.
+
+[Hồ sơ Safe Build](docs/HUONG_DAN_BUILD_VA_DEMO.md): ba chu kỳ sandbox có dữ liệu và một lượt Clean/Build thật tại gốc đã kiểm chứng bằng CLI. Native F6 GUI chưa nghiệm thu mới vì Computer Use không kết nối được native pipe; cần kiểm tra trực tiếp theo hướng dẫn. Không dùng kết quả loopback để tuyên bố LAN vật lý.
+
+
+## Nghiệm thu source sau Safe Build
+
+Ngày 23/12/2026, Clean/Build offline trong sandbox đạt **1.102 assertions Java + 17 ca DeviceRegistry**. Dashboard đã bổ sung regression tại 8, 9 và 20 phiên cho WAITING/RECOVERY, giữ cap 8 chi tiết và tổng node. Tài liệu [build và demo từ source](docs/HUONG_DAN_BUILD_VA_DEMO.md) dùng đường dẫn tương đối; bộ Word/PDF riêng được lưu local. Native GUI và LAN vật lý chưa được quy đổi thành PASS bằng CLI. Kết quả clone GitHub của mốc mới sẽ được ghi sau khi xác minh; các SHA clone trước ở trên là lịch sử.

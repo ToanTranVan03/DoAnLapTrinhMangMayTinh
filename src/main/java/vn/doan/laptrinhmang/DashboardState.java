@@ -4,6 +4,15 @@ import java.util.*;
 final class DashboardState {
  static Map<String,Object> pick(Map<?,?> source,String... keys){var out=new LinkedHashMap<String,Object>();for(String k:keys)if(source.containsKey(k))out.put(k,source.get(k));return out;}
  static List<Map<String,Object>> maps(Object value){if(!(value instanceof Collection<?> c))return List.of();return c.stream().filter(Map.class::isInstance).map(v->(Map<String,Object>)v).toList();}
+ // Waiting/recoverable work stays visible after its worker stops. Recent completions
+ // precede old history; the eight-detail transport budget and aggregate totals stay unchanged.
+ static List<Map<String,Object>> visibleJobs(Collection<Map<String,Object>> jobs){
+  return jobs.stream().sorted(Comparator
+   .comparingInt((Map<String,Object> j)->Boolean.TRUE.equals(j.get("running"))?0:
+    Set.of("COMPLETED","CANCELLED").contains(Objects.toString(j.get("state"),""))?2:1)
+   .thenComparing(Comparator.comparingLong((Map<String,Object> j)->((Number)j.getOrDefault("createdAt",0L)).longValue()).reversed())
+   .thenComparing(j->Objects.toString(j.get("id"),""))).limit(8).toList();
+ }
  static Map<String,Object> job(Map<String,Object> j){
   var out=pick(j,"id","name","size","chunks","chunkSize","state","running","received","completedChunks","availableForPeers","canProvideChunks","sharingEnabled","uploadedChunks","bytesPerSecond","startedAt","createdAt","completedAt","downloadedBytes","activeMillis","averageBytesPerSecond","failedRequests","scheduler","knownAvailabilitySources","historyCoverage","recoveryCount","retryRequests","failoverAttempts","processRetryRequests","processFailoverAttempts","pipeline","priority","position","enqueuedAt","intent","workers","limitKiB","etaSeconds");
   out.put("message",String.valueOf(j.get("state")));out.put("output","");out.put("events",List.of());out.put("sources",j.get("sources"));

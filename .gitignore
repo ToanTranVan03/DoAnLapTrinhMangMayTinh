@@ -126,3 +126,11 @@ replay_pid*
 /CUOI_KY/CK07_3_6_FINAL_FIX/
 /CUOI_KY/CK07_3_6_FINAL_VERIFY/
 /.ck0736-*-pom.xml
+
+# Local durable Launcher state; excluded from Maven Clean and publication.
+/app-state/
+/local-state/
+
+# Hướng dẫn riêng và artifact kiểm thử CK10 lưu cục bộ.
+/CUOI_KY/06_HUONG_DAN_DEMO/
+/CUOI_KY/99_LUU_TRU_KY_THUAT/

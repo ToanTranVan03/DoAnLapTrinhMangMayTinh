@@ -1,4 +1,4 @@
-﻿param([switch]$Test)
+param([switch]$Test, [switch]$Offline)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 # Oracle's javapath may omit jar. Find a full installed JDK without changing PATH.
@@ -22,11 +22,28 @@ if (!$jdkBin) { throw 'A full JDK 21+ is required. Set JAVA_HOME to its installa
 $compiler = Join-Path $jdkBin 'javac.exe'
 $packager = Join-Path $jdkBin 'jar.exe'
 if (!(Test-Path -LiteralPath $compiler) -or !(Test-Path -LiteralPath $packager)) { throw 'A full JDK 21+ is required' }
+# Reuse verified dependencies outside target before requesting the network after Clean.
+function Copy-CachedDependency([string]$relativePath, [string]$destination, [string]$expectedHash) {
+    $repositories = @()
+    if ($env:LAN_TRANSFER_MAVEN_REPOSITORY) { $repositories += $env:LAN_TRANSFER_MAVEN_REPOSITORY }
+    $repositories += (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.m2/repository')
+    $repositories += (Join-Path $PSScriptRoot '.build/maven-repository')
+    foreach ($repository in $repositories) {
+        $candidate = Join-Path $repository $relativePath
+        if ((Test-Path -LiteralPath $candidate -PathType Leaf) -and
+            ((Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash.ToLowerInvariant() -eq $expectedHash)) {
+            Copy-Item -LiteralPath $candidate -Destination $destination
+            return $true
+        }
+    }
+    return $false
+}
 $bcVersion = '1.87'
 $bcJar = "target/lib/bcprov-jdk18on-$bcVersion.jar"
 $bcExpected = '12d2d3dd82a9ec15e92ec7c7943ee64f6097c6dc12c07e984f1693b77565b9aa'
 New-Item -ItemType Directory -Force -Path 'target/lib' | Out-Null
-if (!(Test-Path -LiteralPath $bcJar)) {
+if (!(Test-Path -LiteralPath $bcJar) -and !(Copy-CachedDependency "org/bouncycastle/bcprov-jdk18on/$bcVersion/bcprov-jdk18on-$bcVersion.jar" $bcJar $bcExpected)) {
+    if ($Offline) { throw 'Bouncy Castle is missing from the verified local Maven cache.' }
     Invoke-WebRequest -UseBasicParsing -Uri "https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/$bcVersion/bcprov-jdk18on-$bcVersion.jar" -OutFile $bcJar
 }
 if ((Get-FileHash -LiteralPath $bcJar -Algorithm SHA256).Hash.ToLowerInvariant() -ne $bcExpected) {
@@ -34,7 +51,7 @@ if ((Get-FileHash -LiteralPath $bcJar -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 $sqliteVersion='3.55.0.0'
 $sqliteJar="target/lib/sqlite-jdbc-$sqliteVersion.jar"
-if (!(Test-Path -LiteralPath $sqliteJar)) { Invoke-WebRequest -UseBasicParsing -Uri "https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/$sqliteVersion/sqlite-jdbc-$sqliteVersion.jar" -OutFile $sqliteJar }
+if (!(Test-Path -LiteralPath $sqliteJar) -and !(Copy-CachedDependency "org/xerial/sqlite-jdbc/$sqliteVersion/sqlite-jdbc-$sqliteVersion.jar" $sqliteJar 'e3c658125a6faf6399baa84bb4418c739f4eab8266be9648c0c1a0df97ec2c0f')) { if ($Offline) { throw 'SQLite is missing from the verified local Maven cache.' }; Invoke-WebRequest -UseBasicParsing -Uri "https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/$sqliteVersion/sqlite-jdbc-$sqliteVersion.jar" -OutFile $sqliteJar }
 if ((Get-FileHash -LiteralPath $sqliteJar -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'e3c658125a6faf6399baa84bb4418c739f4eab8266be9648c0c1a0df97ec2c0f') { throw 'SQLite checksum mismatch' }
 New-Item -ItemType Directory -Force -Path 'target/classes' | Out-Null
 $sources = @(Get-ChildItem -LiteralPath 'src/main/java' -Recurse -Filter '*.java' | ForEach-Object FullName)

@@ -38,6 +38,24 @@ public final class RealtimeEventsTest{
    check("slow socket closes off producer thread",entered.await(2,TimeUnit.SECONDS));blocker.countDown();
    var pool=Executors.newFixedThreadPool(4);for(int n=0;n<4;n++)pool.submit(()->{for(int i=0;i<100;i++)h.publish("TEST","",Map.of());});pool.shutdown();check("concurrent producers complete",pool.awaitTermination(5,TimeUnit.SECONDS));
   }
+   var history=new ArrayList<Map<String,Object>>();
+   for(int i=0;i<12;i++)history.add(Map.of("id","old-"+i,"state","COMPLETED","running",false,"createdAt",(long)i));
+   for(String state:List.of("WAITING","RECOVERY","PAUSED","QUEUED")){
+    var candidates=new ArrayList<>(history);candidates.add(Map.of("id","current","state",state,"running",false,"createdAt",100L));
+    var visible=DashboardState.visibleJobs(candidates);
+    check("snapshot retains "+state+" beyond eight old completions",visible.size()==8&&visible.getFirst().get("id").equals("current"));
+   }
+   var completed=new ArrayList<>(history);completed.add(Map.of("id","new-completion","state","COMPLETED","running",false,"createdAt",100L));
+   check("snapshot retains newest completion",DashboardState.visibleJobs(completed).getFirst().get("id").equals("new-completion"));
+   completed.add(Map.of("id","active","state","DOWNLOADING","running",true,"createdAt",1L));
+   check("running transfer remains first",DashboardState.visibleJobs(completed).getFirst().get("id").equals("active"));
+   for(int total:List.of(8,9,20))for(String state:List.of("WAITING","RECOVERY")){
+    var candidates=new ArrayList<Map<String,Object>>();
+    for(int i=0;i<total-1;i++)candidates.add(Map.of("id","done-"+i,"state","COMPLETED","running",false,"createdAt",(long)i));
+    candidates.add(Map.of("id","important","state",state,"running",false,"createdAt",0L));
+    var retained=DashboardState.visibleJobs(candidates);
+    check("important "+state+" retained at "+total+" jobs",retained.size()==Math.min(total,8)&&retained.getFirst().get("id").equals("important"));
+   }
   System.out.println("RealtimeEventsTest: "+checks+" assertions passed");
  }
 }

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <actions>
+    <!-- Explicit mappings match the Clean/package lifecycle verified by CK10-SAFE-BUILD. -->
+    <action><actionName>clean</actionName><packagings><packaging>jar</packaging></packagings><goals><goal>clean</goal></goals></action>
+    <action><actionName>build</actionName><packagings><packaging>jar</packaging></packagings><goals><goal>package</goal></goals></action>
+    <action><actionName>rebuild</actionName><packagings><packaging>jar</packaging></packagings><goals><goal>clean</goal><goal>package</goal></goals></action>
     <!-- Run Project always opens the current shared Swing Launcher. Profiles never auto-start HTTP nodes. -->
     <action>
         <actionName>run</actionName>

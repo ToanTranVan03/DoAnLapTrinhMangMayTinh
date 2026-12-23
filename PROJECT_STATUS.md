@@ -677,3 +677,8 @@ Trạng thái: **CONDITIONALLY READY**, chưa chuyển CK11. Bộ [hướng dẫ
 
 ### Xác minh khôi phục từ GitHub — 23/12/2026
 Clone trực tiếp nhánh feature/final-project tại `8c767f5f70b89628380a881d3fcc1fca8c5a0611`, không chép source từ project gốc. Dùng JDK 21 và Maven cache có sẵn: `mvn -o clean package` BUILD SUCCESS, 1.102 assertions Java + 17 kiểm tra danh bạ. Audit Safe Build 11/11; Launcher CLI, ba backend mới, ghép nối mTLS và truyền 8 MiB đều PASS (A=4/B=4 khối). SHA-256 độc lập: `56d5e8ce84ba7413942a15af38c12abb88170694604b734c219997a68725cc94`. Trình duyệt headless xác nhận SSE và 12 Lab. Đây là kiểm thử loopback/CLI, chưa thay thế nghiệm thu NetBeans F6 GUI hay LAN vật lý. Không tạo Portable; dữ liệu sandbox được dọn sau khi giữ receipt.
+
+
+## CK11 Portable bootstrap
+- Đã thử jpackage và xác định lỗi java.dll dưới đường dẫn Unicode; bootstrap mới dùng junction của RUN.ps1.
+- ZIP thử qua Unicode: đa nguồn, failover, WAITING, recovery và SHA-256 PASS. GUI native và LAN vật lý chưa nghiệm thu. Chi tiết: [nhật ký](docs/progress/PROMPT_CK11_PORTABLE.md).

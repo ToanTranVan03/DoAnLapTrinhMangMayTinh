@@ -929,7 +929,7 @@
               : "HTTPS/TLS đang bật. Chứng thư nguồn được kiểm tra; chưa bắt buộc chứng thư khách."
             : "HTTP đang bật. Dùng trên LAN tin cậy hoặc khởi động với cấu hình HTTPS.";
         const sharedCount = new Set([
-          ...s.shared.filter((f) => f.sharingEnabled).map((f) => f.id),
+          ...s.shared.filter((f) => f.sharingEnabled && f.availableForPeers !== false).map((f) => f.id),
           ...s.jobs.filter((j) => j.availableForPeers).map((j) => j.id),
         ]).size;
         text("#sharingCount", sharedCount + " tệp đang chia sẻ");
@@ -945,7 +945,7 @@
           s.shared
             .map(
               (f) =>
-                `<div class="file"><h3>${fileGlyph(f.name)} ${esc(f.name)}</h3><div class="details">${size(f.size)} · ${f.chunks} khối</div><details><summary>SHA-256 · ${esc(f.id.slice(0,12))}…</summary><div class="hash">${esc(f.id)}</div><button data-copy="${esc(f.id)}">Sao chép SHA-256</button></details><div class="details">${f.sharingEnabled ? "Đang chia sẻ" : "Đã ngừng chia sẻ"}</div><div class="actions">${sharingButton(f.id, f.sharingEnabled)}</div></div>`,
+                `<div class="file"><h3>${fileGlyph(f.name)} ${esc(f.name)}</h3><div class="details">${size(f.size)} · ${f.chunks} khối</div><details><summary>SHA-256 · ${esc(f.id.slice(0,12))}…</summary><div class="hash">${esc(f.id)}</div><button data-copy="${esc(f.id)}">Sao chép SHA-256</button></details><div class="details">${f.sharingEnabled ? (f.availableForPeers === false ? "Tệp không còn khả dụng" : "Đang chia sẻ") : "Đã ngừng chia sẻ"}</div><div class="actions">${sharingButton(f.id, f.sharingEnabled)}</div></div>`,
             )
             .join(""),
         );

@@ -14,6 +14,31 @@ public final class DeploymentTest {
         try (var source = new LanNode("127.0.0.1", 0, sourceRoot)) {
             source.start();
             check(request(source, "/peer/index", null, false).body().contains(before.id()), "Files in shared are advertised initially");
+
+            Path renamed = original.resolveSibling("renamed.bin");
+            Files.move(original, renamed);
+            check(!request(source, "/peer/index", null, false).body().contains(before.id()), "Moved or renamed file is not advertised");
+            check(request(source, "/peer/availability?id=" + before.id(), null, false).statusCode() == 404, "Moved file has no availability");
+            check(status(source).contains("\"availableForPeers\":false"), "Missing share reports unavailable");
+            Files.move(renamed, original);
+            check(request(source, "/peer/index", null, false).body().contains(before.id()), "Restored source is advertised");
+            Files.copy(original, renamed);
+            Files.delete(original);
+            check(!request(source, "/peer/catalog", null, false).body().contains(before.id()), "Deleted file is not advertised");
+            Files.move(renamed, original);
+            source.addShare(original, true);
+            byte[] originalBytes = Files.readAllBytes(original);
+            byte[] modifiedBytes = originalBytes.clone(); modifiedBytes[0] ^= 1;
+            Files.write(original, modifiedBytes);
+            Files.setLastModifiedTime(original, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() + 2000));
+            check(!request(source, "/peer/index", null, false).body().contains(before.id()), "Same-sized changed content is not advertised");
+            check(request(source, "/peer/chunk?id=" + before.id() + "&index=0", null, false).statusCode() == 404, "Changed file cannot serve old manifest");
+            Manifest changed = source.addShare(original, true);
+            check(!changed.id().equals(before.id()) && request(source, "/peer/index", null, false).body().contains(changed.id()), "Changed file can be explicitly republished");
+            Files.write(original, originalBytes);
+            source.addShare(original, true);
+            check(request(source, "/peer/index", null, false).body().contains(before.id()), "Original content can be republished");
+
             check(request(source, "/api/sharing", Map.of("id", before.id(), "enabled", "false"), false).statusCode() == 403, "Sharing control requires token");
             check(request(source, "/api/sharing", Map.of("id", before.id(), "enabled", "maybe"), true).statusCode() == 400, "Reject invalid sharing flag");
             check(request(source, "/api/sharing", Map.of("id", "../outside", "enabled", "false"), true).statusCode() == 400, "Reject invalid sharing ID");

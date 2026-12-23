@@ -10,7 +10,7 @@ import java.util.concurrent.*;
 
 /** HTTP peer service plus a local-only administration API. */
 public final class LanNode implements AutoCloseable {
-    private record Shared(Path path, Manifest manifest) {}
+    private record Shared(Path path, Manifest manifest, java.nio.file.attribute.BasicFileAttributes attributes) {}
     private final Path root, downloads, transfers;
     private final HttpServer server;
     private final TlsSettings tls;
@@ -274,9 +274,12 @@ public final class LanNode implements AutoCloseable {
             throw new IllegalArgumentException("Không thể đọc tệp để công bố. Kiểm tra tệp bị khóa, quyền đọc hoặc thay đổi trong khi đọc. "
                     + Objects.toString(unreadable.getMessage(), ""), unreadable);
         }
+        var attributes = Files.readAttributes(path, java.nio.file.attribute.BasicFileAttributes.class);
+        if (!attributes.isRegularFile() || attributes.size() != manifest.size()) throw new IOException("File changed during publication");
+        var published = new Shared(path, manifest, attributes);
         var next = new HashMap<>(shared);
         next.entrySet().removeIf(entry -> entry.getValue().path.equals(path));
-        next.put(manifest.id(), new Shared(path, manifest));
+        next.put(manifest.id(), published);
         if (save) {
             String lines = String.join("\n", next.values().stream().map(s -> Base64.getEncoder()
                     .encodeToString(s.path.toString().getBytes(StandardCharsets.UTF_8))).toList());
@@ -285,7 +288,7 @@ public final class LanNode implements AutoCloseable {
         }
         // Re-publishing a changed path replaces its stale metadata, not its file contents.
         shared.entrySet().removeIf(entry -> entry.getValue().path.equals(path) && !entry.getKey().equals(manifest.id()));
-        shared.put(manifest.id(), new Shared(path, manifest));
+        shared.put(manifest.id(), published);
         return manifest;
     }
     synchronized Map<String, Object> setSharing(String id, boolean enabled) throws IOException {
@@ -312,9 +315,22 @@ public final class LanNode implements AutoCloseable {
         var original = shared.get(id);
         return sharing.enabled(id, original == null ? null : original.path);
     }
+    private static boolean usableShare(Shared file) {
+        if (file == null || !Files.isReadable(file.path)) return false;
+        try {
+            var current = Files.readAttributes(file.path, java.nio.file.attribute.BasicFileAttributes.class);
+            return current.isRegularFile() && current.size() == file.attributes.size()
+                    && current.lastModifiedTime().equals(file.attributes.lastModifiedTime())
+                    && (file.attributes.fileKey() == null || current.fileKey() == null
+                        || file.attributes.fileKey().equals(current.fileKey()));
+        } catch (IOException | SecurityException unavailable) {
+            return false;
+        }
+    }
     private Map<String, Object> sharedJson(Shared file) {
         var result = new LinkedHashMap<String, Object>(file.manifest.json());
         result.put("sharingEnabled", sharingEnabled(file.manifest.id()));
+        result.put("availableForPeers", sharingEnabled(file.manifest.id()) && usableShare(file));
         return result;
     }
     private Map<String, Object> jobJson(DownloadJob job) {
@@ -606,7 +622,7 @@ public final class LanNode implements AutoCloseable {
         if (path.equals("/peer/manifest")) { send(ex, 200, "text/plain", manifest.encode()); return; }
         if (path.equals("/peer/availability")) {
             var job = jobs.get(id);
-            Object indices = shared.containsKey(id) ? java.util.stream.IntStream.range(0, manifest.hashes().size()).boxed().toList()
+            Object indices = usableShare(shared.get(id)) ? java.util.stream.IntStream.range(0, manifest.hashes().size()).boxed().toList()
                     : job == null ? List.of() : job.available();
             if (query.getOrDefault("format", "").equals("bitmap")) {
                 var bits = new BitSet(manifest.hashes().size());
@@ -621,6 +637,7 @@ public final class LanNode implements AutoCloseable {
         int length = manifest.length(index);
         byte[] block;
         var file = shared.get(id);
+        if (!usableShare(file)) file = null;
         try {
             if (file != null) {
                 block = new byte[length];
@@ -642,7 +659,7 @@ public final class LanNode implements AutoCloseable {
     }
     private Map<String, Manifest> advertised() {
         var result = new TreeMap<String, Manifest>();
-        shared.forEach((id, file) -> result.put(id, file.manifest));
+        shared.forEach((id, file) -> { if (usableShare(file)) result.put(id, file.manifest); });
         jobs.forEach((id, job) -> { if (job.canShare()) result.putIfAbsent(id, job.manifest); });
         result.keySet().removeIf(id -> !sharingEnabled(id));
         return result;

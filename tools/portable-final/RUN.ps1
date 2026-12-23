@@ -58,6 +58,16 @@ try {
     if ($Development) { $OutputEncoding = [Text.UTF8Encoding]::new($false); [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) }
     if ($Development) { $original = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')).TrimEnd('\') }
     $runRoot = Resolve-LanTransferRunRoot $original
+    if (!$Development) {
+        # Preserve the existing temporary directory and its permissions while
+        # giving native-library loaders an ASCII path through the validated alias.
+        $tempPath = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
+        if ($tempPath.Length -gt [IO.Path]::GetPathRoot($tempPath).Length) { $tempPath = $tempPath.TrimEnd('\') }
+        if (!(Test-Path -LiteralPath $tempPath -PathType Container)) { throw 'Thu muc tam cua nguoi dung khong ton tai.' }
+        $safeTemp = Resolve-LanTransferRunRoot $tempPath
+        $env:TEMP = $safeTemp
+        $env:TMP = $safeTemp
+    }
     Push-Location -LiteralPath $runRoot
     try {
         [Environment]::CurrentDirectory = $runRoot

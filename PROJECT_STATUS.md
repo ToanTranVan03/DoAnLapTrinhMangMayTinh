@@ -684,3 +684,23 @@ Clone trực tiếp nhánh feature/final-project tại `8c767f5f70b89628380a881d
 - ZIP thử qua Unicode: đa nguồn, failover, WAITING, recovery và SHA-256 PASS. GUI native và LAN vật lý chưa nghiệm thu. Chi tiết: [nhật ký](docs/progress/PROMPT_CK11_PORTABLE.md).
 
 - ZIP Portable CK11 đã kiểm tra CRC, EXE/runtime trên Unicode và A/B/R mTLS trên loopback; truyền đa nguồn 8 MiB, failover/WAITING/Recovery 16 MiB và SHA-256 PASS. GUI native và LAN vật lý còn chưa nghiệm thu. Bộ Portable lưu local, không commit ZIP/runtime.
+
+
+## CK11-VERIFY
+- ZIP CRC và SHA-256 khớp; bốn hash manifest và 32 tài nguyên frontend khớp. Hai commit 9d5a838 → 82fe980 chỉ thay tài liệu.
+- EXE bản giải nén mới khởi chạy runtime đi kèm; di chuyển sang đường dẫn Unicode và thử lại 2/2 lần PASS mức tiến trình.
+- Desktop native pipe không khả dụng; thao tác GUI, LAN vật lý và các ca trực tiếp khác còn BLOCKED/NOT RUN. Không tính kết quả CLI trước thành PASS GUI.
+
+
+## CK11-VERIFY-V2
+- Portable từ ZIP: EXE/runtime kèm; CDP Web đã thử thao tác một phần 11 trang, 12 Lab/67 bước và 20 chương Guided Demo.
+- 9/9 tổ hợp 16/128/256 MiB và ba thuật toán; hai file nguồn riêng, SHA-256 A/B/R khớp. Dashboard WAITING/RECOVERY khi 45 phiên, Replay và Live SSE lượt kiểm tra lại PASS.
+- Soak receipt FAIL do ngưỡng trống dưới 2 GiB: tổng 1.178,773 giây gồm setup/stop, chưa đủ 20 phút; 20 hash đúng, 40 mẫu SSE tốt. Timeout Live đầu chưa xác định nguyên nhân, lượt sau PASS.
+- 121 ca cũ: 104 PASS, 4 BLOCKED, 13 NOT RUN; thêm 39 ca, gồm hai FAIL lịch sử. GUI native và LAN vật lý chưa nghiệm thu; CONDITIONALLY READY.
+
+
+## CK11-VERIFY-FINAL
+- Phát hiện SQLite JDBC không nạp DLL khi TEMP chứa tiếng Việt; sửa bootstrap dùng alias ASCII đã kiểm tra đích và quyền, trỏ về thư mục tạm gốc. Không thay đổi Java nghiệp vụ.
+- Maven clean verify offline đạt 1.102 assertions và 17 ca đánh số; giả lập lỗi ghi 10/10. ZIP ứng viên qua CRC/manifest, EXE, A/B/R, truyền đa nguồn, failover, WAITING, Recovery, SHA-256, Lab, Guided và Replay trên loopback.
+- ZIP cũ: soak 1.200,485 giây thực đo, 20 hash đúng, 40/40 mẫu SSE. Live 20/20 lượt và kịch bản phục hồi đạt; nguyên nhân timeout lịch sử chưa đủ bằng chứng kết luận.
+- Lưu hai lượt FAIL lịch sử; 11 trang còn thiếu kiểm thử sâu một số chức năng. GUI Windows native và LAN nhiều laptop chưa nghiệm thu; CONDITIONALLY READY.

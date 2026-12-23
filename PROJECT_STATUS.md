@@ -682,3 +682,5 @@ Clone trực tiếp nhánh feature/final-project tại `8c767f5f70b89628380a881d
 ## CK11 Portable bootstrap
 - Đã thử jpackage và xác định lỗi java.dll dưới đường dẫn Unicode; bootstrap mới dùng junction của RUN.ps1.
 - ZIP thử qua Unicode: đa nguồn, failover, WAITING, recovery và SHA-256 PASS. GUI native và LAN vật lý chưa nghiệm thu. Chi tiết: [nhật ký](docs/progress/PROMPT_CK11_PORTABLE.md).
+
+- ZIP Portable CK11 đã kiểm tra CRC, EXE/runtime trên Unicode và A/B/R mTLS trên loopback; truyền đa nguồn 8 MiB, failover/WAITING/Recovery 16 MiB và SHA-256 PASS. GUI native và LAN vật lý còn chưa nghiệm thu. Bộ Portable lưu local, không commit ZIP/runtime.

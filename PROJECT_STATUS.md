@@ -706,3 +706,5 @@ Clone trực tiếp nhánh feature/final-project tại `8c767f5f70b89628380a881d
 - Lưu hai lượt FAIL lịch sử; 11 trang còn thiếu kiểm thử sâu một số chức năng. GUI Windows native và LAN nhiều laptop chưa nghiệm thu; CONDITIONALLY READY.
 - Sau restart Receiver, đã tái hiện tab dùng token cũ khiến Replay đọc thất bại trước khi SSE làm mới. Sửa API chỉ làm mới token cùng origin và thử lại GET tối đa một lần; POST không tự lặp. Kiểm thử token 5/5, ba lần restart và POST trái phép đều đạt trên ZIP ứng viên.
 - Sau sửa token, Live đạt lại 20/20 lượt và failover/WAITING/Recovery trên ZIP ứng viên; thêm sáu thao tác UI với tệp thật đều đạt, gồm tải đa nguồn và bật/tắt chia sẻ. Các thao tác con còn lại chưa được coi là đạt.
+- ZIP V2 chưa nghiệm thu toàn phần được build từ commit sửa Replay và lưu cục bộ; SHA-256 `6e46edcbf1988ddcf505626128a087b86ea7d6732a0d172eeb0c6a7a5cd1de99`. ZIP đã giải nén qua EXE, A/B/R, DLL, SHA-256, failover/recovery, Replay, Lab và Guided trên loopback.
+- Sau đó đã kiểm tra thêm UDP, hàng đợi qua restart, lịch sử và thuật toán hiệu năng trên UI. Các tình huống UI còn thiếu, GUI Windows native và LAN vật lý vẫn cần nghiệm thu.

@@ -184,6 +184,7 @@
 <execution><id>tls-carrier-regression</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.TlsCarrierRegressionTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
 <execution><id>desktop-entry-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.DesktopEntryPointTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
 <execution><id>discovery-empty-tls-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.DiscoveryEmptyTlsTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+<execution><id>auto-identity-renewal-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><executable>${java.home}/bin/java</executable><commandlineArgs>-classpath %classpath vn.doan.laptrinhmang.AutoIdentityRenewalTest</commandlineArgs><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
 </executions>
             </plugin>
             <plugin>

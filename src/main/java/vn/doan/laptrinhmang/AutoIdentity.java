@@ -20,6 +20,7 @@ final class AutoIdentity {
     private final char[] password;
     private final Path trustFile;
     private volatile X509TrustManager delegate;
+    private List<X509Certificate> pinnedCertificates = List.of();
     AutoIdentity(Path root) throws Exception {
         Files.createDirectories(root);
         NodeIdentity id=new NodeIdentity(root);
@@ -112,9 +113,45 @@ final class AutoIdentity {
         context=SSLContext.getInstance("TLS");
         context.init(keyManagers,new TrustManager[]{new X509TrustManager(){
             public X509Certificate[] getAcceptedIssuers(){return delegate.getAcceptedIssuers();}
-            public void checkClientTrusted(X509Certificate[] chain,String auth) throws CertificateException {delegate.checkClientTrusted(chain,auth);}
-            public void checkServerTrusted(X509Certificate[] chain,String auth) throws CertificateException {delegate.checkServerTrusted(chain,auth);}
+            public void checkClientTrusted(X509Certificate[] chain,String auth) throws CertificateException {
+                try { delegate.checkClientTrusted(chain,auth); }
+                catch (CertificateException denied) { checkRenewedPeer(chain,auth,true,denied); }
+            }
+            public void checkServerTrusted(X509Certificate[] chain,String auth) throws CertificateException {
+                try { delegate.checkServerTrusted(chain,auth); }
+                catch (CertificateException denied) { checkRenewedPeer(chain,auth,false,denied); }
+            }
         }},null);
+    }
+    // A renewed self-signed leaf may retain an explicitly pinned key and subject.
+    // Revalidate it with the standard PKIX trust manager; never accept a new key.
+    private synchronized void checkRenewedPeer(X509Certificate[] chain,String auth,boolean client,
+                                               CertificateException denied) throws CertificateException {
+        if (chain == null || chain.length != 1 || chain[0] == null) throw denied;
+        try {
+            var peer=chain[0];
+            peer.checkValidity();
+            if (!peer.getSubjectX500Principal().equals(peer.getIssuerX500Principal())) throw denied;
+            peer.verify(peer.getPublicKey());
+            boolean matched=false;
+            for(var trusted:pinnedCertificates) {
+                if(trusted.getSubjectX500Principal().equals(peer.getSubjectX500Principal())
+                    && MessageDigest.isEqual(trusted.getPublicKey().getEncoded(),peer.getPublicKey().getEncoded())) {
+                    matched=true;break;
+                }
+            }
+            if(!matched) throw denied;
+            var temporary=KeyStore.getInstance("PKCS12");
+            temporary.load(null,null);
+            temporary.setCertificateEntry("renewed",peer);
+            var factory=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+            factory.init(temporary);
+            var manager=Arrays.stream(factory.getTrustManagers()).filter(X509TrustManager.class::isInstance)
+                    .map(X509TrustManager.class::cast).findFirst().orElseThrow();
+            if(client)manager.checkClientTrusted(chain,auth);else manager.checkServerTrusted(chain,auth);
+        } catch (GeneralSecurityException | IOException invalid) {
+            throw denied;
+        }
     }
     private static byte[] random(int count){byte[] data=new byte[count];new SecureRandom().nextBytes(data);return data;}
     private static void protect(Path path,boolean directory) throws IOException {
@@ -135,8 +172,14 @@ final class AutoIdentity {
     private synchronized void reload() throws Exception {
         var store=KeyStore.getInstance("PKCS12");
         try(var input=Files.newInputStream(trustFile)){store.load(input,password);}
+        var certificates=new ArrayList<X509Certificate>();
+        for(var aliases=store.aliases();aliases.hasMoreElements();) {
+            var cert=store.getCertificate(aliases.nextElement());
+            if(cert instanceof X509Certificate x509)certificates.add(x509);
+        }
         var tm=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());tm.init(store);
         delegate=Arrays.stream(tm.getTrustManagers()).filter(X509TrustManager.class::isInstance).map(X509TrustManager.class::cast).findFirst().orElseThrow();
+        pinnedCertificates=List.copyOf(certificates);
     }
     synchronized void trust(X509Certificate peer) throws Exception {
         peer.checkValidity();peer.verify(peer.getPublicKey());

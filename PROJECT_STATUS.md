@@ -740,3 +740,8 @@ Clone trực tiếp nhánh feature/final-project tại `8c767f5f70b89628380a881d
 
 - Kiểm thử Maven `verify` offline dùng JDK 21 và output build riêng: BUILD SUCCESS; `DeploymentTest` 68 assertions và `AutoIdentityRenewalTest` 7 assertions. Surefire báo 0 do các bộ kiểm thử của dự án chạy qua exec plugin. Đã kiểm tra không làm sạch target hiện có.
 - Bản sửa gia hạn chứng thư vẫn cần được đóng gói và nghiệm thu Portable; kết quả này không thay cho soak 20 phút hoặc kiểm thử LAN vật lý. Không đưa ZIP, runtime, database, khóa và dữ liệu cá nhân vào commit.
+
+## 26/12/2026 — bối cảnh cho phiên ChatGPT mới
+
+- Xem [bối cảnh dự án](docs/BOI_CANH_CHATGPT.md); README hướng dẫn clone `main`, tag giữa kỳ được giữ làm mốc lịch sử.
+- Tài liệu không thay thế kiểm tra source, minh chứng và các tệp giữ tại máy. CK11 Portable chứa sửa mTLS chưa hoàn tất nghiệm thu.

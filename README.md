@@ -1,11 +1,13 @@
 # LAN Transfer Pro – Nhóm 6 – HUTECH
 
-Hệ thống truyền tệp phân tán đa nguồn trong mạng LAN, tiếp tục tải khi nguồn hoặc máy nhận mất kết nối. Nhánh phát triển: **feature/final-project**. `main` và tag `midterm-group6-v1` giữ phiên bản giữa kỳ.
+Hệ thống truyền tệp phân tán đa nguồn trong mạng LAN, tiếp tục tải khi nguồn hoặc máy nhận mất kết nối. Nhánh hiện hành: **main**; tag `midterm-group6-v1` lưu mốc giữa kỳ.
+
+[Bối cảnh dự án cho phiên ChatGPT mới](docs/BOI_CANH_CHATGPT.md)
 
 ## Clone và build
 
 ```powershell
-git clone --branch feature/final-project --single-branch https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh.git
+git clone --branch main --single-branch https://github.com/ToanTranVan03/DoAnLapTrinhMangMayTinh.git
 cd DoAnLapTrinhMangMayTinh
 mvn clean package
 ```
@@ -100,4 +102,4 @@ Ngày 23/12/2026, Clean/Build offline trong sandbox đạt **1.102 assertions Ja
 
 
 ### Xác minh khôi phục từ GitHub — 23/12/2026
-Clone trực tiếp nhánh feature/final-project tại `8c767f5f70b89628380a881d3fcc1fca8c5a0611`, không chép source từ project gốc. Dùng JDK 21 và Maven cache có sẵn: `mvn -o clean package` BUILD SUCCESS, 1.102 assertions Java + 17 kiểm tra danh bạ. Audit Safe Build 11/11; Launcher CLI, ba backend mới, ghép nối mTLS và truyền 8 MiB đều PASS (A=4/B=4 khối). SHA-256 độc lập: `56d5e8ce84ba7413942a15af38c12abb88170694604b734c219997a68725cc94`. Trình duyệt headless xác nhận SSE và 12 Lab. Đây là kiểm thử loopback/CLI, chưa thay thế nghiệm thu NetBeans F6 GUI hay LAN vật lý. Không tạo Portable; dữ liệu sandbox được dọn sau khi giữ receipt.
+Kiểm thử lịch sử: clone nhánh feature/final-project tại `8c767f5f70b89628380a881d3fcc1fca8c5a0611`, không chép source từ project gốc. Dùng JDK 21 và Maven cache có sẵn: `mvn -o clean package` BUILD SUCCESS, 1.102 assertions Java + 17 kiểm tra danh bạ. Audit Safe Build 11/11; Launcher CLI, ba backend mới, ghép nối mTLS và truyền 8 MiB đều PASS (A=4/B=4 khối). SHA-256 độc lập: `56d5e8ce84ba7413942a15af38c12abb88170694604b734c219997a68725cc94`. Trình duyệt headless xác nhận SSE và 12 Lab. Đây là kiểm thử loopback/CLI, chưa thay thế nghiệm thu NetBeans F6 GUI hay LAN vật lý. Không tạo Portable; dữ liệu sandbox được dọn sau khi giữ receipt.
